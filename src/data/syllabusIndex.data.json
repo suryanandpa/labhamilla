@@ -1,0 +1,688 @@
+{
+ "subjects": [
+  {
+   "subject": "physics",
+   "name": "Physics",
+   "tagline": "Measure, verify and graph the laws of mechanics, heat, sound, light and current.",
+   "overview": "The DHSE Physics practical examination has two experiments — one from Section A (First Year) and one from Section B (Second Year). Each experiment carries 18 marks and the Record Book carries 4 marks, for a total of 40.",
+   "rubric": {
+    "totalMarks": 40,
+    "recordMarks": 4,
+    "vivaMarks": null,
+    "preGateMarks": null,
+    "criteria": [
+     {
+      "id": "formula-principle",
+      "label": "Formula & Principle",
+      "marks": 5,
+      "count": 2,
+      "verified": true
+     },
+     {
+      "id": "apparatus-setup",
+      "label": "Apparatus Setup",
+      "marks": 2,
+      "count": 2,
+      "verified": true
+     },
+     {
+      "id": "performance-observations",
+      "label": "Performance & Observations",
+      "marks": 6,
+      "count": 2,
+      "verified": true
+     },
+     {
+      "id": "calculation-result",
+      "label": "Calculation & Result with SI Unit",
+      "marks": 4,
+      "count": 2,
+      "verified": true
+     },
+     {
+      "id": "viva",
+      "label": "Viva",
+      "marks": 1,
+      "count": 2,
+      "verified": true
+     },
+     {
+      "id": "record-book",
+      "label": "Record Book",
+      "marks": 4,
+      "verified": true
+     }
+    ],
+    "rules": [
+     "2 experiments: 1 from Section A + 1 from Section B.",
+     "Each experiment: 5 + 2 + 6 + 4 + 1 = 18 marks.",
+     "18 × 2 = 36, plus 4 marks for the Record Book = 40.",
+     "Results must carry the correct SI unit and significant figures."
+    ]
+   },
+   "sectionOrder": [
+    "A",
+    "B"
+   ],
+   "labCount": 24
+  },
+  {
+   "subject": "chemistry",
+   "name": "Chemistry",
+   "tagline": "Normality-based single titration, salt analysis and organic functional group tests.",
+   "overview": "The DHSE Chemistry practical examination is built around one volumetric titration (acidimetry, alkalimetry or permanganometry) using Normality, plus qualitative salt analysis and organic functional group tests. The standard solution is supplied by the examiner, and a 5-minute Principle & Procedure gate carries 3 marks before the burette is unlocked.",
+   "rubric": {
+    "totalMarks": 40,
+    "recordMarks": 4,
+    "vivaMarks": 2,
+    "preGateMarks": 3,
+    "internalSplitStatus": "pending_official_circular_verification",
+    "criteria": [
+     {
+      "id": "total",
+      "label": "Total practical marks",
+      "marks": 40,
+      "verified": true
+     },
+     {
+      "id": "quantitative",
+      "label": "Volumetric analysis (single titration)",
+      "marks": null,
+      "verified": false,
+      "note": "Sub-mark split awaits the current official DHSE circular."
+     },
+     {
+      "id": "qualitative",
+      "label": "Qualitative salt analysis",
+      "marks": null,
+      "verified": false,
+      "note": "Sub-mark split awaits the current official DHSE circular."
+     },
+     {
+      "id": "organic",
+      "label": "Organic functional group analysis",
+      "marks": null,
+      "verified": false,
+      "note": "Sub-mark split awaits the current official DHSE circular."
+     },
+     {
+      "id": "pre-gate",
+      "label": "Principle & Procedure gate (5 minutes)",
+      "marks": 3,
+      "verified": true
+     },
+     {
+      "id": "viva",
+      "label": "Viva voce",
+      "marks": 2,
+      "verified": true
+     },
+     {
+      "id": "record-book",
+      "label": "Record Book",
+      "marks": 4,
+      "verified": true
+     }
+    ],
+    "rules": [
+     "One volumetric titration is examined — acidimetry, alkalimetry or permanganometry.",
+     "The standard solution is supplied by the examiner; students do not weigh the primary standard.",
+     "The 5-minute Principle & Procedure gate carries 3 marks and unlocks the burette only after it is completed.",
+     "All volumetric calculations must use Normality and N₁V₁ = N₂V₂ — never Molarity."
+    ]
+   },
+   "sectionOrder": [
+    "quantitative",
+    "qualitative",
+    "organic"
+   ],
+   "labCount": 5
+  },
+  {
+   "subject": "botany",
+   "name": "Botany",
+   "tagline": "Cell division, tissue anatomy, timed spotters, taxonomy and plant physiology.",
+   "overview": "The DHSE Botany practical examination carries 20 marks and covers slide study under the compound microscope (mitosis, stem and root anatomy, anther), timed spotters from the plant, ecology and biotechnology syllabi, floral diagrams and formulae of family Solanaceae, and plant physiology experiments on pigments, photosynthesis, fermentation and stomata.",
+   "rubric": {
+    "totalMarks": 20,
+    "recordMarks": null,
+    "vivaMarks": null,
+    "preGateMarks": null,
+    "internalSplitStatus": "pending_official_circular_verification",
+    "criteria": [
+     {
+      "id": "total",
+      "label": "Total practical marks",
+      "marks": 20,
+      "verified": true
+     },
+     {
+      "id": "microscopy",
+      "label": "Slide study under the compound microscope",
+      "marks": null,
+      "verified": false,
+      "note": "Internal split awaits the current official DHSE circular."
+     },
+     {
+      "id": "spotter",
+      "label": "Timed spotters (plants, ecology & biotechnology)",
+      "marks": null,
+      "verified": false,
+      "note": "Internal split awaits the current official DHSE circular."
+     },
+     {
+      "id": "taxonomy",
+      "label": "Taxonomy — floral diagram & floral formula",
+      "marks": null,
+      "verified": false,
+      "note": "Internal split awaits the current official DHSE circular."
+     },
+     {
+      "id": "physiology",
+      "label": "Plant physiology experiments",
+      "marks": null,
+      "verified": false,
+      "note": "Internal split awaits the current official DHSE circular."
+     }
+    ],
+    "rules": [
+     "The Botany practical examination carries a total of 20 marks.",
+     "Sub-marks for each component are not shown as final until the current official DHSE circular is verified.",
+     "Every slide diagram must carry a title, magnification and labelled parts; spotters need reasons for identification."
+    ]
+   },
+   "sectionOrder": [
+    "microscopy",
+    "spotter",
+    "taxonomy",
+    "physiology"
+   ],
+   "labCount": 10
+  },
+  {
+   "subject": "zoology",
+   "name": "Zoology",
+   "tagline": "Biochemical wet labs, animal spotters, histology slides and anatomy models.",
+   "overview": "The DHSE Zoology practical examination carries 20 marks and includes biochemical tests on biomolecules and urine samples, timed identification of invertebrate and vertebrate spotters with adaptations and their significance, and the study of stained histology slides and anatomy or physiology models.",
+   "rubric": {
+    "totalMarks": 20,
+    "recordMarks": null,
+    "vivaMarks": null,
+    "preGateMarks": null,
+    "internalSplitStatus": "pending_official_circular_verification",
+    "criteria": [
+     {
+      "id": "total",
+      "label": "Total practical marks",
+      "marks": 20,
+      "verified": true
+     },
+     {
+      "id": "biochemistry",
+      "label": "Biochemical tests (biomolecules & urine analysis)",
+      "marks": null,
+      "verified": false,
+      "note": "Internal split awaits the current official DHSE circular."
+     },
+     {
+      "id": "spotter",
+      "label": "Invertebrate & vertebrate spotters",
+      "marks": null,
+      "verified": false,
+      "note": "Internal split awaits the current official DHSE circular."
+     },
+     {
+      "id": "histology-models",
+      "label": "Histology slides & anatomy / physiology models",
+      "marks": null,
+      "verified": false,
+      "note": "Internal split awaits the current official DHSE circular."
+     }
+    ],
+    "rules": [
+     "The Zoology practical examination carries a total of 20 marks.",
+     "Sub-marks for each component are not shown as final until the current official DHSE circular is verified.",
+     "Record every biochemical observation with the reagent used; spotters require identifying characters and one adaptation or significance."
+    ]
+   },
+   "sectionOrder": [
+    "biochemistry",
+    "spotter",
+    "histology-models"
+   ],
+   "labCount": 4
+  }
+ ],
+ "labs": [
+  {
+   "id": "phy-a-01-vernier-callipers",
+   "subject": "physics",
+   "section": "A",
+   "marks": 18,
+   "status": "live",
+   "apparatusId": "app-vernier-callipers",
+   "title": "Vernier Callipers — Sphere, Cylinder & Rectangular Block",
+   "shortDescription": "Measure the diameter of a sphere and a cylinder and the dimensions of a rectangular block with vernier callipers, then compute their volumes using the least count."
+  },
+  {
+   "id": "phy-a-02-common-balance",
+   "subject": "physics",
+   "section": "A",
+   "marks": 18,
+   "status": "shell-ready",
+   "apparatusId": "app-balance-scale",
+   "title": "Common Balance",
+   "shortDescription": "Determine the mass of a given solid accurately using a sensitive common balance."
+  },
+  {
+   "id": "phy-a-03-parallelogram-law",
+   "subject": "physics",
+   "section": "A",
+   "marks": 18,
+   "status": "shell-ready",
+   "apparatusId": "app-balance-scale",
+   "title": "Parallelogram Law of Forces",
+   "shortDescription": "Verify the parallelogram law of forces using a force board, pulleys and known weights."
+  },
+  {
+   "id": "phy-a-04-moment-bar",
+   "subject": "physics",
+   "section": "A",
+   "marks": 18,
+   "status": "shell-ready",
+   "apparatusId": "app-balance-scale",
+   "title": "Moment Bar",
+   "shortDescription": "Verify the principle of moments and determine the mass of a body using a metre scale balanced on a knife-edge."
+  },
+  {
+   "id": "phy-a-05-helical-spring",
+   "subject": "physics",
+   "section": "A",
+   "marks": 18,
+   "status": "shell-ready",
+   "apparatusId": "app-oscillation-rig",
+   "title": "Helical Spring — Load–Extension & Oscillation",
+   "shortDescription": "Find the spring constant from load–extension readings and verify it from the oscillation period."
+  },
+  {
+   "id": "phy-a-06-simple-pendulum",
+   "subject": "physics",
+   "section": "A",
+   "marks": 18,
+   "status": "shell-ready",
+   "apparatusId": "app-oscillation-rig",
+   "title": "Simple Pendulum — L–T² Graph for g",
+   "shortDescription": "Find the acceleration due to gravity by plotting the length L against the square of the period T²."
+  },
+  {
+   "id": "phy-a-07-resonance-column",
+   "subject": "physics",
+   "section": "A",
+   "marks": 18,
+   "status": "shell-ready",
+   "apparatusId": "app-acoustic-rig",
+   "title": "Resonance Column — Velocity of Sound",
+   "shortDescription": "Find the velocity of sound in air using a resonance column and compare the frequencies of two tuning forks."
+  },
+  {
+   "id": "phy-a-08-sonometer",
+   "subject": "physics",
+   "section": "A",
+   "marks": 18,
+   "status": "shell-ready",
+   "apparatusId": "app-acoustic-rig",
+   "title": "Sonometer — Unknown Frequency & Tension–Length",
+   "shortDescription": "Determine the frequency of an unknown tuning fork and verify the law of tension and the law of length using a sonometer."
+  },
+  {
+   "id": "phy-a-09-capillary-rise",
+   "subject": "physics",
+   "section": "A",
+   "marks": 18,
+   "status": "shell-ready",
+   "apparatusId": "app-thermal-fluid-rig",
+   "title": "Capillary Rise — Surface Tension of Water",
+   "shortDescription": "Measure the capillary rise of water in a tube and calculate its surface tension using the rise method."
+  },
+  {
+   "id": "phy-a-10-viscosity",
+   "subject": "physics",
+   "section": "A",
+   "marks": 18,
+   "status": "shell-ready",
+   "apparatusId": "app-thermal-fluid-rig",
+   "title": "Viscosity — Glass Beads in Castor Oil",
+   "shortDescription": "Measure the terminal velocity of glass beads falling through castor oil and find the coefficient of viscosity."
+  },
+  {
+   "id": "phy-a-11-specific-heat",
+   "subject": "physics",
+   "section": "A",
+   "marks": 18,
+   "status": "shell-ready",
+   "apparatusId": "app-thermal-fluid-rig",
+   "title": "Specific Heat — Method of Mixtures",
+   "shortDescription": "Determine the specific heat capacity of a given solid using a calorimeter by the method of mixtures."
+  },
+  {
+   "id": "phy-a-12-rate-of-cooling",
+   "subject": "physics",
+   "section": "A",
+   "marks": 18,
+   "status": "shell-ready",
+   "apparatusId": "app-thermal-fluid-rig",
+   "title": "Rate of Cooling — Newton's Law of Cooling",
+   "shortDescription": "Verify Newton's law of cooling by measuring the rate of fall of temperature of hot water above the surroundings."
+  },
+  {
+   "id": "phy-b-01-ohms-law",
+   "subject": "physics",
+   "section": "B",
+   "marks": 18,
+   "status": "shell-ready",
+   "apparatusId": "app-circuit-bench",
+   "title": "Ohm's Law — V–I Graph & Resistivity",
+   "shortDescription": "Verify Ohm's law by plotting voltage against current for a resistance wire and calculate its resistivity."
+  },
+  {
+   "id": "phy-b-02-metre-bridge",
+   "subject": "physics",
+   "section": "B",
+   "marks": 18,
+   "status": "shell-ready",
+   "apparatusId": "app-metre-bridge",
+   "title": "Metre Bridge I & II — Resistance & Resistivity",
+   "shortDescription": "Find the resistance of a given wire using a metre bridge and hence determine its resistivity."
+  },
+  {
+   "id": "phy-b-03-potentiometer",
+   "subject": "physics",
+   "section": "B",
+   "marks": 18,
+   "status": "shell-ready",
+   "apparatusId": "app-metre-bridge",
+   "title": "Potentiometer — Internal Resistance of a Cell",
+   "shortDescription": "Determine the internal resistance of a given cell using a potentiometer with a known shunt resistance."
+  },
+  {
+   "id": "phy-b-04-galvanometer",
+   "subject": "physics",
+   "section": "B",
+   "marks": 18,
+   "status": "shell-ready",
+   "apparatusId": "app-circuit-bench",
+   "title": "Galvanometer — Half-Deflection & Ammeter Conversion",
+   "shortDescription": "Find the resistance of a galvanometer by the half-deflection method and convert it into an ammeter of a given range."
+  },
+  {
+   "id": "phy-b-05-convex-lens",
+   "subject": "physics",
+   "section": "B",
+   "marks": 18,
+   "status": "shell-ready",
+   "apparatusId": "app-optical-bench",
+   "title": "Convex Lens — u–v Method for Focal Length",
+   "shortDescription": "Find the focal length of a convex lens by the u–v method using an optical bench with two needles."
+  },
+  {
+   "id": "phy-b-06-concave-mirror",
+   "subject": "physics",
+   "section": "B",
+   "marks": 18,
+   "status": "shell-ready",
+   "apparatusId": "app-optical-bench",
+   "title": "Concave Mirror — Focal Length by u–v Method",
+   "shortDescription": "Determine the focal length of a concave mirror by the u–v method and verify the mirror formula."
+  },
+  {
+   "id": "phy-b-07-concave-lens",
+   "subject": "physics",
+   "section": "B",
+   "marks": 18,
+   "status": "shell-ready",
+   "apparatusId": "app-optical-bench",
+   "title": "Concave Lens — Contact & Out-of-Contact Method",
+   "shortDescription": "Find the focal length of a concave lens using a convex lens in contact and out of contact."
+  },
+  {
+   "id": "phy-b-08-prism",
+   "subject": "physics",
+   "section": "B",
+   "marks": 18,
+   "status": "shell-ready",
+   "apparatusId": "app-optical-bench",
+   "title": "Prism — i–d Curve & Refractive Index",
+   "shortDescription": "Plot the angle of deviation against the angle of incidence for a prism and find its refractive index at minimum deviation."
+  },
+  {
+   "id": "phy-b-09-travelling-microscope",
+   "subject": "physics",
+   "section": "B",
+   "marks": 18,
+   "status": "shell-ready",
+   "apparatusId": "app-optical-bench",
+   "title": "Travelling Microscope — Refractive Index of a Glass Slab",
+   "shortDescription": "Measure the real and apparent thickness of a glass slab with a travelling microscope and find its refractive index."
+  },
+  {
+   "id": "phy-b-10-liquid-lens",
+   "subject": "physics",
+   "section": "B",
+   "marks": 18,
+   "status": "shell-ready",
+   "apparatusId": "app-optical-bench",
+   "title": "Liquid Lens — Focal Length & Refractive Index",
+   "shortDescription": "Form a plano-convex liquid lens with water on a convex lens and find the focal length and refractive index of the liquid."
+  },
+  {
+   "id": "phy-b-11-diode-zener",
+   "subject": "physics",
+   "section": "B",
+   "marks": 18,
+   "status": "shell-ready",
+   "apparatusId": "app-circuit-bench",
+   "title": "Diode & Zener Diode Characteristics",
+   "shortDescription": "Draw the forward and reverse characteristics of a p-n junction diode and observe the Zener breakdown region."
+  },
+  {
+   "id": "phy-b-12-sonometer-ac",
+   "subject": "physics",
+   "section": "B",
+   "marks": 18,
+   "status": "shell-ready",
+   "apparatusId": "app-acoustic-rig",
+   "title": "Sonometer — Frequency of AC Mains",
+   "shortDescription": "Determine the frequency of the AC mains using a sonometer and a horse-shoe electromagnet."
+  },
+  {
+   "id": "che-01-kmno4-oxalic-titration",
+   "subject": "chemistry",
+   "section": "quantitative",
+   "marks": null,
+   "status": "live",
+   "apparatusId": "app-titration-rig",
+   "title": "Permanganometry: Oxalic Acid vs Standard KMnO₄",
+   "shortDescription": "Estimate the mass of oxalic acid per litre using an examiner-supplied standard KMnO₄ solution in acidic medium, applying Normality and N₁V₁ = N₂V₂."
+  },
+  {
+   "id": "che-02-acidimetry-titration",
+   "subject": "chemistry",
+   "section": "quantitative",
+   "marks": null,
+   "status": "shell-ready",
+   "apparatusId": "app-titration-rig",
+   "title": "Acidimetry: Strong Acid vs Standard NaOH",
+   "shortDescription": "Estimate the Normality and mass per litre of a given strong acid by titrating a pipetted volume against an examiner-supplied standard NaOH solution."
+  },
+  {
+   "id": "che-03-alkalimetry-titration",
+   "subject": "chemistry",
+   "section": "quantitative",
+   "marks": null,
+   "status": "shell-ready",
+   "apparatusId": "app-titration-rig",
+   "title": "Alkalimetry: Standard HCl vs Given NaOH",
+   "shortDescription": "Estimate the Normality and mass per litre of a given sodium hydroxide solution by titrating it against an examiner-supplied standard HCl solution."
+  },
+  {
+   "id": "che-04-salt-analysis",
+   "subject": "chemistry",
+   "section": "qualitative",
+   "marks": null,
+   "status": "shell-ready",
+   "apparatusId": "app-test-tube-rack",
+   "title": "Systematic Salt Analysis: Water-Soluble Anion & Cation",
+   "shortDescription": "Identify the anion and cation in a given water-soluble salt through systematic preliminary tests, anion tests and cation group analysis, then write the inferences."
+  },
+  {
+   "id": "che-05-organic-functional-groups",
+   "subject": "chemistry",
+   "section": "organic",
+   "marks": null,
+   "status": "shell-ready",
+   "apparatusId": "app-test-tube-rack",
+   "title": "Organic Functional Groups: Carboxylic Acid, Phenol, Aniline, Aldehyde & Ketone",
+   "shortDescription": "Identify the functional group in each of the five given organic samples — carboxylic acid, phenol, aniline, aldehyde and ketone — using characteristic chemical tests."
+  },
+  {
+   "id": "bot-01-mitosis-onion-root",
+   "subject": "botany",
+   "section": "microscopy",
+   "marks": null,
+   "status": "live",
+   "apparatusId": "app-virtual-microscope",
+   "title": "Mitosis in Onion Root Tip — Stages & Identification",
+   "shortDescription": "Prepare an acetocarmine squash mount of onion root tip, locate the meristematic zone under the compound microscope and identify prophase, metaphase, anaphase and telophase cells."
+  },
+  {
+   "id": "bot-02-dicot-monocot-anatomy",
+   "subject": "botany",
+   "section": "microscopy",
+   "marks": null,
+   "status": "live",
+   "apparatusId": "app-virtual-microscope",
+   "title": "T.S. Dicot & Monocot Stem and Root — Ground Plan & Enlarged Portion",
+   "shortDescription": "Study permanent transverse sections of dicot and monocot stem and root, draw the ground plan and an enlarged cellular portion, and compare their vascular arrangements."
+  },
+  {
+   "id": "bot-03-cs-anther",
+   "subject": "botany",
+   "section": "microscopy",
+   "marks": null,
+   "status": "live",
+   "apparatusId": "app-virtual-microscope",
+   "title": "C.S. of Anther — Structure & Microsporangium",
+   "shortDescription": "Examine a transverse section of a young anther under the compound microscope, identify the wall layers and sporogenous tissue, and draw a labelled diagram."
+  },
+  {
+   "id": "bot-04-plant-spotters",
+   "subject": "botany",
+   "section": "spotter",
+   "marks": null,
+   "status": "shell-ready",
+   "apparatusId": "app-timed-spotter",
+   "title": "Plant Spotters: Algae, Fungi, Bryophytes, Pteridophytes & Gymnosperms",
+   "shortDescription": "Identify timed spotters — Oscillatoria, Rhizopus, Agaricus, Spirogyra, Sargassum, moss protonema, Funaria, fern prothallus, Nephrolepis and Pinus cones — with characters and reasons."
+  },
+  {
+   "id": "bot-05-ecology-biotech-spotters",
+   "subject": "botany",
+   "section": "spotter",
+   "marks": null,
+   "status": "shell-ready",
+   "apparatusId": "app-timed-spotter",
+   "title": "Ecology & Biotechnology Spotters: Lichen, Epiphytes, Parasites, Bt Cotton, Bioreactor & Cloning Vector",
+   "shortDescription": "Identify timed ecology and biotechnology spotters — lichen, epiphytes, Cuscuta, Loranthus, Bt cotton, bioreactor and cloning vector — with reasons and significance."
+  },
+  {
+   "id": "bot-06-solanaceae-taxonomy",
+   "subject": "botany",
+   "section": "taxonomy",
+   "marks": null,
+   "status": "shell-ready",
+   "apparatusId": null,
+   "title": "Family Solanaceae — Floral Diagram & Floral Formula",
+   "shortDescription": "Describe the vegetative and floral characters of Solanaceae, draw the floral diagram of a typical flower and write its floral formula with examples."
+  },
+  {
+   "id": "bot-07-pigment-chromatography",
+   "subject": "botany",
+   "section": "physiology",
+   "marks": null,
+   "status": "shell-ready",
+   "apparatusId": null,
+   "title": "Paper Chromatography of Plant Pigments",
+   "shortDescription": "Separate chlorophyll a, chlorophyll b, xanthophyll and carotene from a leaf extract by ascending paper chromatography and calculate their Rf values."
+  },
+  {
+   "id": "bot-08-hydrilla-photosynthesis",
+   "subject": "botany",
+   "section": "physiology",
+   "marks": null,
+   "status": "shell-ready",
+   "apparatusId": "app-test-tube-rack",
+   "title": "Hydrilla Photosynthesis — Oxygen Evolution & Light Intensity",
+   "shortDescription": "Demonstrate oxygen evolution from Hydrilla twigs in sodium bicarbonate solution and study how the rate of bubbling changes with light intensity and distance of the lamp."
+  },
+  {
+   "id": "bot-09-yeast-fermentation",
+   "subject": "botany",
+   "section": "physiology",
+   "marks": null,
+   "status": "shell-ready",
+   "apparatusId": "app-test-tube-rack",
+   "title": "Yeast Fermentation — CO₂ Evolution & Rate",
+   "shortDescription": "Demonstrate anaerobic fermentation of glucose by yeast, identify the evolved gas as carbon dioxide using lime water, and compare fermentation activity at different temperatures."
+  },
+  {
+   "id": "bot-10-stomata-distribution",
+   "subject": "botany",
+   "section": "physiology",
+   "marks": null,
+   "status": "shell-ready",
+   "apparatusId": "app-virtual-microscope",
+   "title": "Stomata Distribution — Stomatal Index & Frequency",
+   "shortDescription": "Prepare lower and upper epidermal peels of a dicot and a monocot leaf, count stomata and epidermal cells under the microscope, and calculate stomatal frequency and stomatal index."
+  },
+  {
+   "id": "zoo-01-biomolecule-tests",
+   "subject": "zoology",
+   "section": "biochemistry",
+   "marks": null,
+   "status": "shell-ready",
+   "apparatusId": "app-test-tube-rack",
+   "title": "Biomolecule Tests: Starch, Reducing Sugar & Protein",
+   "shortDescription": "Identify starch, reducing sugar (glucose) and protein (albumin) in the given sample solutions using iodine, Benedict's and Biuret tests, and record the observations and inferences in a table."
+  },
+  {
+   "id": "zoo-02-urine-analysis",
+   "subject": "zoology",
+   "section": "biochemistry",
+   "marks": null,
+   "status": "shell-ready",
+   "apparatusId": "app-test-tube-rack",
+   "title": "Urine Analysis: Albumin & Abnormal Constituents",
+   "shortDescription": "Analyse given urine samples for abnormal constituents — albumin, reducing sugar, ketone bodies, bile salts and blood — using heat coagulation, Benedict's, Rothera's, Hay's and benzidine tests."
+  },
+  {
+   "id": "zoo-03-specimen-spotters",
+   "subject": "zoology",
+   "section": "spotter",
+   "marks": null,
+   "status": "shell-ready",
+   "apparatusId": "app-timed-spotter",
+   "title": "Animal Spotters: Invertebrates & Vertebrates — Identification, Adaptations & Economic Importance",
+   "shortDescription": "Identify timed invertebrate and vertebrate spotters, describe their identifying characters, adaptations and economic importance, and draw labelled sketches where asked."
+  },
+  {
+   "id": "zoo-04-histology-models",
+   "subject": "zoology",
+   "section": "histology-models",
+   "marks": null,
+   "status": "shell-ready",
+   "apparatusId": "app-virtual-microscope",
+   "title": "Histology & Models: Stained Tissue Slides, Interactive Labeling & Anatomy Models",
+   "shortDescription": "Study stained permanent slides of animal tissues under the compound microscope and anatomy/physiology models, identify them with labelled sketches, and locate the labelled parts."
+  }
+ ]
+}

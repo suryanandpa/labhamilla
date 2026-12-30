@@ -1,0 +1,760 @@
+{
+  "subject": "botany",
+  "version": "1.0.0",
+  "name": "Botany",
+  "tagline": "Cell division, tissue anatomy, timed spotters, taxonomy and plant physiology.",
+  "overview": "The DHSE Botany practical examination carries 20 marks and covers slide study under the compound microscope (mitosis, stem and root anatomy, anther), timed spotters from the plant, ecology and biotechnology syllabi, floral diagrams and formulae of family Solanaceae, and plant physiology experiments on pigments, photosynthesis, fermentation and stomata.",
+  "rubric": {
+    "totalMarks": 20,
+    "recordMarks": null,
+    "vivaMarks": null,
+    "preGateMarks": null,
+    "internalSplitStatus": "pending_official_circular_verification",
+    "criteria": [
+      {
+        "id": "total",
+        "label": "Total practical marks",
+        "marks": 20,
+        "verified": true
+      },
+      {
+        "id": "microscopy",
+        "label": "Slide study under the compound microscope",
+        "marks": null,
+        "verified": false,
+        "note": "Internal split awaits the current official DHSE circular."
+      },
+      {
+        "id": "spotter",
+        "label": "Timed spotters (plants, ecology & biotechnology)",
+        "marks": null,
+        "verified": false,
+        "note": "Internal split awaits the current official DHSE circular."
+      },
+      {
+        "id": "taxonomy",
+        "label": "Taxonomy — floral diagram & floral formula",
+        "marks": null,
+        "verified": false,
+        "note": "Internal split awaits the current official DHSE circular."
+      },
+      {
+        "id": "physiology",
+        "label": "Plant physiology experiments",
+        "marks": null,
+        "verified": false,
+        "note": "Internal split awaits the current official DHSE circular."
+      }
+    ],
+    "rules": [
+      "The Botany practical examination carries a total of 20 marks.",
+      "Sub-marks for each component are not shown as final until the current official DHSE circular is verified.",
+      "Every slide diagram must carry a title, magnification and labelled parts; spotters need reasons for identification."
+    ]
+  },
+  "sectionOrder": [
+    "microscopy",
+    "spotter",
+    "taxonomy",
+    "physiology"
+  ],
+  "labs": [
+    {
+      "id": "bot-01-mitosis-onion-root",
+      "subject": "botany",
+      "section": "microscopy",
+      "marks": null,
+      "status": "live",
+      "apparatusId": "app-virtual-microscope",
+      "title": "Mitosis in Onion Root Tip — Stages & Identification",
+      "shortDescription": "Prepare an acetocarmine squash mount of onion root tip, locate the meristematic zone under the compound microscope and identify prophase, metaphase, anaphase and telophase cells.",
+      "aim": "To prepare a temporary squash mount of onion root tip, observe mitosis under the compound microscope and identify the stages — prophase, metaphase, anaphase and telophase — with labelled diagrams.",
+      "principleAndFormula": {
+        "summary": "Mitosis is an equational division in which one parent cell produces two genetically identical daughter cells with the same chromosome number. It occurs in the actively dividing meristematic cells just behind the root cap. The root tips are hydrolysed in 1 N HCl to soften the middle lamella, stained with acetocarmine which binds to chromatin, and squashed to spread the cells in a single layer. In prophase, chromosomes condense and the nuclear envelope breaks down; in metaphase, chromosomes align at the equator with spindle fibres attached to kinetochores; in anaphase, sister chromatids separate and move to opposite poles; in telophase, daughter nuclei re-form and cytokinesis follows.",
+        "formulas": [
+          "Mitotic index = (number of cells in mitosis / total cells scored) × 100",
+          "Prophase → Metaphase → Anaphase → Telophase → Cytokinesis",
+          "Metaphase: chromosomes align at the equator; Anaphase: sister chromatids move to opposite poles"
+        ]
+      },
+      "imperfectionsSupported": [
+        "parallaxOffset"
+      ],
+      "observationSchema": [
+        {
+          "key": "stage",
+          "label": "Stage observed",
+          "unit": "",
+          "inputType": "text"
+        },
+        {
+          "key": "features",
+          "label": "Identifying features",
+          "unit": "",
+          "inputType": "text"
+        },
+        {
+          "key": "cell_count",
+          "label": "Number of cells scored",
+          "unit": "",
+          "inputType": "integer"
+        },
+        {
+          "key": "sketch_note",
+          "label": "Sketch / remarks",
+          "unit": "",
+          "inputType": "text"
+        }
+      ],
+      "graphSchema": null,
+      "recordBlueprint": {
+        "aim": "To prepare a temporary squash mount of onion root tip, observe mitosis under the compound microscope and identify the stages — prophase, metaphase, anaphase and telophase — with labelled diagrams.",
+        "apparatus": [
+          "Onion bulb with freshly grown healthy roots",
+          "Compound microscope with 10×, 40× and 100× objectives",
+          "Glass slides, coverslips, watch glass, forceps, needle and razor blade",
+          "1 N HCl, acetocarmine stain, burner, blotting paper and dropper"
+        ],
+        "principle": "Mitosis is an equational division in which one parent cell produces two genetically identical daughter cells with the same chromosome number. It occurs in the actively dividing meristematic cells just behind the root cap. The root tips are hydrolysed in 1 N HCl to soften the middle lamella, stained with acetocarmine which binds to chromatin, and squashed to spread the cells in a single layer. In prophase, chromosomes condense and the nuclear envelope breaks down; in metaphase, chromosomes align at the equator with spindle fibres attached to kinetochores; in anaphase, sister chromatids separate and move to opposite poles; in telophase, daughter nuclei re-form and cytokinesis follows.",
+        "formulas": [
+          "Mitotic index = (number of cells in mitosis / total cells scored) × 100",
+          "Prophase → Metaphase → Anaphase → Telophase → Cytokinesis",
+          "Metaphase: chromosomes align at the equator; Anaphase: sister chromatids move to opposite poles"
+        ],
+        "diagramNote": "Draw one labelled diagram for each mitotic stage (prophase, metaphase, anaphase, telophase) as seen under 40× / 100×, showing chromosomes, spindle fibres, cell wall and nuclear membrane where visible. Write the magnification beneath each diagram.",
+        "procedure": [
+          "Grow healthy onion roots in water; cut about 5 mm of the root tips between 9 a.m. and 11 a.m. when divisions are frequent.",
+          "Transfer the root tips to 1 N HCl in a watch glass and warm gently for 3–5 minutes until the tips become soft; rinse with water.",
+          "Stain the soft tips with a few drops of acetocarmine for 5–10 minutes; the meristematic region stains deeply.",
+          "Place one stained tip on a clean slide, add a drop of stain, tease it with a needle and put a coverslip avoiding air bubbles.",
+          "Squash gently with blotting paper or the blunt end of a needle without sliding the coverslip; observe first under 10× and then under 40× / 100×.",
+          "Scan several fields, identify prophase, metaphase, anaphase and telophase cells, score their numbers and draw labelled diagrams of each stage."
+        ],
+        "tabularNote": "Tabulate the stage observed, its identifying features, the number of cells scored in each stage and any remarks or sketch reference.",
+        "calculation": "No numerical calculation is required. If asked, mitotic index = (total cells in mitosis / total cells scored) × 100. Compare the relative frequency of each stage: prophase is usually most frequent and anaphase least frequent.",
+        "result": "The given onion root tip squash shows cells in prophase, metaphase, anaphase and telophase. The meristematic zone lies just behind the root cap and is the region of active mitosis."
+      },
+      "vivaBank": [
+        {
+          "id": "bot-01-v1",
+          "difficulty": "easy",
+          "question": "Why is the onion root tip chosen to study mitosis?",
+          "answer": "The root tip contains the meristematic zone just behind the root cap, where cells divide actively and rapidly. The cells are small, have large nuclei and are easy to squash and stain."
+        },
+        {
+          "id": "bot-01-v2",
+          "difficulty": "easy",
+          "question": "What is the role of 1 N HCl and acetocarmine in the squash technique?",
+          "answer": "1 N HCl hydrolyses pectin of the middle lamella so the cells separate easily when squashed. Acetocarmine is a basic dye that stains chromatin (DNA) a deep red, making chromosomes visible."
+        },
+        {
+          "id": "bot-01-v3",
+          "difficulty": "medium",
+          "question": "How do you identify a cell in metaphase?",
+          "answer": "The nuclear envelope has disappeared and the condensed chromosomes lie along the equator of the cell, attached to spindle fibres at their kinetochores. The chromatids are clearly visible and have not yet separated."
+        },
+        {
+          "id": "bot-01-v4",
+          "difficulty": "hard",
+          "question": "Why is mitosis called an equational division, and how does it differ from meiosis?",
+          "answer": "In mitosis the chromosome number of the daughter cells is equal to that of the parent cell (2n → 2n), so it is equational. Meiosis involves two divisions and reduces the chromosome number by half (2n → n), producing four non-identical gametes."
+        }
+      ],
+      "faultDebugger": [
+        {
+          "id": "bot-01-f1",
+          "symptom": "Only elongated, box-like cells with small nuclei are seen; no condensed chromosomes or mitotic stages can be found.",
+          "cause": "The section was taken from the mature root region or root cap instead of the meristematic zone 2–5 mm behind the tip, or the roots were cut at a time when divisions were rare.",
+          "fix": "Use healthy roots grown in water, cut only the terminal 3–5 mm during the morning (9–11 a.m.) and select the soft, deeply stained meristematic region for squashing."
+        },
+        {
+          "id": "bot-01-f2",
+          "symptom": "The field is too dark or too bright and cells appear as overlapping clumps; chromosome shapes cannot be made out.",
+          "cause": "The squash was too thick (many cell layers), the stain was too heavy or not washed, or the mirror/diaphragm and fine focus were not adjusted.",
+          "fix": "Take a very small soft tip, tease it well in a drop of stain, lower the coverslip at an angle and press gently through blotting paper. Adjust light with the diaphragm and focus carefully at 10× before moving to 40×."
+        },
+        {
+          "id": "bot-01-f3",
+          "symptom": "Large round black rings with dark edges appear in the field and cells near them look distorted.",
+          "cause": "Air bubbles were trapped under the coverslip when it was dropped flat onto the mount.",
+          "fix": "Lift the coverslip, add a drop of stain at one edge and lower it slowly at an angle with a needle so air escapes. Scan away from bubbles; never press so hard that the coverslip slides."
+        }
+      ],
+      "videoSlot": null
+    },
+    {
+      "id": "bot-02-dicot-monocot-anatomy",
+      "subject": "botany",
+      "section": "microscopy",
+      "marks": null,
+      "status": "live",
+      "apparatusId": "app-virtual-microscope",
+      "title": "T.S. Dicot & Monocot Stem and Root — Ground Plan & Enlarged Portion",
+      "shortDescription": "Study permanent transverse sections of dicot and monocot stem and root, draw the ground plan and an enlarged cellular portion, and compare their vascular arrangements.",
+      "aim": "To study the transverse sections of dicot and monocot stem and root, draw their ground plans and enlarged portions, and identify the tissues with labelled diagrams.",
+      "principleAndFormula": {
+        "summary": "A transverse section (T.S.) exposes the internal tissue arrangement of a plant organ. In a dicot stem, vascular bundles are conjoint, collateral and open, arranged in a ring with cambium, and the centre is pith. In a monocot stem, vascular bundles are closed (without cambium) and scattered in the ground tissue. In a dicot root, vascular bundles are radial and exarch with a limited number (often tetrarch) of xylem arches and a central pith that is usually small or absent. In a monocot root, vascular bundles are radial and polyarch with a large pith. The ground plan shows the outline and tissue zones at low power; the enlarged portion shows cellular details of a selected sector.",
+        "formulas": [
+          "Dicot stem: conjoint, collateral, open vascular bundles in a ring; endarch xylem",
+          "Monocot stem: closed vascular bundles scattered in ground tissue",
+          "Dicot root: radial, exarch vascular bundles; usually tetrarch (2–6 xylem arches)",
+          "Monocot root: radial, exarch, polyarch vascular bundles with a large pith"
+        ]
+      },
+      "imperfectionsSupported": [
+        "parallaxOffset"
+      ],
+      "observationSchema": [
+        {
+          "key": "specimen",
+          "label": "Slide / specimen",
+          "unit": "",
+          "inputType": "text"
+        },
+        {
+          "key": "ground_plan",
+          "label": "Ground plan features",
+          "unit": "",
+          "inputType": "text"
+        },
+        {
+          "key": "enlarged_part",
+          "label": "Enlarged portion features",
+          "unit": "",
+          "inputType": "text"
+        },
+        {
+          "key": "sketch_note",
+          "label": "Sketch / remarks",
+          "unit": "",
+          "inputType": "text"
+        }
+      ],
+      "graphSchema": null,
+      "recordBlueprint": {
+        "apparatus": [
+          "Compound microscope",
+          "Permanent slides of dicot and monocot stem and root T.S.",
+          "Drawing pencil, eraser and practical record"
+        ],
+        "procedure": [
+          "Focus each permanent slide first under 10× to observe the complete outline and then under 40× for cellular details.",
+          "Draw the ground plan of each T.S. showing the outline, epidermis, cortex, vascular region and pith, and label the tissue zones.",
+          "Choose one sector and draw an enlarged portion showing cellular details such as xylem vessels, phloem, cambium, endodermis and pericycle.",
+          "Compare the four sections and record the arrangement, type and number of vascular bundles with the help of your teacher."
+        ]
+      }
+    },
+    {
+      "id": "bot-03-cs-anther",
+      "subject": "botany",
+      "section": "microscopy",
+      "marks": null,
+      "status": "live",
+      "apparatusId": "app-virtual-microscope",
+      "title": "C.S. of Anther — Structure & Microsporangium",
+      "shortDescription": "Examine a transverse section of a young anther under the compound microscope, identify the wall layers and sporogenous tissue, and draw a labelled diagram.",
+      "aim": "To study the transverse section of a young anther and identify the epidermis, endothecium, middle layers, tapetum, sporogenous tissue and pollen sacs with a labelled diagram.",
+      "principleAndFormula": {
+        "summary": "A typical angiosperm anther is bilobed and dithecous, each lobe containing two microsporangia (pollen sacs), so it is tetrasporangiate. From outside to inside, the anther wall consists of epidermis, endothecium, one to three middle layers and the tapetum. The tapetum nourishes developing pollen and provides sporopollenin and pollenkitt. The central sporogenous cells divide mitotically to form microspore mother cells (pollen mother cells), each of which undergoes meiosis to form a microspore tetrad. The microspores separate and develop into pollen grains; at maturity the endothecium helps in dehiscence.",
+        "formulas": [
+          "Anther wall (outside → inside): Epidermis → Endothecium → Middle layers → Tapetum",
+          "Microspore mother cell (2n) —meiosis→ 4 microspores (n) → pollen grains",
+          "Bilobed, dithecous, tetrasporangiate anther"
+        ]
+      },
+      "imperfectionsSupported": [
+        "parallaxOffset"
+      ],
+      "observationSchema": [
+        {
+          "key": "structure",
+          "label": "Part / layer observed",
+          "unit": "",
+          "inputType": "text"
+        },
+        {
+          "key": "features",
+          "label": "Structure and function",
+          "unit": "",
+          "inputType": "text"
+        },
+        {
+          "key": "sketch_note",
+          "label": "Sketch / remarks",
+          "unit": "",
+          "inputType": "text"
+        }
+      ],
+      "graphSchema": null,
+      "recordBlueprint": {
+        "apparatus": [
+          "Compound microscope",
+          "Permanent slide of young anther T.S. (and mature anther if available)",
+          "Drawing pencil, eraser and practical record"
+        ],
+        "procedure": [
+          "Mount the permanent slide of the young anther T.S. and focus under 10× to see the bilobed, four-lobed outline.",
+          "Observe one microsporangium under 40× and identify the epidermis, endothecium, middle layers and tapetum from outside inwards.",
+          "Locate the sporogenous tissue or microspore mother cells in the centre of the pollen sac.",
+          "Draw a labelled diagram of the T.S. showing all wall layers and the central sporogenous tissue, and write the function of each layer."
+        ]
+      }
+    },
+    {
+      "id": "bot-04-plant-spotters",
+      "subject": "botany",
+      "section": "spotter",
+      "marks": null,
+      "status": "shell-ready",
+      "apparatusId": "app-timed-spotter",
+      "title": "Plant Spotters: Algae, Fungi, Bryophytes, Pteridophytes & Gymnosperms",
+      "shortDescription": "Identify timed spotters — Oscillatoria, Rhizopus, Agaricus, Spirogyra, Sargassum, moss protonema, Funaria, fern prothallus, Nephrolepis and Pinus cones — with characters and reasons.",
+      "aim": "To identify the given plant spotters with their systematic position, identifying characters, labelled sketches and reasons for identification.",
+      "principleAndFormula": {
+        "summary": "Each spotter is identified from its visible morphology and anatomy. Oscillatoria is an unbranched filamentous cyanobacterium with trichomes and hormogonia. Rhizopus shows coenocytic hyphae, stolons, rhizoids and sporangia; Agaricus is a basidiomycete mushroom with stipe, pileus and gills bearing basidia. Spirogyra is a green alga with spiral chloroplasts and conjugation; Sargassum is a brown alga with holdfast, stipe, frond, air bladders and receptacles. Moss protonema is the filamentous juvenile stage; Funaria is a moss with gametophyte and capsule-bearing sporophyte. Fern prothallus is the heart-shaped haploid gametophyte; Nephrolepis is a fern with circinate vernation and sori on pinnae. Pinus is a gymnosperm with needle-like leaves, male cones in clusters and woody female cones bearing naked seeds.",
+        "formulas": [
+          "Oscillatoria — Cyanobacteria; Spirogyra, Sargassum — Algae",
+          "Rhizopus, Agaricus — Fungi; Funaria & protonema — Bryophyta",
+          "Nephrolepis & prothallus — Pteridophyta; Pinus — Gymnospermae"
+        ]
+      },
+      "imperfectionsSupported": [],
+      "observationSchema": [
+        {
+          "key": "spotter",
+          "label": "Spotter",
+          "unit": "",
+          "inputType": "text"
+        },
+        {
+          "key": "characters",
+          "label": "Identifying characters",
+          "unit": "",
+          "inputType": "text"
+        },
+        {
+          "key": "group",
+          "label": "Group / systematic position",
+          "unit": "",
+          "inputType": "text"
+        }
+      ],
+      "graphSchema": null,
+      "recordBlueprint": {
+        "apparatus": [
+          "Spotter specimens, slides and charts of the prescribed organisms",
+          "Compound microscope and hand lens",
+          "Timer and practical record"
+        ],
+        "procedure": [
+          "Observe the spotter carefully within the allotted time — naked eye, hand lens or microscope as required.",
+          "Note two or three diagnostic characters such as thallus organisation, reproductive structures or vascular features.",
+          "Identify the organism with its group and write the reason for identification in one sentence.",
+          "Draw a neat labelled sketch of the spotter and write its economic or ecological importance where asked."
+        ]
+      }
+    },
+    {
+      "id": "bot-05-ecology-biotech-spotters",
+      "subject": "botany",
+      "section": "spotter",
+      "marks": null,
+      "status": "shell-ready",
+      "apparatusId": "app-timed-spotter",
+      "title": "Ecology & Biotechnology Spotters: Lichen, Epiphytes, Parasites, Bt Cotton, Bioreactor & Cloning Vector",
+      "shortDescription": "Identify timed ecology and biotechnology spotters — lichen, epiphytes, Cuscuta, Loranthus, Bt cotton, bioreactor and cloning vector — with reasons and significance.",
+      "aim": "To identify the given ecology and biotechnology spotters, give their identifying characters and note their ecological, agricultural or biotechnological significance.",
+      "principleAndFormula": {
+        "summary": "Lichen is a symbiotic association of a fungus (mycobiont) and an alga or cyanobacterium (photobiont); it is a sensitive indicator of air pollution, especially SO₂. Epiphytes such as orchids grow on other plants for support only and do not absorb nutrients from the host; they often have velamen-covered aerial roots. Cuscuta is a leafless, total stem parasite with haustoria, while Loranthus is a partial stem parasite with green leaves and haustoria. Bt cotton is a transgenic crop carrying cry genes (e.g. cry1Ac) from Bacillus thuringiensis that make it resistant to bollworms. A bioreactor is a large sterile vessel with agitator, sparger and sensors used for large-scale production of microbial products. A cloning vector (e.g. pBR322, Ti plasmid) is a self-replicating DNA molecule with an origin of replication, selectable markers and a cloning site used to carry foreign DNA into a host.",
+        "formulas": [
+          "Lichen = Fungus (mycobiont) + Alga/Cyanobacterium (photobiont) — pollution indicator",
+          "Cuscuta: total stem parasite (haustoria, no leaves); Loranthus: partial stem parasite",
+          "Bt cotton: cry1Ac / cry2Ab genes from Bacillus thuringiensis",
+          "Vector features: ori site + selectable marker + unique restriction/cloning site",
+          "Bioreactor: sterile vessel + agitator + sparger + temperature/pH/foam control"
+        ]
+      },
+      "imperfectionsSupported": [],
+      "observationSchema": [
+        {
+          "key": "spotter",
+          "label": "Spotter",
+          "unit": "",
+          "inputType": "text"
+        },
+        {
+          "key": "characters",
+          "label": "Identifying characters",
+          "unit": "",
+          "inputType": "text"
+        },
+        {
+          "key": "significance",
+          "label": "Ecological / biotechnological significance",
+          "unit": "",
+          "inputType": "text"
+        }
+      ],
+      "graphSchema": null,
+      "recordBlueprint": {
+        "apparatus": [
+          "Spotter specimens, models, charts and photographs of lichen, epiphytes, parasites, Bt cotton, bioreactor and cloning vector",
+          "Hand lens, compound microscope (for sections) and timer",
+          "Practical record and pencil"
+        ],
+        "procedure": [
+          "Observe each spotter within the allotted time and note the habit, habitat and visible structures.",
+          "Identify the spotter and write two diagnostic characters — for example haustoria in Cuscuta, velamen roots in epiphytes, or the gene/vector features in biotechnology spotters.",
+          "State the ecological or biotechnological significance in a sentence and draw a labelled sketch where required."
+        ]
+      }
+    },
+    {
+      "id": "bot-06-solanaceae-taxonomy",
+      "subject": "botany",
+      "section": "taxonomy",
+      "marks": null,
+      "status": "shell-ready",
+      "apparatusId": null,
+      "title": "Family Solanaceae — Floral Diagram & Floral Formula",
+      "shortDescription": "Describe the vegetative and floral characters of Solanaceae, draw the floral diagram of a typical flower and write its floral formula with examples.",
+      "aim": "To describe the family Solanaceae with its vegetative and floral characters, draw the floral diagram and write the floral formula of a typical member, and list economically important plants.",
+      "principleAndFormula": {
+        "summary": "Solanaceae is a large dicot family of herbs, shrubs and rarely small trees. Leaves are alternate, simple, exstipulate and often hairy. Inflorescence is typically cymose (helicoid or scorpioid) or solitary axillary. Flowers are bisexual, actinomorphic (rarely zygomorphic as in Petunia/Salpiglossis), pentamerous and hypogynous. Calyx has 5 sepals, gamosepalous, persistent and valvate. Corolla has 5 petals, gamopetalous, rotate or funnel-shaped, valvate or twisted. Androecium has 5 stamens, epipetalous, alternating with petals, anthers dithecous and basifixed or dorsifixed, dehiscing by pores or longitudinal slits. Gynoecium is bicarpellary, syncarpous, ovary superior, bilocular but becoming tetralocular by a false septum, with an obliquely placed septum and swollen placenta bearing numerous anatropous ovules on axile placentation. Fruit is a berry (Solanum, Lycopersicon) or capsule (Datura, Nicotiana).",
+        "formulas": [
+          "Floral formula: ⊕ ⚥ K(5) C(5) A5 G(2) — G underlined (superior ovary, bicarpellary, syncarpous, obliquely placed)",
+          "Calyx: 5, gamosepalous, persistent, valvate",
+          "Corolla: 5, gamopetalous, rotate/funnel-shaped, valvate or twisted",
+          "Androecium: 5, epipetalous, alternating with petals",
+          "Gynoecium: bicarpellary, syncarpous, bilocular → tetralocular by false septum, axile placentation; fruit berry or capsule"
+        ]
+      },
+      "imperfectionsSupported": [],
+      "observationSchema": [
+        {
+          "key": "character",
+          "label": "Character",
+          "unit": "",
+          "inputType": "text"
+        },
+        {
+          "key": "observation",
+          "label": "Observation in Solanaceae",
+          "unit": "",
+          "inputType": "text"
+        },
+        {
+          "key": "example",
+          "label": "Example / remark",
+          "unit": "",
+          "inputType": "text"
+        }
+      ],
+      "graphSchema": null,
+      "recordBlueprint": {
+        "apparatus": [
+          "Fresh or preserved flowers of Solanum nigrum / Datura / Petunia and a hand lens",
+          "Needle, forceps, razor blade, watch glass and drawing sheet"
+        ],
+        "procedure": [
+          "Dissect a flower from outside inwards and note the number, fusion and arrangement of each whorl.",
+          "Draw the floral diagram with the mother axis at the top (posterior side), placing the odd sepal posterior, five valvate sepals, five alternating petals and five epipetalous stamens.",
+          "Show the bicarpellary syncarpous ovary with an obliquely placed septum, swollen placenta and axile ovules in the centre of the floral diagram.",
+          "Write the floral formula with symbols and add a note on the fruit and examples such as Solanum nigrum, Datura metel, Petunia, Nicotiana tabacum and Lycopersicon esculentum."
+        ]
+      }
+    },
+    {
+      "id": "bot-07-pigment-chromatography",
+      "subject": "botany",
+      "section": "physiology",
+      "marks": null,
+      "status": "shell-ready",
+      "apparatusId": null,
+      "title": "Paper Chromatography of Plant Pigments",
+      "shortDescription": "Separate chlorophyll a, chlorophyll b, xanthophyll and carotene from a leaf extract by ascending paper chromatography and calculate their Rf values.",
+      "aim": "To separate the photosynthetic pigments of a green leaf by ascending paper chromatography and to calculate the Rf value of each pigment.",
+      "principleAndFormula": {
+        "summary": "Paper chromatography is a partition technique in which components of a mixture distribute between a stationary phase (water held in the pores of filter paper) and a mobile phase (an organic solvent mixture). More soluble pigments travel farther with the solvent front. A leaf extract contains chlorophyll a (blue-green), chlorophyll b (yellow-green), xanthophyll (yellow) and carotene (orange-yellow). In ascending chromatography the solvent rises up the strip, separating the pigments in the order carotene (highest), xanthophyll, chlorophyll a and chlorophyll b (lowest). The Rf value is the ratio of the distance travelled by the pigment to the distance travelled by the solvent front, measured from the baseline.",
+        "formulas": [
+          "Rf = (distance travelled by the pigment from the baseline) / (distance travelled by the solvent front from the baseline)",
+          "Order of separation (top to bottom): Carotene (orange-yellow) > Xanthophyll (yellow) > Chlorophyll a (blue-green) > Chlorophyll b (yellow-green)",
+          "Rf values are constant for a given pigment, solvent system and temperature at saturation"
+        ]
+      },
+      "imperfectionsSupported": [
+        "parallaxOffset"
+      ],
+      "observationSchema": [
+        {
+          "key": "pigment",
+          "label": "Pigment / band",
+          "unit": "",
+          "inputType": "text"
+        },
+        {
+          "key": "colour",
+          "label": "Colour of band",
+          "unit": "",
+          "inputType": "text"
+        },
+        {
+          "key": "pigment_distance",
+          "label": "Distance moved by pigment",
+          "unit": "cm",
+          "inputType": "decimal",
+          "decimals": 1,
+          "sigFigs": 3,
+          "step": 0.1
+        },
+        {
+          "key": "solvent_distance",
+          "label": "Distance moved by solvent front",
+          "unit": "cm",
+          "inputType": "decimal",
+          "decimals": 1,
+          "sigFigs": 3,
+          "step": 0.1
+        },
+        {
+          "key": "rf",
+          "label": "Rf value",
+          "unit": "",
+          "inputType": "decimal",
+          "decimals": 2,
+          "sigFigs": 3,
+          "step": 0.01
+        }
+      ],
+      "graphSchema": null,
+      "recordBlueprint": {
+        "apparatus": [
+          "Fresh green leaves (spinach / neem), mortar and pestle, sand and acetone or ethanol",
+          "Whatman No. 1 filter paper strip, chromatography jar / wide test tube with cork and hook, capillary tube",
+          "Petroleum ether–acetone solvent mixture, pencil, ruler and measuring jar"
+        ],
+        "procedure": [
+          "Grind a few fresh green leaves with a little sand and acetone (or ethanol) to obtain a dark green concentrated extract and centrifuge or filter it.",
+          "Cut a Whatman No. 1 strip so that it fits the jar, draw a pencil baseline 2 cm from the lower end and mark the sample spot with a capillary tube; dry and repeat 3–4 times to concentrate.",
+          "Pour the solvent mixture (e.g. petroleum ether : acetone, 9 : 1) into the jar to a depth of about 1 cm, below the baseline, and hang the strip vertically with the lower end dipping in the solvent.",
+          "Close the jar and keep it undisturbed until the solvent front rises to about 1–2 cm below the top of the strip; remove the strip and mark the solvent front immediately with a pencil.",
+          "Mark the centre of each coloured band, measure the distance of each pigment and the solvent front from the baseline and calculate Rf = pigment distance / solvent distance."
+        ]
+      }
+    },
+    {
+      "id": "bot-08-hydrilla-photosynthesis",
+      "subject": "botany",
+      "section": "physiology",
+      "marks": null,
+      "status": "shell-ready",
+      "apparatusId": "app-test-tube-rack",
+      "title": "Hydrilla Photosynthesis — Oxygen Evolution & Light Intensity",
+      "shortDescription": "Demonstrate oxygen evolution from Hydrilla twigs in sodium bicarbonate solution and study how the rate of bubbling changes with light intensity and distance of the lamp.",
+      "aim": "To demonstrate that oxygen is evolved during photosynthesis in Hydrilla and to study the effect of light intensity on the rate of photosynthesis by counting oxygen bubbles per minute.",
+      "principleAndFormula": {
+        "summary": "In the presence of sunlight, chlorophyll absorbs light energy and photolysis of water takes place in photosystem II, releasing oxygen as a by-product. In this experiment fresh Hydrilla twigs are kept in water containing a little sodium bicarbonate, which supplies dissolved CO₂. Oxygen evolved appears as tiny bubbles from the cut ends. The number of bubbles per minute is taken as a relative measure of the rate of photosynthesis. As the light source is brought closer (higher intensity), the rate increases up to a point and then levels off because another factor such as CO₂ concentration becomes limiting. The inverted funnel and test tube collect the gas, which rekindles a glowing splinter, confirming oxygen.",
+        "formulas": [
+          "6 CO₂ + 12 H₂O —light, chlorophyll→ C₆H₁₂O₆ + 6 O₂ + 6 H₂O",
+          "Rate of photosynthesis ∝ number of O₂ bubbles evolved per minute (relative measure)",
+          "Light intensity ∝ 1 / (distance between lamp and beaker)²"
+        ]
+      },
+      "imperfectionsSupported": [
+        "reactionDelay"
+      ],
+      "observationSchema": [
+        {
+          "key": "trial",
+          "label": "Trial / light condition",
+          "unit": "",
+          "inputType": "text"
+        },
+        {
+          "key": "lamp_distance",
+          "label": "Distance of lamp from beaker",
+          "unit": "cm",
+          "inputType": "decimal",
+          "decimals": 0,
+          "sigFigs": 3
+        },
+        {
+          "key": "bubbles_per_min",
+          "label": "O₂ bubbles evolved per minute",
+          "unit": "min⁻¹",
+          "inputType": "integer"
+        },
+        {
+          "key": "remarks",
+          "label": "Remarks",
+          "unit": "",
+          "inputType": "text"
+        }
+      ],
+      "graphSchema": {
+        "xKey": "lamp_distance",
+        "yKey": "bubbles_per_min",
+        "title": "Effect of light intensity on the rate of photosynthesis",
+        "xLabel": "Light intensity (1/d², relative units)",
+        "yLabel": "O₂ bubbles per minute",
+        "curveType": "smooth",
+        "analysisHint": "The rate rises with light intensity and then plateaus when CO₂ or temperature becomes the limiting factor."
+      },
+      "recordBlueprint": {
+        "apparatus": [
+          "Fresh Hydrilla twigs",
+          "Beaker (500 mL), inverted glass funnel, test tube and glass rod / thread",
+          "Water with about 1% sodium bicarbonate (CO₂ source)",
+          "Incandescent / LED lamp, metre scale, stopwatch and thermometer"
+        ],
+        "procedure": [
+          "Fill the beaker about three-fourths with water and add a pinch of sodium bicarbonate to supply dissolved CO₂.",
+          "Place fresh Hydrilla twigs under an inverted funnel in the beaker and invert a water-filled test tube over the funnel stem.",
+          "Arrange the lamp at a fixed distance (say 30 cm) from the beaker and allow the setup to stabilise for 2–3 minutes.",
+          "Count the number of oxygen bubbles evolved per minute; repeat at different lamp distances (e.g. 10, 20, 30, 40 cm) and tabulate the readings.",
+          "Test the collected gas with a glowing splinter; it rekindles, confirming oxygen. Plot bubble rate against light intensity (1/d²)."
+        ]
+      }
+    },
+    {
+      "id": "bot-09-yeast-fermentation",
+      "subject": "botany",
+      "section": "physiology",
+      "marks": null,
+      "status": "shell-ready",
+      "apparatusId": "app-test-tube-rack",
+      "title": "Yeast Fermentation — CO₂ Evolution & Rate",
+      "shortDescription": "Demonstrate anaerobic fermentation of glucose by yeast, identify the evolved gas as carbon dioxide using lime water, and compare fermentation activity at different temperatures.",
+      "aim": "To show that yeast ferments glucose anaerobically producing carbon dioxide and ethanol, to test the evolved gas with lime water, and to study the effect of temperature on the rate of fermentation.",
+      "principleAndFormula": {
+        "summary": "Yeast is a unicellular fungus that respires anaerobically during fermentation. The enzyme complex zymase converts glucose into ethanol and carbon dioxide: C₆H₁₂O₆ → 2 C₂H₅OH + 2 CO₂. The evolved CO₂ turns lime water milky due to the formation of insoluble calcium carbonate, and the milkiness disappears with excess CO₂ as soluble calcium bicarbonate forms. Fermentation is fastest around 30–35 °C; low temperature slows the enzymes and above about 50 °C they are denatured. The rate can be compared by counting gas bubbles or measuring the volume of gas collected in a syringe or inverted tube over time.",
+        "formulas": [
+          "C₆H₁₂O₆ —zymase→ 2 C₂H₅OH + 2 CO₂",
+          "CO₂ + Ca(OH)₂ → CaCO₃↓ + H₂O  (lime water turns milky)",
+          "CaCO₃ + H₂O + CO₂ → Ca(HCO₃)₂  (excess gas clears the milkiness)"
+        ]
+      },
+      "imperfectionsSupported": [
+        "reactionDelay"
+      ],
+      "observationSchema": [
+        {
+          "key": "setup",
+          "label": "Setup / temperature",
+          "unit": "",
+          "inputType": "text"
+        },
+        {
+          "key": "time_min",
+          "label": "Time of observation",
+          "unit": "min",
+          "inputType": "integer"
+        },
+        {
+          "key": "observation",
+          "label": "Observation (bubbles / lime water change)",
+          "unit": "",
+          "inputType": "text"
+        },
+        {
+          "key": "inference",
+          "label": "Inference",
+          "unit": "",
+          "inputType": "text"
+        }
+      ],
+      "graphSchema": null,
+      "recordBlueprint": {
+        "apparatus": [
+          "Conical flask / wide test tube, delivery tube, rubber cork and test tube",
+          "Glucose solution (5–10%), fresh yeast suspension and lukewarm water",
+          "Clear lime water, water bath / beaker, thermometer, stopwatch and burner"
+        ],
+        "procedure": [
+          "Prepare a 5–10% glucose solution in lukewarm water (about 30–35 °C) in a clean conical flask.",
+          "Add a small amount of fresh yeast suspension, swirl gently and close the flask with a delivery tube dipping into a test tube of clear lime water.",
+          "Observe the bubbles of gas evolved and note the time taken for the lime water to turn milky; continue passing excess gas to see the milkiness disappear.",
+          "Repeat the setup at different temperatures (e.g. ice-cold, 30–35 °C and 50 °C water bath) and compare the rate of bubble formation or the time taken for milkiness.",
+          "Record the observations and infer that CO₂ is evolved and that fermentation is fastest near 30–35 °C."
+        ]
+      }
+    },
+    {
+      "id": "bot-10-stomata-distribution",
+      "subject": "botany",
+      "section": "physiology",
+      "marks": null,
+      "status": "shell-ready",
+      "apparatusId": "app-virtual-microscope",
+      "title": "Stomata Distribution — Stomatal Index & Frequency",
+      "shortDescription": "Prepare lower and upper epidermal peels of a dicot and a monocot leaf, count stomata and epidermal cells under the microscope, and calculate stomatal frequency and stomatal index.",
+      "aim": "To compare the distribution of stomata on the upper and lower surfaces of dicot and monocot leaves and to calculate stomatal frequency and stomatal index.",
+      "principleAndFormula": {
+        "summary": "Stomata are minute pores in the epidermis bounded by two guard cells and regulate gaseous exchange and transpiration. In most dicots stomata are more numerous on the lower surface (hypostomatic) to reduce water loss, while many monocots have stomata on both surfaces (amphistomatic). A peel mount shows the epidermis under the microscope. Stomatal frequency is the number of stomata per unit area of leaf surface; stomatal index is the percentage of stomata relative to the total number of epidermal cells plus stomata. The area of the microscopic field is calculated from its radius (πr²), or a stage micrometer is used. Comparing the two surfaces shows adaptation to reduce transpiration.",
+        "formulas": [
+          "Stomatal frequency = number of stomata per mm² of leaf surface",
+          "Stomatal index (SI) = [S / (S + E)] × 100, where S = stomata and E = epidermal cells in the same field",
+          "Area of field of view = π r²",
+          "Stomatal frequency = number of stomata in the field / area of the field (mm²)"
+        ]
+      },
+      "imperfectionsSupported": [
+        "parallaxOffset"
+      ],
+      "observationSchema": [
+        {
+          "key": "surface",
+          "label": "Leaf surface / specimen",
+          "unit": "",
+          "inputType": "text"
+        },
+        {
+          "key": "stomata",
+          "label": "Number of stomata (S)",
+          "unit": "",
+          "inputType": "integer"
+        },
+        {
+          "key": "epidermal_cells",
+          "label": "Number of epidermal cells (E)",
+          "unit": "",
+          "inputType": "integer"
+        },
+        {
+          "key": "field_area",
+          "label": "Area of field of view",
+          "unit": "mm²",
+          "inputType": "decimal",
+          "decimals": 3,
+          "sigFigs": 3,
+          "step": 0.001
+        },
+        {
+          "key": "stomatal_index",
+          "label": "Stomatal index",
+          "unit": "%",
+          "inputType": "decimal",
+          "decimals": 1,
+          "sigFigs": 3,
+          "step": 0.1
+        }
+      ],
+      "graphSchema": null,
+      "recordBlueprint": {
+        "apparatus": [
+          "Fresh dicot leaf (e.g. Hibiscus / pea) and monocot leaf (e.g. grass / paddy)",
+          "Compound microscope with stage micrometer / calibrated field",
+          "Glass slides, coverslips, forceps, needle, brush, water and safranin stain"
+        ],
+        "procedure": [
+          "Tear or peel a thin transparent epidermal strip from the lower surface of the dicot leaf and mount it in a drop of water on a slide with a coverslip.",
+          "Repeat with the upper surface of the dicot leaf and with both surfaces of the monocot leaf, labelling each slide clearly.",
+          "Focus under 10× and 40×, identify stomata (bean-shaped guard cells with a pore) and epidermal cells, and count each in five different fields.",
+          "Calculate the field area (πr²) with the help of the stage micrometer, find the mean number of stomata and epidermal cells, and compute stomatal frequency and stomatal index.",
+          "Compare the values for the upper and lower surfaces and infer how stomatal distribution is adapted to reduce transpiration."
+        ]
+      }
+    }
+  ]
+}

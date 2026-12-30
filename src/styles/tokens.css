@@ -1,0 +1,182 @@
+/* ==========================================================================
+   Labhamilla design tokens — "Duolingo x Kerala Cartoon-Roast" (DESIGN.md v3.0)
+   Warm Light Mode is the default. Thick #1A1412 ink outlines, hard comic offset
+   shadows, warm-only palette everywhere. Theme switches via [data-theme]; subject accents
+   scope through [data-subject].
+   ========================================================================== */
+
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+
+  /* Warm light studio surfaces */
+  --bg-canvas: #FFF8F0;
+  --bg-subtle: #F3E8DC;
+  --surface-card: #FFFFFF;
+  --surface-elevated: #FFF4E6;
+
+  /* Ink */
+  --ink: #1A1412;
+  --text-primary: #1A1412;
+  --text-secondary: #3D312A;
+  --text-muted: #5E4D42;
+
+  /* Outlines & hard comic shadows */
+  --border-ink: #1A1412;
+  --border-soft: #D8C7B6;
+  --shadow-ink: #1A1412;
+  --grid-line: rgba(26, 20, 18, 0.05);
+
+  /* Signature accents */
+  --accent: #FFA559;
+  --accent-hover: #FFB877;
+  --accent-deep: #F3722C;
+  --accent-text: #B5430B;
+  --accent-soft: #FFEAD5;
+  --accent-on: #1A1412;
+  --mango: #FFD83B;
+  --mango-deep: #FFD12E;
+  --mango-ink: #1A1412;
+  --palm: #1DB954;
+  --palm-text: #266A2D;
+  --alert: #E63935;
+  --alert-fill: #D6302C;
+  --alert-on: #FFFFFF;
+  --alert-text: #B71C1C;
+  --focus-ring: #B5430B;
+
+  /* Default subject accent (Physics) when no [data-subject] scope is set */
+  --subject: #F3722C;
+  --subject-hover: #FFA559;
+  --subject-text: #B5430B;
+  --subject-soft: #FFEAD5;
+  --subject-on: #1A1412;
+
+  /* Type */
+  --type-display: 'Fredoka', 'Nunito', sans-serif;
+  --type-body: 'Nunito', system-ui, sans-serif;
+  --type-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  /* Chunky rounded geometry */
+  --radius-card: 16px;
+  --radius-btn: 12px;
+  --radius-chip: 9999px;
+  --header-height: 64px;
+  --bottom-nav-height: 64px;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --bg-canvas: #120F0D;
+  --bg-subtle: #1A1512;
+  --surface-card: #1E1916;
+  --surface-elevated: #28211C;
+
+  --ink: #FFF7EE;
+  --text-primary: #FFF7EE;
+  --text-secondary: #E4D7C8;
+  --text-muted: #C4B4A4;
+
+  --border-ink: #5C4A3C;
+  --border-soft: #3B2F27;
+  --shadow-ink: #090706;
+  --grid-line: rgba(255, 240, 224, 0.05);
+
+  --accent: #FFA559;
+  --accent-hover: #FFB877;
+  --accent-deep: #F3722C;
+  --accent-text: #FFA559;
+  --accent-soft: #3A2516;
+  --accent-on: #1A1412;
+  --mango: #FFD83B;
+  --mango-deep: #FFD12E;
+  --mango-ink: #1A1412;
+  --palm: #4ADE7D;
+  --palm-text: #4ADE7D;
+  --alert: #FF756E;
+  --alert-fill: #D6302C;
+  --alert-on: #FFFFFF;
+  --alert-text: #FF756E;
+  --focus-ring: #FFA559;
+
+  --subject: #F3722C;
+  --subject-hover: #FFA559;
+  --subject-text: #FFA559;
+  --subject-soft: #3A2516;
+  --subject-on: #1A1412;
+}
+
+/* ----------------------------- Subject accents ---------------------------- */
+/* Physics: light orange · Chemistry: mango gold · Botany: palm green · Zoology: laterite coral.
+   Warm-only accents in every scope. */
+
+[data-subject='physics'] {
+  --subject: #F3722C;
+  --subject-hover: #FFA559;
+  --subject-text: #B5430B;
+  --subject-soft: #FFEAD5;
+  --subject-on: #1A1412;
+}
+
+[data-subject='chemistry'] {
+  --subject: #E09F1F;
+  --subject-hover: #FFD12E;
+  --subject-text: #8C5E00;
+  --subject-soft: #FFF3CC;
+  --subject-on: #1A1412;
+}
+
+[data-subject='botany'] {
+  /* DESIGN #3E8E35 nudged slightly lighter so #1A1412 ink hits AA (4.74:1, was 4.45:1). */
+  --subject: #42933A;
+  --subject-hover: #5ED478;
+  --subject-text: #266A2D;
+  --subject-soft: #E6F5E4;
+  --subject-on: #1A1412;
+}
+
+[data-subject='zoology'] {
+  --subject: #C44B27;
+  --subject-hover: #E0744F;
+  --subject-text: #A63B1B;
+  --subject-soft: #FBE8E1;
+  /* DESIGN: terracotta fill pairs with white text (4.79:1); ink fails at 3.8:1. */
+  --subject-on: #FFFFFF;
+}
+
+[data-theme='dark'] [data-subject='physics'],
+[data-theme='dark'][data-subject='physics'] {
+  --subject: #F3722C;
+  --subject-hover: #FFA559;
+  --subject-text: #FFA559;
+  --subject-soft: #3A2516;
+  --subject-on: #1A1412;
+}
+
+[data-theme='dark'] [data-subject='chemistry'],
+[data-theme='dark'][data-subject='chemistry'] {
+  --subject: #E09F1F;
+  --subject-hover: #FFD12E;
+  --subject-text: #FFD12E;
+  --subject-soft: #372D12;
+  --subject-on: #1A1412;
+}
+
+[data-theme='dark'] [data-subject='botany'],
+[data-theme='dark'][data-subject='botany'] {
+  --subject: #42933A;
+  --subject-hover: #5ED478;
+  --subject-text: #5ED478;
+  --subject-soft: #182E19;
+  --subject-on: #1A1412;
+}
+
+[data-theme='dark'] [data-subject='zoology'],
+[data-theme='dark'][data-subject='zoology'] {
+  --subject: #C44B27;
+  --subject-hover: #F28B6B;
+  --subject-text: #F28B6B;
+  --subject-soft: #38201A;
+  --subject-on: #FFFFFF;
+}

@@ -1,0 +1,521 @@
+{
+  "subject": "chemistry",
+  "version": "1.0.0",
+  "name": "Chemistry",
+  "tagline": "Normality-based single titration, salt analysis and organic functional group tests.",
+  "overview": "The DHSE Chemistry practical examination is built around one volumetric titration (acidimetry, alkalimetry or permanganometry) using Normality, plus qualitative salt analysis and organic functional group tests. The standard solution is supplied by the examiner, and a 5-minute Principle & Procedure gate carries 3 marks before the burette is unlocked.",
+  "rubric": {
+    "totalMarks": 40,
+    "recordMarks": 4,
+    "vivaMarks": 2,
+    "preGateMarks": 3,
+    "internalSplitStatus": "pending_official_circular_verification",
+    "criteria": [
+      {
+        "id": "total",
+        "label": "Total practical marks",
+        "marks": 40,
+        "verified": true
+      },
+      {
+        "id": "quantitative",
+        "label": "Volumetric analysis (single titration)",
+        "marks": null,
+        "verified": false,
+        "note": "Sub-mark split awaits the current official DHSE circular."
+      },
+      {
+        "id": "qualitative",
+        "label": "Qualitative salt analysis",
+        "marks": null,
+        "verified": false,
+        "note": "Sub-mark split awaits the current official DHSE circular."
+      },
+      {
+        "id": "organic",
+        "label": "Organic functional group analysis",
+        "marks": null,
+        "verified": false,
+        "note": "Sub-mark split awaits the current official DHSE circular."
+      },
+      {
+        "id": "pre-gate",
+        "label": "Principle & Procedure gate (5 minutes)",
+        "marks": 3,
+        "verified": true
+      },
+      {
+        "id": "viva",
+        "label": "Viva voce",
+        "marks": 2,
+        "verified": true
+      },
+      {
+        "id": "record-book",
+        "label": "Record Book",
+        "marks": 4,
+        "verified": true
+      }
+    ],
+    "rules": [
+      "One volumetric titration is examined — acidimetry, alkalimetry or permanganometry.",
+      "The standard solution is supplied by the examiner; students do not weigh the primary standard.",
+      "The 5-minute Principle & Procedure gate carries 3 marks and unlocks the burette only after it is completed.",
+      "All volumetric calculations must use Normality and N₁V₁ = N₂V₂ — never Molarity."
+    ]
+  },
+  "sectionOrder": [
+    "quantitative",
+    "qualitative",
+    "organic"
+  ],
+  "labs": [
+    {
+      "id": "che-01-kmno4-oxalic-titration",
+      "subject": "chemistry",
+      "section": "quantitative",
+      "marks": null,
+      "status": "live",
+      "apparatusId": "app-titration-rig",
+      "title": "Permanganometry: Oxalic Acid vs Standard KMnO₄",
+      "shortDescription": "Estimate the mass of oxalic acid per litre using an examiner-supplied standard KMnO₄ solution in acidic medium, applying Normality and N₁V₁ = N₂V₂.",
+      "aim": "To estimate the mass of oxalic acid per litre in the given solution using an examiner-supplied standard potassium permanganate solution of known Normality.",
+      "principleAndFormula": {
+        "summary": "In acidic medium, permanganate ion (MnO₄⁻, deep purple) accepts five electrons and is reduced to Mn²⁺, which is almost colourless. Oxalate ion (C₂O₄²⁻) is oxidised to CO₂. Because KMnO₄ is its own indicator, the first permanent pale pink colour marks the endpoint — no external indicator is added. Dilute sulphuric acid supplies H⁺ and keeps MnO₂ from forming; the solution is warmed to 60–70 °C so the reaction is fast. Normality is used throughout: N₁V₁ = N₂V₂, where N₁ and V₁ refer to KMnO₄ and N₂ and V₂ to oxalic acid. Equivalent mass of oxalic acid dihydrate = 126 / 2 = 63 g eq⁻¹.",
+        "formulas": [
+          "MnO₄⁻ + 8H⁺ + 5e⁻ → Mn²⁺ + 4H₂O  (acidic medium)",
+          "2 KMnO₄ + 5 H₂C₂O₄ + 3 H₂SO₄ → K₂SO₄ + 2 MnSO₄ + 10 CO₂ + 8 H₂O",
+          "N₁V₁ = N₂V₂  (Normality only)",
+          "N₂ (oxalic acid) = N₁ × V₁ / V₂",
+          "Mass of oxalic acid per litre = N₂ × 63 g L⁻¹"
+        ],
+        "requiresPreGate": true
+      },
+      "imperfectionsSupported": [
+        "buretteOvershoot",
+        "parallaxOffset",
+        "reactionDelay"
+      ],
+      "observationSchema": [
+        {
+          "key": "trial",
+          "label": "Trial",
+          "unit": "",
+          "inputType": "integer"
+        },
+        {
+          "key": "oxalic_volume",
+          "label": "Volume of oxalic acid pipetted (V₂)",
+          "unit": "mL",
+          "inputType": "decimal",
+          "decimals": 0,
+          "sigFigs": 3
+        },
+        {
+          "key": "burette_initial",
+          "label": "Initial burette reading (KMnO₄)",
+          "unit": "mL",
+          "inputType": "decimal",
+          "decimals": 1,
+          "sigFigs": 4,
+          "step": 0.1
+        },
+        {
+          "key": "burette_final",
+          "label": "Final burette reading (KMnO₄)",
+          "unit": "mL",
+          "inputType": "decimal",
+          "decimals": 1,
+          "sigFigs": 4,
+          "step": 0.1
+        },
+        {
+          "key": "kmno4_volume",
+          "label": "Volume of KMnO₄ used (V₁ = final − initial)",
+          "unit": "mL",
+          "inputType": "decimal",
+          "decimals": 1,
+          "sigFigs": 4,
+          "step": 0.1
+        }
+      ],
+      "graphSchema": null,
+      "recordBlueprint": {
+        "aim": "To estimate the mass of oxalic acid per litre in the given solution using an examiner-supplied standard potassium permanganate solution of known Normality.",
+        "apparatus": [
+          "Burette (50 mL) with stand and clamp",
+          "Pipette (20 mL) and pipette holder",
+          "Conical flask (250 mL), funnel and wash bottle",
+          "Standard KMnO₄ solution supplied by the examiner (Normality N₁ known)",
+          "Given oxalic acid solution",
+          "Dilute H₂SO₄, water bath / burner, thermometer, tile"
+        ],
+        "principle": "In acidic medium, permanganate ion (MnO₄⁻, deep purple) accepts five electrons and is reduced to Mn²⁺, which is almost colourless. Oxalate ion (C₂O₄²⁻) is oxidised to CO₂. Because KMnO₄ is its own indicator, the first permanent pale pink colour marks the endpoint — no external indicator is added. Dilute sulphuric acid supplies H⁺ and keeps MnO₂ from forming; the solution is warmed to 60–70 °C so the reaction is fast. Normality is used throughout: N₁V₁ = N₂V₂, where N₁ and V₁ refer to KMnO₄ and N₂ and V₂ to oxalic acid. Equivalent mass of oxalic acid dihydrate = 126 / 2 = 63 g eq⁻¹.",
+        "formulas": [
+          "MnO₄⁻ + 8H⁺ + 5e⁻ → Mn²⁺ + 4H₂O  (acidic medium)",
+          "2 KMnO₄ + 5 H₂C₂O₄ + 3 H₂SO₄ → K₂SO₄ + 2 MnSO₄ + 10 CO₂ + 8 H₂O",
+          "N₁V₁ = N₂V₂  (Normality only)",
+          "N₂ (oxalic acid) = N₁ × V₁ / V₂",
+          "Mass of oxalic acid per litre = N₂ × 63 g L⁻¹"
+        ],
+        "diagramNote": "Sketch the titration assembly: burette clamped vertically above the conical flask, pipette and funnel shown separately, and label the upper meniscus, stopcock and tile beneath the flask.",
+        "procedure": [
+          "Note: Do not weigh any primary standard substance — the examiner supplies the standard KMnO₄ solution of known Normality; record the given value of N₁ before starting.",
+          "Rinse the burette with a little of the given standard KMnO₄ solution and fill it up to above the zero mark; remove the air bubble from the tip and set the upper meniscus at zero.",
+          "Rinse the 20 mL pipette with the given oxalic acid solution, pipette out exactly 20 mL into a clean conical flask and add about 10 mL of dilute H₂SO₄.",
+          "Warm the mixture gently to 60–70 °C (hot to touch but not boiling) and place the flask on a white tile beneath the burette.",
+          "Run KMnO₄ from the burette drop by drop with constant swirling. Near the endpoint, add one drop at a time and rinse the flask wall with distilled water.",
+          "Stop at the first permanent pale pink colour that persists for at least 30 seconds and note the final burette reading (upper meniscus).",
+          "Repeat for at least three concordant readings, take the mean volume V₁ of KMnO₄ and calculate N₂ and the mass of oxalic acid per litre using N₁V₁ = N₂V₂ and N₂ × 63 g L⁻¹."
+        ],
+        "tabularNote": "Tabulate trial number, volume of oxalic acid pipetted (mL), initial and final burette readings (mL) and volume of KMnO₄ used (mL). Report the mean of concordant values only.",
+        "calculation": "Normality of oxalic acid N₂ = N₁ × V₁ / V₂, where V₂ = 20 mL and V₁ is the mean concordant volume of KMnO₄. Mass of oxalic acid per litre = N₂ × 63 g L⁻¹ (equivalent mass of H₂C₂O₄·2H₂O = 126 / 2 = 63). Keep V₁ and V₂ in the same unit (mL) so the units cancel.",
+        "result": "Normality of the given oxalic acid solution = ______ N; mass of oxalic acid (as H₂C₂O₄·2H₂O) per litre of the given solution = ______ g L⁻¹."
+      },
+      "vivaBank": [
+        {
+          "id": "che-01-v1",
+          "difficulty": "easy",
+          "question": "Why is no external indicator added in a KMnO₄ titration?",
+          "answer": "KMnO₄ is intensely coloured and acts as its own (self) indicator. In acidic medium it is reduced to almost colourless Mn²⁺, so the first permanent pale pink colour shows the endpoint."
+        },
+        {
+          "id": "che-01-v2",
+          "difficulty": "easy",
+          "question": "Why is dilute sulphuric acid added instead of dilute HCl or HNO₃?",
+          "answer": "Dilute H₂SO₄ supplies H⁺ and is not oxidised by KMnO₄. HCl would be oxidised to Cl₂ and HNO₃ is itself an oxidising agent, so both would give a false, larger titre."
+        },
+        {
+          "id": "che-01-v3",
+          "difficulty": "medium",
+          "question": "Why is the oxalic acid–KMnO₄ mixture warmed to 60–70 °C before titration?",
+          "answer": "The reaction is slow at room temperature. Warming to 60–70 °C speeds it up without decomposing the oxalic acid. Above about 80–90 °C oxalic acid begins to decompose, and KMnO₄ may decompose too."
+        },
+        {
+          "id": "che-01-v4",
+          "difficulty": "hard",
+          "question": "20 mL of oxalic acid requires 16.0 mL of 0.1 N KMnO₄. Find the Normality of the oxalic acid and the mass of H₂C₂O₄·2H₂O per litre.",
+          "answer": "N₂ = N₁V₁ / V₂ = (0.1 × 16.0) / 20 = 0.08 N. Mass per litre = N₂ × 63 = 0.08 × 63 = 5.04 g L⁻¹."
+        }
+      ],
+      "faultDebugger": [
+        {
+          "id": "che-01-f1",
+          "symptom": "The solution turns muddy brown instead of becoming colourless and then pale pink; the endpoint cannot be seen.",
+          "cause": "KMnO₄ was added too fast (local excess) or the medium was not acidic enough, so MnO₂ — a muddy-brown precipitate — formed instead of Mn²⁺. Heating was also not maintained near 60–70 °C.",
+          "fix": "Always add about 10 mL dilute H₂SO₄, keep the mixture at 60–70 °C, and run KMnO₄ dropwise with constant swirling. If the solution turns muddy brown, discard it, rinse the flask and repeat the trial."
+        },
+        {
+          "id": "che-01-f2",
+          "symptom": "The titre is much larger than expected and the flask stays deep pink or purple for minutes.",
+          "cause": "The endpoint was overshot — excess KMnO₄ was added beyond the first permanent pale pink colour, or the stopcock leaked / an air bubble was present initially.",
+          "fix": "Near the endpoint add half a drop at a time, rinse the flask wall with distilled water and swirl. Record the reading at the first pale pink that lasts 30 seconds, remove air bubbles before starting and repeat for concordant values."
+        },
+        {
+          "id": "che-01-f3",
+          "symptom": "The final mass of oxalic acid per litre is about five times too large or too small compared with the expected value.",
+          "cause": "The relation was applied in terms of Molarity or the 5 : 2 stoichiometry was inserted wrongly, or normality was confused with molarity when choosing the equivalent mass.",
+          "fix": "Use Normality only: N₂ = N₁V₁ / V₂ with V₂ = 20 mL. For oxalic acid, equivalent mass = molar mass / 2 = 126 / 2 = 63, so mass per litre = N₂ × 63 g L⁻¹."
+        }
+      ],
+      "videoSlot": null
+    },
+    {
+      "id": "che-02-acidimetry-titration",
+      "subject": "chemistry",
+      "section": "quantitative",
+      "marks": null,
+      "status": "shell-ready",
+      "apparatusId": "app-titration-rig",
+      "title": "Acidimetry: Strong Acid vs Standard NaOH",
+      "shortDescription": "Estimate the Normality and mass per litre of a given strong acid by titrating a pipetted volume against an examiner-supplied standard NaOH solution.",
+      "aim": "To estimate the Normality and the mass per litre of the given strong acid solution using an examiner-supplied standard sodium hydroxide solution of known Normality.",
+      "principleAndFormula": {
+        "summary": "Acidimetry is the titration of an acid solution against a standard alkali solution. A strong acid and a strong base neutralise in equivalent amounts: one equivalent of acid reacts with one equivalent of base, so N₁V₁ = N₂V₂ (acid) = N₃V₃ (base). Phenolphthalein is colourless in acidic solution and turns pale pink in alkaline solution, marking the endpoint. The given acid is pipetted into the conical flask and standard NaOH is run from the burette, so the Normality of the acid is calculated as N_acid = N_NaOH × V_NaOH / V_acid.",
+        "formulas": [
+          "N₁V₁ (acid) = N₂V₂ (NaOH)",
+          "N_acid = N_NaOH × V_NaOH / V_acid",
+          "Mass of acid per litre = N_acid × equivalent mass of the acid (g L⁻¹)"
+        ],
+        "requiresPreGate": true
+      },
+      "imperfectionsSupported": [
+        "buretteOvershoot",
+        "parallaxOffset",
+        "reactionDelay"
+      ],
+      "observationSchema": [
+        {
+          "key": "trial",
+          "label": "Trial",
+          "unit": "",
+          "inputType": "integer"
+        },
+        {
+          "key": "acid_volume",
+          "label": "Volume of acid pipetted (V_acid)",
+          "unit": "mL",
+          "inputType": "decimal",
+          "decimals": 0,
+          "sigFigs": 3
+        },
+        {
+          "key": "burette_initial",
+          "label": "Initial burette reading (NaOH)",
+          "unit": "mL",
+          "inputType": "decimal",
+          "decimals": 1,
+          "sigFigs": 4,
+          "step": 0.1
+        },
+        {
+          "key": "burette_final",
+          "label": "Final burette reading (NaOH)",
+          "unit": "mL",
+          "inputType": "decimal",
+          "decimals": 1,
+          "sigFigs": 4,
+          "step": 0.1
+        },
+        {
+          "key": "naoh_volume",
+          "label": "Volume of NaOH used (V_NaOH)",
+          "unit": "mL",
+          "inputType": "decimal",
+          "decimals": 1,
+          "sigFigs": 4,
+          "step": 0.1
+        }
+      ],
+      "graphSchema": null,
+      "recordBlueprint": {
+        "apparatus": [
+          "Burette (50 mL) with stand and clamp",
+          "Pipette (20 mL), conical flask, funnel and wash bottle",
+          "Examiner-supplied standard NaOH solution (Normality N₂ known)",
+          "Given strong acid solution and phenolphthalein indicator"
+        ],
+        "procedure": [
+          "Rinse and fill the burette with the given standard NaOH solution, remove the air bubble and set the lower meniscus at zero.",
+          "Pipette out exactly 20 mL of the given acid into a clean conical flask, add 1–2 drops of phenolphthalein and swirl.",
+          "Run NaOH from the burette dropwise with constant swirling until a permanent pale pink colour appears and persists for 30 seconds; note the final reading.",
+          "Repeat for at least three concordant readings, find the mean volume of NaOH and calculate the Normality of the acid and its mass per litre."
+        ]
+      }
+    },
+    {
+      "id": "che-03-alkalimetry-titration",
+      "subject": "chemistry",
+      "section": "quantitative",
+      "marks": null,
+      "status": "shell-ready",
+      "apparatusId": "app-titration-rig",
+      "title": "Alkalimetry: Standard HCl vs Given NaOH",
+      "shortDescription": "Estimate the Normality and mass per litre of a given sodium hydroxide solution by titrating it against an examiner-supplied standard HCl solution.",
+      "aim": "To estimate the Normality and the mass per litre of the given sodium hydroxide solution using an examiner-supplied standard hydrochloric acid solution of known Normality.",
+      "principleAndFormula": {
+        "summary": "Alkalimetry is the titration of a base solution against a standard acid solution. In this experiment the given NaOH is pipetted into the conical flask with phenolphthalein and standard HCl is run from the burette. The pink colour disappears completely at the equivalence point because the solution becomes neutral. Since acid and base react in equivalent amounts, N_acid × V_acid = N_base × V_base, and the Normality of NaOH is N_base = N_acid × V_acid / V_base.",
+        "formulas": [
+          "N₁V₁ (HCl) = N₂V₂ (NaOH)",
+          "N_NaOH = N_HCl × V_HCl / V_NaOH",
+          "Mass of NaOH per litre = N_NaOH × 40 g L⁻¹"
+        ],
+        "requiresPreGate": true
+      },
+      "imperfectionsSupported": [
+        "buretteOvershoot",
+        "parallaxOffset",
+        "reactionDelay"
+      ],
+      "observationSchema": [
+        {
+          "key": "trial",
+          "label": "Trial",
+          "unit": "",
+          "inputType": "integer"
+        },
+        {
+          "key": "base_volume",
+          "label": "Volume of NaOH pipetted (V_base)",
+          "unit": "mL",
+          "inputType": "decimal",
+          "decimals": 0,
+          "sigFigs": 3
+        },
+        {
+          "key": "burette_initial",
+          "label": "Initial burette reading (HCl)",
+          "unit": "mL",
+          "inputType": "decimal",
+          "decimals": 1,
+          "sigFigs": 4,
+          "step": 0.1
+        },
+        {
+          "key": "burette_final",
+          "label": "Final burette reading (HCl)",
+          "unit": "mL",
+          "inputType": "decimal",
+          "decimals": 1,
+          "sigFigs": 4,
+          "step": 0.1
+        },
+        {
+          "key": "hcl_volume",
+          "label": "Volume of HCl used (V_acid)",
+          "unit": "mL",
+          "inputType": "decimal",
+          "decimals": 1,
+          "sigFigs": 4,
+          "step": 0.1
+        }
+      ],
+      "graphSchema": null,
+      "recordBlueprint": {
+        "apparatus": [
+          "Burette (50 mL) with stand and clamp",
+          "Pipette (20 mL), conical flask, funnel and wash bottle",
+          "Examiner-supplied standard HCl solution (Normality N₁ known)",
+          "Given NaOH solution and phenolphthalein indicator"
+        ],
+        "procedure": [
+          "Rinse and fill the burette with the given standard HCl solution, remove the air bubble and set the lower meniscus at zero.",
+          "Pipette out exactly 20 mL of the given NaOH into a clean conical flask and add 1–2 drops of phenolphthalein; the solution turns pink.",
+          "Run HCl from the burette dropwise with constant swirling until the pink colour just disappears completely; note the final reading.",
+          "Repeat for at least three concordant readings, find the mean volume of HCl and calculate the Normality of NaOH and its mass per litre."
+        ]
+      }
+    },
+    {
+      "id": "che-04-salt-analysis",
+      "subject": "chemistry",
+      "section": "qualitative",
+      "marks": null,
+      "status": "shell-ready",
+      "apparatusId": "app-test-tube-rack",
+      "title": "Systematic Salt Analysis: Water-Soluble Anion & Cation",
+      "shortDescription": "Identify the anion and cation in a given water-soluble salt through systematic preliminary tests, anion tests and cation group analysis, then write the inferences.",
+      "aim": "To analyse the given water-soluble salt systematically and identify the anion and cation present, and hence to write its chemical formula and name.",
+      "principleAndFormula": {
+        "summary": "A salt is an ionic compound formed by the neutralisation of an acid with a base. Systematic analysis first identifies the anion (acidic radical) by tests on the salt or its aqueous solution, then the cation (basic radical) by group reagents. Confirmatory tests — such as a gas with a characteristic smell or a precipitate soluble in excess reagent — are essential before naming the salt. The formula is written by balancing the charges of the confirmed cation and anion.",
+        "formulas": [
+          "Anion tests: dilute HCl, conc. H₂SO₄, BaCl₂, AgNO₃, lime water",
+          "Cation group reagents: dilute HCl (Group I), H₂S in acidic medium (II), NH₄Cl + NH₄OH (III), H₂S in alkaline medium (IV), (NH₄)₂CO₃ (V), MgSO₄ / NH₄₂HPO₄ (VI)",
+          "Salt formula: balance total positive charge = total negative charge"
+        ]
+      },
+      "imperfectionsSupported": [
+        "reactionDelay"
+      ],
+      "observationSchema": [
+        {
+          "key": "test",
+          "label": "Test / experiment",
+          "unit": "",
+          "inputType": "text"
+        },
+        {
+          "key": "observation",
+          "label": "Observation",
+          "unit": "",
+          "inputType": "text"
+        },
+        {
+          "key": "inference",
+          "label": "Inference",
+          "unit": "",
+          "inputType": "text"
+        }
+      ],
+      "graphSchema": null,
+      "recordBlueprint": {
+        "apparatus": [
+          "Test tubes, test tube stand and test tube holder",
+          "Given water-soluble salt and distilled water",
+          "Dilute HCl, conc. H₂SO₄, NaOH, NH₄OH, NH₄Cl and group reagents",
+          "Burner, glass rod, watch glass and filter paper"
+        ],
+        "procedure": [
+          "Note the colour, smell and solubility of the given salt in water; prepare a clear aqueous solution.",
+          "Carry out the preliminary tests and systematic anion tests with dilute HCl, conc. H₂SO₄, BaCl₂, AgNO₃ and lime water as appropriate; confirm the anion with a specific test.",
+          "Test the aqueous solution with group reagents from Group I to Group VI, one by one, and record the precipitate or colour change in each case.",
+          "Perform the confirmatory test for the cation indicated by the group analysis and confirm it with the anion.",
+          "Write the inferences in tabular form and deduce the chemical formula and name of the salt with balanced charges."
+        ]
+      }
+    },
+    {
+      "id": "che-05-organic-functional-groups",
+      "subject": "chemistry",
+      "section": "organic",
+      "marks": null,
+      "status": "shell-ready",
+      "apparatusId": "app-test-tube-rack",
+      "title": "Organic Functional Groups: Carboxylic Acid, Phenol, Aniline, Aldehyde & Ketone",
+      "shortDescription": "Identify the functional group in each of the five given organic samples — carboxylic acid, phenol, aniline, aldehyde and ketone — using characteristic chemical tests.",
+      "aim": "To identify the functional group present in each of the given organic samples (carboxylic acid, phenol, aniline, aldehyde and ketone) by suitable chemical tests and to write the equations involved.",
+      "principleAndFormula": {
+        "summary": "Organic compounds with the same functional group show characteristic reactions. Carboxylic acids turn blue litmus red and liberate CO₂ from NaHCO₃ ( brisk effervescence). Phenols give a violet colour with neutral FeCl₃ and a dye with diazotised sulphanilic acid. Aniline (aromatic primary amine) gives the dye test and the foul-smelling isocyanide (Hofmann mustard oil) test with CHCl₃ + alcoholic KOH. Aldehydes and ketones both form orange-red 2,4-DNP derivatives, but only aldehydes reduce Fehling's solution (red-brown Cu₂O), Tollens' reagent (silver mirror) and Schiff's reagent (pink); ketones do not.",
+        "formulas": [
+          "Carboxylic acid — RCOOH: blue litmus → red; NaHCO₃ → brisk effervescence of CO₂",
+          "Phenol — ArOH: neutral FeCl₃ → violet colour; diazotised sulphanilic acid → orange dye",
+          "Aniline — ArNH₂: diazotisation + β-naphthol → orange-red dye; CHCl₃ + alc. KOH → foul-smelling isocyanide",
+          "Aldehyde — RCHO: 2,4-DNP → orange-red; Fehling's → red-brown Cu₂O; Tollens' → silver mirror; Schiff's → pink",
+          "Ketone — R₂CO: 2,4-DNP → orange-red; no reaction with Fehling's, Tollens' or Schiff's reagent"
+        ]
+      },
+      "imperfectionsSupported": [
+        "reactionDelay"
+      ],
+      "observationSchema": [
+        {
+          "key": "sample",
+          "label": "Sample",
+          "unit": "",
+          "inputType": "text"
+        },
+        {
+          "key": "test",
+          "label": "Test performed",
+          "unit": "",
+          "inputType": "text"
+        },
+        {
+          "key": "reagent",
+          "label": "Reagent added",
+          "unit": "",
+          "inputType": "text"
+        },
+        {
+          "key": "observation",
+          "label": "Observation",
+          "unit": "",
+          "inputType": "text"
+        },
+        {
+          "key": "inference",
+          "label": "Inference (functional group)",
+          "unit": "",
+          "inputType": "text"
+        }
+      ],
+      "graphSchema": null,
+      "recordBlueprint": {
+        "apparatus": [
+          "Test tubes, test tube stand, holder and droppers",
+          "Five organic samples and distilled water",
+          "Blue litmus paper, NaHCO₃, neutral FeCl₃, 2,4-DNP, Fehling's, Tollens' and Schiff's reagents",
+          "Diazotised sulphanilic acid, β-naphthol, CHCl₃ and alcoholic KOH",
+          "Water bath, burner and test tube clamp"
+        ],
+        "procedure": [
+          "Label the five given samples and note their colour and smell.",
+          "Test each sample with blue litmus and then with a pinch of NaHCO₃; brisk effervescence confirms a carboxylic acid.",
+          "Add neutral FeCl₃ solution to each remaining sample; a violet colour confirms phenol. Confirm with the dye test using diazotised sulphanilic acid and β-naphthol.",
+          "Warm a sample with CHCl₃ and alcoholic KOH; the offensive mustard-oil smell of an isocyanide confirms aniline. Perform the dye test as a confirmatory test.",
+          "For the remaining samples add 2,4-DNP reagent; an orange-red precipitate indicates an aldehyde or ketone. Warm with Fehling's solution (and Tollens' / Schiff's reagent) — a red-brown precipitate or silver mirror confirms an aldehyde; no reaction confirms a ketone."
+        ]
+      }
+    }
+  ]
+}

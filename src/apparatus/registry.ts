@@ -1,0 +1,106 @@
+/**
+ * Reusable lazy apparatus registry (MIT License).
+ *
+ * Every live simulator registers a dynamic loader here so it ships in its own lazy chunk
+ * (main entry stays well under 500 kB). Unregistered catalog labs keep their Coming Soon Bench.
+ */
+import { lazy, type LazyExoticComponent } from 'react';
+import type { ApparatusComponent, ApparatusLoader, ApparatusRegistration } from '@/types/apparatus';
+
+/** Human-readable apparatus names for the catalog's apparatus IDs. */
+export const APPARATUS_LABELS: Readonly<Record<string, string>> = {
+  'app-vernier-callipers': 'Vernier Callipers',
+  'app-titration-rig': 'Titration Rig',
+  'app-virtual-microscope': 'Virtual Compound Microscope',
+  'app-test-tube-rack': 'Test Tube Rack & Reagent Bench',
+  'app-metre-bridge': 'Metre Bridge',
+  'app-optical-bench': 'Optical Bench',
+  'app-oscillation-rig': 'Oscillation Rig',
+  'app-acoustic-rig': 'Acoustic Rig',
+  'app-circuit-bench': 'Circuit Bench',
+  'app-timed-spotter': 'Timed Spotter Stage',
+  'app-balance-scale': 'Balance & Scale Bench',
+  'app-thermal-fluid-rig': 'Thermal & Fluid Rig',
+};
+
+const registrations = new Map<string, ApparatusRegistration>();
+const lazyCache = new Map<string, LazyExoticComponent<ApparatusComponent>>();
+
+/**
+ * Registered live apparatus loaders keyed by apparatus ID.
+ * Each module ships in its own lazy chunk via dynamic import().
+ */
+export const REGISTERED_APPARATUS: ReadonlyMap<string, ApparatusRegistration> = registrations;
+
+/** Registers one lazy apparatus module. The loader must resolve to a module with a default export. */
+export function registerApparatus(registration: ApparatusRegistration): void {
+  registrations.set(registration.id, registration);
+  lazyCache.delete(registration.id);
+}
+
+/** Removes a registration (used by tests to restore the empty TASK-002A state). */
+export function unregisterApparatus(id: string): void {
+  registrations.delete(id);
+  lazyCache.delete(id);
+}
+
+export function getApparatusRegistration(id: string | null | undefined): ApparatusRegistration | undefined {
+  return id ? registrations.get(id) : undefined;
+}
+
+export function getApparatusLoader(id: string | null | undefined): ApparatusLoader | undefined {
+  return id ? registrations.get(id)?.loader : undefined;
+}
+
+/**
+ * Returns a cached React.lazy component for the apparatus, or undefined when unregistered.
+ * The lazy component is created once per id so re-renders never recreate a new component type.
+ */
+export function getLazyApparatus(id: string | null | undefined): LazyExoticComponent<ApparatusComponent> | undefined {
+  if (!id) return undefined;
+  const cached = lazyCache.get(id);
+  if (cached) return cached;
+  const loader = registrations.get(id)?.loader;
+  if (!loader) return undefined;
+  const component = lazy(loader);
+  lazyCache.set(id, component);
+  return component;
+}
+
+export function hasApparatus(id: string | null | undefined): boolean {
+  return Boolean(id && registrations.has(id));
+}
+
+export function listApparatusIds(): string[] {
+  return [...registrations.keys()];
+}
+
+export function getApparatusLabel(id: string | null | undefined, fallback: string): string {
+  if (!id) return fallback;
+  return APPARATUS_LABELS[id] ?? id;
+}
+
+// Register live apparatus modules lazily so index-*.js stays well below 500 kB.
+registerApparatus({
+  id: 'app-vernier-callipers',
+  name: 'Vernier Callipers',
+  description:
+    'Interactive 2D SVG vernier callipers with zero error, parallax angle, 4x zoom loupe, live readings and 18-mark DHSE grading.',
+  loader: () => import('./vernier-callipers/VernierCallipers'),
+});
+
+registerApparatus({
+  id: 'app-titration-rig',
+  name: 'Titration Rig',
+  description:
+    'Interactive 2D SVG titration bench with upper-meniscus KMnO4 burette, pre-gate, concordant trials, Normality calculator and verified rubric grading.',
+  loader: () => import('./titration-rig/TitrationRig'),
+});
+
+registerApparatus({
+  id: 'app-virtual-microscope',
+  name: 'Virtual Compound Microscope',
+  description:
+    'Interactive 2D SVG compound microscope with real open-licensed micrographs, 10x/40x/100x objectives, seeded focus drift and a 4-checkpoint Botany practice readiness rubric.',
+  loader: () => import('./virtual-microscope/VirtualMicroscope'),
+});

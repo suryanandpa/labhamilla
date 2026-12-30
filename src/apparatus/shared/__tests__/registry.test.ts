@@ -1,0 +1,92 @@
+import { afterEach, describe, expect, it } from 'vitest';
+import type { ApparatusComponent, ApparatusContract } from '@/types/apparatus';
+import {
+  REGISTERED_APPARATUS,
+  getApparatusLabel,
+  getApparatusLoader,
+  getApparatusRegistration,
+  getLazyApparatus,
+  hasApparatus,
+  listApparatusIds,
+  registerApparatus,
+  unregisterApparatus,
+} from '@/apparatus/registry';
+
+const MOCK_ID = 'mock-test-apparatus';
+
+const MockApparatus: ApparatusComponent = (_props: ApparatusContract) => null;
+
+afterEach(() => {
+  unregisterApparatus(MOCK_ID);
+});
+
+describe('apparatus registry and ApparatusContract', () => {
+  it('registers live apparatus lazily and returns undefined for unregistered IDs', () => {
+    expect(REGISTERED_APPARATUS.size).toBe(3);
+    expect(listApparatusIds()).toEqual([
+      'app-vernier-callipers',
+      'app-titration-rig',
+      'app-virtual-microscope',
+    ]);
+    expect(hasApparatus('app-vernier-callipers')).toBe(true);
+    expect(getApparatusRegistration('app-vernier-callipers')?.name).toBe('Vernier Callipers');
+    expect(getApparatusLoader('app-vernier-callipers')).toBeTypeOf('function');
+    expect(getLazyApparatus('app-vernier-callipers')).toBeDefined();
+    expect(hasApparatus('app-titration-rig')).toBe(true);
+    expect(getApparatusRegistration('app-titration-rig')?.name).toBe('Titration Rig');
+    expect(getApparatusLoader('app-titration-rig')).toBeTypeOf('function');
+    expect(getLazyApparatus('app-titration-rig')).toBeDefined();
+    expect(hasApparatus('app-virtual-microscope')).toBe(true);
+    expect(getApparatusRegistration('app-virtual-microscope')?.name).toBe('Virtual Compound Microscope');
+    expect(getApparatusLoader('app-virtual-microscope')).toBeTypeOf('function');
+    expect(getLazyApparatus('app-virtual-microscope')).toBeDefined();
+    expect(hasApparatus('app-timed-spotter')).toBe(false);
+    expect(getLazyApparatus('app-timed-spotter')).toBeUndefined();
+    expect(getLazyApparatus(null)).toBeUndefined();
+  });
+
+  it('registers a lazy mock apparatus, caches React.lazy identity, and unregisters cleanly', async () => {
+    const loader = async () => ({ default: MockApparatus });
+
+    registerApparatus({
+      id: MOCK_ID,
+      name: 'Mock Bench',
+      description: 'Minimal contract test apparatus.',
+      loader,
+    });
+
+    expect(hasApparatus(MOCK_ID)).toBe(true);
+    expect(listApparatusIds()).toContain(MOCK_ID);
+    expect(getApparatusRegistration(MOCK_ID)?.name).toBe('Mock Bench');
+    expect(getApparatusLoader(MOCK_ID)).toBe(loader);
+
+    const firstLazy = getLazyApparatus(MOCK_ID);
+    const secondLazy = getLazyApparatus(MOCK_ID);
+    expect(firstLazy).toBeDefined();
+    expect(firstLazy).toBe(secondLazy);
+
+    const loaded = await loader();
+    expect(loaded.default).toBe(MockApparatus);
+
+    // Re-registering invalidates the cached lazy wrapper cleanly.
+    registerApparatus({
+      id: MOCK_ID,
+      name: 'Mock Bench v2',
+      description: 'Updated mock loader.',
+      loader: async () => ({ default: MockApparatus }),
+    });
+    const replacedLazy = getLazyApparatus(MOCK_ID);
+    expect(replacedLazy).toBeDefined();
+    expect(replacedLazy).not.toBe(firstLazy);
+
+    unregisterApparatus(MOCK_ID);
+    expect(hasApparatus(MOCK_ID)).toBe(false);
+    expect(getLazyApparatus(MOCK_ID)).toBeUndefined();
+  });
+
+  it('resolves known labels and falls back cleanly', () => {
+    expect(getApparatusLabel('app-vernier-callipers', 'Fallback')).toBe('Vernier Callipers');
+    expect(getApparatusLabel('custom-id', 'Fallback')).toBe('custom-id');
+    expect(getApparatusLabel(null, 'Fallback')).toBe('Fallback');
+  });
+});

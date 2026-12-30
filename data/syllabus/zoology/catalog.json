@@ -1,0 +1,380 @@
+{
+  "subject": "zoology",
+  "version": "1.0.0",
+  "name": "Zoology",
+  "tagline": "Biochemical wet labs, animal spotters, histology slides and anatomy models.",
+  "overview": "The DHSE Zoology practical examination carries 20 marks and includes biochemical tests on biomolecules and urine samples, timed identification of invertebrate and vertebrate spotters with adaptations and their significance, and the study of stained histology slides and anatomy or physiology models.",
+  "rubric": {
+    "totalMarks": 20,
+    "recordMarks": null,
+    "vivaMarks": null,
+    "preGateMarks": null,
+    "internalSplitStatus": "pending_official_circular_verification",
+    "criteria": [
+      {
+        "id": "total",
+        "label": "Total practical marks",
+        "marks": 20,
+        "verified": true
+      },
+      {
+        "id": "biochemistry",
+        "label": "Biochemical tests (biomolecules & urine analysis)",
+        "marks": null,
+        "verified": false,
+        "note": "Internal split awaits the current official DHSE circular."
+      },
+      {
+        "id": "spotter",
+        "label": "Invertebrate & vertebrate spotters",
+        "marks": null,
+        "verified": false,
+        "note": "Internal split awaits the current official DHSE circular."
+      },
+      {
+        "id": "histology-models",
+        "label": "Histology slides & anatomy / physiology models",
+        "marks": null,
+        "verified": false,
+        "note": "Internal split awaits the current official DHSE circular."
+      }
+    ],
+    "rules": [
+      "The Zoology practical examination carries a total of 20 marks.",
+      "Sub-marks for each component are not shown as final until the current official DHSE circular is verified.",
+      "Record every biochemical observation with the reagent used; spotters require identifying characters and one adaptation or significance."
+    ]
+  },
+  "sectionOrder": [
+    "biochemistry",
+    "spotter",
+    "histology-models"
+  ],
+  "labs": [
+    {
+      "id": "zoo-01-biomolecule-tests",
+      "subject": "zoology",
+      "section": "biochemistry",
+      "marks": null,
+      "status": "shell-ready",
+      "apparatusId": "app-test-tube-rack",
+      "title": "Biomolecule Tests: Starch, Reducing Sugar & Protein",
+      "shortDescription": "Identify starch, reducing sugar (glucose) and protein (albumin) in the given sample solutions using iodine, Benedict's and Biuret tests, and record the observations and inferences in a table.",
+      "aim": "To identify the biomolecules — starch, reducing sugar (glucose) and protein (albumin) — present in the given sample solutions using specific colour tests and to record the observations and inferences.",
+      "principleAndFormula": {
+        "summary": "Biomolecules give characteristic colour reactions with specific reagents. Iodine solution gives an intense blue-black colour with starch because iodine molecules slip into the helical coils of amylose. Reducing sugars such as glucose have a free aldehyde or ketone group that reduces cupric ions (Cu²⁺) in Benedict's reagent in alkaline medium on heating to cuprous oxide (Cu₂O), which appears as a green, yellow, orange or brick-red precipitate depending on the amount of sugar. Proteins with two or more peptide bonds react with Cu²⁺ ions in alkaline medium (NaOH + dilute CuSO₄) to give a violet-purple Biuret complex. Distilled water is used as a negative control for every test.",
+        "formulas": [
+          "Starch + I₂ → blue-black starch–iodine complex",
+          "Reducing sugar + Benedict's reagent —heat→ Cu₂O↓  (green → yellow → orange → brick-red with increasing sugar)",
+          "Protein (≥ 2 peptide bonds) + NaOH + dilute CuSO₄ → violet-purple Biuret complex"
+        ]
+      },
+      "imperfectionsSupported": [
+        "reactionDelay"
+      ],
+      "observationSchema": [
+        {
+          "key": "sample",
+          "label": "Sample",
+          "unit": "",
+          "inputType": "text"
+        },
+        {
+          "key": "test",
+          "label": "Test performed",
+          "unit": "",
+          "inputType": "text"
+        },
+        {
+          "key": "reagent",
+          "label": "Reagent used",
+          "unit": "",
+          "inputType": "text"
+        },
+        {
+          "key": "observation",
+          "label": "Observation (colour / precipitate)",
+          "unit": "",
+          "inputType": "text"
+        },
+        {
+          "key": "inference",
+          "label": "Inference",
+          "unit": "",
+          "inputType": "text"
+        }
+      ],
+      "graphSchema": null,
+      "recordBlueprint": {
+        "aim": "To identify the biomolecules — starch, reducing sugar (glucose) and protein (albumin) — present in the given sample solutions using specific colour tests and to record the observations and inferences.",
+        "apparatus": [
+          "Test tubes, test tube stand, holder and droppers",
+          "Given samples A, B, C, D (starch, glucose, egg albumin / protein and distilled water)",
+          "Iodine solution, Benedict's reagent, NaOH solution and 1% CuSO₄ solution",
+          "Burner / spirit lamp, beaker with water for water bath, test tube clamp and distilled water"
+        ],
+        "principle": "Biomolecules give characteristic colour reactions with specific reagents. Iodine solution gives an intense blue-black colour with starch because iodine molecules slip into the helical coils of amylose. Reducing sugars such as glucose have a free aldehyde or ketone group that reduces cupric ions (Cu²⁺) in Benedict's reagent in alkaline medium on heating to cuprous oxide (Cu₂O), which appears as a green, yellow, orange or brick-red precipitate depending on the amount of sugar. Proteins with two or more peptide bonds react with Cu²⁺ ions in alkaline medium (NaOH + dilute CuSO₄) to give a violet-purple Biuret complex. Distilled water is used as a negative control for every test.",
+        "formulas": [
+          "Starch + I₂ → blue-black starch–iodine complex",
+          "Reducing sugar + Benedict's reagent —heat→ Cu₂O↓  (green → yellow → orange → brick-red with increasing sugar)",
+          "Protein (≥ 2 peptide bonds) + NaOH + dilute CuSO₄ → violet-purple Biuret complex"
+        ],
+        "diagramNote": "Draw a simple flow chart of the three tests: sample + iodine (starch), sample + Benedict's reagent + heat (reducing sugar), sample + NaOH + dilute CuSO₄ (protein), showing the expected positive colour for each.",
+        "procedure": [
+          "Take 2 mL of each sample (A, B, C, D) in separate clean test tubes and note the sample codes; use distilled water as control D.",
+          "Iodine test: add 2–3 drops of iodine solution to each sample at room temperature, shake gently and note the colour after a minute.",
+          "Benedict's test: take 2 mL of Benedict's reagent in separate test tubes, add 1 mL of each sample, mix and heat in a boiling water bath for 2–3 minutes.",
+          "Cool the tubes and note the colour of the solution and precipitate — green, yellow, orange or brick-red — and compare with the water control.",
+          "Biuret test: to 2 mL of each sample add 2 mL of NaOH solution, mix, then add 2–3 drops of 1% CuSO₄ solution dropwise with shaking and note the colour.",
+          "Tabulate the sample, test, reagent, observation and inference for all samples, and identify the biomolecule present in each sample."
+        ],
+        "tabularNote": "Tabulate sample code, test performed, reagent used, observation (colour of solution and precipitate) and inference for each of the three tests, including the distilled water control.",
+        "calculation": "No numerical calculation is needed. In Benedict's test the colour indicates the approximate amount of reducing sugar: green (trace, ~0.5%), yellow (1%), orange (1.5%) and brick-red (2% or more). Always compare with the blue Benedict's reagent blank and the water control.",
+        "result": "Sample A contains starch (blue-black with iodine); sample B contains reducing sugar (green/yellow/orange/brick-red precipitate with Benedict's reagent on heating); sample C contains protein (violet-purple colour in the Biuret test); sample D (distilled water) is the negative control giving no characteristic colour change."
+      },
+      "vivaBank": [
+        {
+          "id": "zoo-01-v1",
+          "difficulty": "easy",
+          "question": "Why does iodine solution give a blue-black colour with starch?",
+          "answer": "Starch contains amylose, a helical polymer of glucose. Iodine molecules enter the helical coils and form a charge-transfer complex with amylose that absorbs light and appears blue-black."
+        },
+        {
+          "id": "zoo-01-v2",
+          "difficulty": "easy",
+          "question": "Why is Benedict's test called a test for reducing sugars?",
+          "answer": "Reducing sugars such as glucose have a free aldehyde or ketone group. In hot alkaline medium they reduce blue Cu²⁺ ions of Benedict's reagent to Cu⁺ as red-brown Cu₂O precipitate, so the colour changes from blue to green, yellow, orange or brick-red."
+        },
+        {
+          "id": "zoo-01-v3",
+          "difficulty": "medium",
+          "question": "What is the principle of the Biuret test, and why must CuSO₄ be added dropwise?",
+          "answer": "In alkaline medium Cu²⁺ ions coordinate with the nitrogen atoms of at least two peptide bonds, giving a violet-purple complex. CuSO₄ must be added dropwise because excess copper sulphate gives a blue colour or a blue Cu(OH)₂ precipitate that masks the violet colour."
+        },
+        {
+          "id": "zoo-01-v4",
+          "difficulty": "hard",
+          "question": "A student gets a green colour with Benedict's reagent for sample B but no precipitate. What does it indicate?",
+          "answer": "Glucose is present only in a small (trace) amount, about 0.5% or less. The green colour comes from a little yellow Cu₂O mixed with the remaining blue reagent; more sugar would give yellow, orange or brick-red precipitate."
+        }
+      ],
+      "faultDebugger": [
+        {
+          "id": "zoo-01-f1",
+          "symptom": "Benedict's test stays clear blue even for the glucose sample; no green, yellow or red colour appears.",
+          "cause": "The mixture was not heated (or only warmed briefly), the water bath was not boiling, or the Benedict's reagent was stale / added in too large an excess.",
+          "fix": "Use fresh Benedict's reagent (2 mL) with 1 mL sample and heat in a boiling water bath for 2–3 minutes. Cool and observe against a white background; repeat with a known 1% glucose solution as positive control."
+        },
+        {
+          "id": "zoo-01-f2",
+          "symptom": "The iodine test gives only a pale yellow-brown colour and no blue-black colour, even though the sample is starch.",
+          "cause": "The iodine solution is old and has lost I₂ (it should be deep brown), or the starch solution is too dilute / has been boiled and partially hydrolysed (giving a red-brown dextrin colour).",
+          "fix": "Prepare fresh iodine solution (iodine in potassium iodide) that is deep brown; cool the sample to room temperature, use 1% starch and add only 2–3 drops of iodine. Repeat with a fresh starch control."
+        },
+        {
+          "id": "zoo-01-f3",
+          "symptom": "A sample gives a faint violet colour with iodine and is reported as protein, but the Biuret test is negative.",
+          "cause": "Partially hydrolysed starch (erythrodextrin) or glycogen gives a red-violet colour with iodine. The violet colour was wrongly attributed to protein, and the Biuret test was not used as the confirmatory test.",
+          "fix": "Confirm proteins only with the Biuret test (NaOH + dilute CuSO₄ dropwise → violet-purple). Use iodine only for starch/polysaccharides; repeat the Biuret test on a fresh sample and include an albumin positive control."
+        }
+      ],
+      "videoSlot": null
+    },
+    {
+      "id": "zoo-02-urine-analysis",
+      "subject": "zoology",
+      "section": "biochemistry",
+      "marks": null,
+      "status": "shell-ready",
+      "apparatusId": "app-test-tube-rack",
+      "title": "Urine Analysis: Albumin & Abnormal Constituents",
+      "shortDescription": "Analyse given urine samples for abnormal constituents — albumin, reducing sugar, ketone bodies, bile salts and blood — using heat coagulation, Benedict's, Rothera's, Hay's and benzidine tests.",
+      "aim": "To analyse the given urine samples for abnormal constituents such as albumin, reducing sugar, ketone bodies, bile salts and blood, and to record the observations and inferences.",
+      "principleAndFormula": {
+        "summary": "Normal urine contains water, urea, uric acid, creatinine and inorganic salts, but no detectable protein, glucose, ketone bodies, bile salts or blood. Albumin is detected by the heat coagulation test (urine acidified with dilute acetic acid turns cloudy on heating due to coagulated protein) or by sulphosalicylic acid / Heath's test, which gives a white turbidity or precipitate. Reducing sugar is detected by Benedict's test (green to brick-red Cu₂O on heating). Ketone bodies give a purple colour with sodium nitroprusside in Rothera's test (in alkaline medium) or Legal's test. Bile salts lower the surface tension of urine, so sulphur powder sinks in Hay's test; blood is detected by the benzidine or guaiacum test (blue colour) or by microscopy for RBCs. The presence of these abnormal constituents indicates disorders such as nephritis, diabetes mellitus, starvation or liver disease.",
+        "formulas": [
+          "Albumin (heat test): protein —heat in dilute acetic acid→ white coagulum / turbidity",
+          "Reducing sugar: Benedict's reagent + heat → green → yellow → orange → brick-red Cu₂O↓",
+          "Ketone bodies: sodium nitroprusside + alkaline medium → purple colour (Rothera's / Legal's test)",
+          "Bile salts: Hay's test — sulphur powder sinks (lowered surface tension)",
+          "Blood: benzidine / guaiacum + peroxide → blue colour"
+        ]
+      },
+      "imperfectionsSupported": [
+        "reactionDelay"
+      ],
+      "observationSchema": [
+        {
+          "key": "sample",
+          "label": "Urine sample",
+          "unit": "",
+          "inputType": "text"
+        },
+        {
+          "key": "test",
+          "label": "Test performed",
+          "unit": "",
+          "inputType": "text"
+        },
+        {
+          "key": "reagent",
+          "label": "Reagent used",
+          "unit": "",
+          "inputType": "text"
+        },
+        {
+          "key": "observation",
+          "label": "Observation",
+          "unit": "",
+          "inputType": "text"
+        },
+        {
+          "key": "inference",
+          "label": "Inference",
+          "unit": "",
+          "inputType": "text"
+        }
+      ],
+      "graphSchema": null,
+      "recordBlueprint": {
+        "apparatus": [
+          "Test tubes, test tube stand, holder, droppers and glass rod",
+          "Given urine samples and distilled water",
+          "Dilute acetic acid, Benedict's reagent, sodium nitroprusside, ammonium sulphate, liquor ammonia, sulphur powder and benzidine reagent",
+          "Burner, boiling water bath, thermometer and filter paper"
+        ],
+        "procedure": [
+          "Note the colour, smell and appearance (clear/turbid) and test the pH of each urine sample with litmus or pH paper.",
+          "Heat coagulation test for albumin: acidify 5 mL urine with a few drops of dilute acetic acid and heat the upper part of the tube gently; note turbidity or a white coagulum.",
+          "Benedict's test for sugar: add 1 mL urine to 2 mL Benedict's reagent and boil in a water bath for 2 minutes; note any green, yellow, orange or brick-red precipitate.",
+          "Rothera's test for ketone bodies: saturate 5 mL urine with ammonium sulphate, add a little sodium nitroprusside and then liquor ammonia slowly along the side; a purple permanganate ring at the junction indicates ketone bodies.",
+          "Hay's test for bile salts: sprinkle a pinch of sulphur powder on the surface of urine in a test tube; if the particles sink, bile salts are present.",
+          "Benzidine test for blood: add benzidine reagent and hydrogen peroxide to urine; a blue or blue-green colour indicates blood. Record all observations in a table with inferences."
+        ]
+      }
+    },
+    {
+      "id": "zoo-03-specimen-spotters",
+      "subject": "zoology",
+      "section": "spotter",
+      "marks": null,
+      "status": "shell-ready",
+      "apparatusId": "app-timed-spotter",
+      "title": "Animal Spotters: Invertebrates & Vertebrates — Identification, Adaptations & Economic Importance",
+      "shortDescription": "Identify timed invertebrate and vertebrate spotters, describe their identifying characters, adaptations and economic importance, and draw labelled sketches where asked.",
+      "aim": "To identify the given invertebrate and vertebrate spotters with their identifying characters, adaptations and economic importance, and to draw labelled sketches wherever required.",
+      "principleAndFormula": {
+        "summary": "Spotters are identified from their external form, symmetry, body segmentation, appendages and distinctive organs. Invertebrate examples include sponges (Leucosolenia, Sycon — canal system, spicules), coelenterates (Hydra, Obelia, jellyfish, sea anemone — cnidoblasts, polyp/medusa), flatworms (Planaria, Fasciola, Taenia — flame cells, hooks and suckers), roundworms (Ascaris — pseudocoelom, cuticle), annelids (earthworm, leech, Nereis — metameric segmentation, setae/clitellum), molluscs (Pila, Perna, Sepia, Octopus — shell or reduced shell, radula, tentacles), arthropods (prawn, cockroach, Limulus — jointed appendages, exoskeleton, compound eyes), echinoderms (starfish — tube feet, water vascular system) and hemichordates/chordates (Balanoglossus, Ascidia, Amphioxus). Vertebrate spotters include cyclostomes (Petromyzon), cartilaginous and bony fishes (shark, Catla, Rohu — scales, gills, fins), amphibians (frog — moist skin, webbed feet), reptiles (Calotes, snake, turtle — dry scaly skin), birds (pigeon, crow — feathers, beak, wings) and mammals (rabbit — hair, mammary glands). Each form shows adaptations for its mode of life, and many have economic importance as food, pollinators, decomposers, pests or disease vectors.",
+        "formulas": [
+          "Invertebrates: Porifera, Coelenterata, Platyhelminthes, Aschelminthes, Annelida, Arthropoda, Mollusca, Echinodermata, Hemichordata",
+          "Vertebrates: Cyclostomata, Chondrichthyes, Osteichthyes, Amphibia, Reptilia, Aves, Mammalia",
+          "Record: spotter → identifying characters → adaptation → economic/ecological importance"
+        ]
+      },
+      "imperfectionsSupported": [],
+      "observationSchema": [
+        {
+          "key": "spotter",
+          "label": "Spotter",
+          "unit": "",
+          "inputType": "text"
+        },
+        {
+          "key": "characters",
+          "label": "Identifying characters",
+          "unit": "",
+          "inputType": "text"
+        },
+        {
+          "key": "adaptation",
+          "label": "Adaptation",
+          "unit": "",
+          "inputType": "text"
+        },
+        {
+          "key": "importance",
+          "label": "Economic / ecological importance",
+          "unit": "",
+          "inputType": "text"
+        }
+      ],
+      "graphSchema": null,
+      "recordBlueprint": {
+        "apparatus": [
+          "Spotter specimens, slides, models and charts of the prescribed invertebrates and vertebrates",
+          "Hand lens, compound microscope (for whole mounts) and timer",
+          "Practical record and pencil"
+        ],
+        "procedure": [
+          "Observe each spotter within the allotted time and note the symmetry, body segmentation, appendages and any distinctive organs.",
+          "Identify the animal with its group and write two or three diagnostic characters that support the identification.",
+          "Write one adaptation for its mode of life and one economic or ecological importance.",
+          "Draw a neat labelled sketch of the spotter and submit the record within the time limit."
+        ]
+      }
+    },
+    {
+      "id": "zoo-04-histology-models",
+      "subject": "zoology",
+      "section": "histology-models",
+      "marks": null,
+      "status": "shell-ready",
+      "apparatusId": "app-virtual-microscope",
+      "title": "Histology & Models: Stained Tissue Slides, Interactive Labeling & Anatomy Models",
+      "shortDescription": "Study stained permanent slides of animal tissues under the compound microscope and anatomy/physiology models, identify them with labelled sketches, and locate the labelled parts.",
+      "aim": "To study the permanent stained slides of animal tissues and the given anatomy/physiology models, identify them with identifying characters, and draw labelled sketches.",
+      "principleAndFormula": {
+        "summary": "Histology is the study of the microscopic structure of tissues. Stained permanent slides are examined under a compound microscope and identified by cell shape, arrangement, matrix and nuclear features. Epithelial tissue has closely packed cells with little matrix; connective tissues such as areolar, adipose, cartilage and bone have abundant matrix and fibres; muscular tissue is striated (skeletal and cardiac) or unstriated (smooth); nervous tissue shows neurons with dendrites and axons; vascular tissue (blood) shows RBCs, WBCs and platelets. Complete organs such as liver, kidney, lung, intestine and pancreas show characteristic arrangements of epithelium, glands and blood vessels. Anatomy models (eye, ear, heart, brain, kidney, skeleton) represent organ structure and help locate parts and understand their functions; interactive labeling on the model or a diagram tests identification of the labelled parts.",
+        "formulas": [
+          "Four basic animal tissues: Epithelial, Connective, Muscular, Nervous",
+          "Slide identification: tissue name → cell shape/arrangement → matrix/fibres → nucleus → function",
+          "Model identification: organ → labelled parts → function of each part"
+        ]
+      },
+      "imperfectionsSupported": [
+        "parallaxOffset"
+      ],
+      "observationSchema": [
+        {
+          "key": "slide_or_model",
+          "label": "Slide / model number",
+          "unit": "",
+          "inputType": "text"
+        },
+        {
+          "key": "tissue_organ",
+          "label": "Tissue / organ identified",
+          "unit": "",
+          "inputType": "text"
+        },
+        {
+          "key": "features",
+          "label": "Identifying features",
+          "unit": "",
+          "inputType": "text"
+        },
+        {
+          "key": "sketch_note",
+          "label": "Labelled parts / sketch remarks",
+          "unit": "",
+          "inputType": "text"
+        }
+      ],
+      "graphSchema": null,
+      "recordBlueprint": {
+        "apparatus": [
+          "Compound microscope with 10× and 40× objectives",
+          "Permanent stained slides of animal tissues (epithelium, connective tissue, cartilage, bone, muscle, nerve, blood, liver, kidney, lung etc.)",
+          "Anatomy / physiology models and charts (eye, ear, heart, brain, kidney, skeleton)",
+          "Drawing pencil, eraser and practical record"
+        ],
+        "procedure": [
+          "Mount each permanent slide on the stage and focus first under 10× to see the overall arrangement, then under 40× for cellular details.",
+          "Identify the tissue or organ from the cell shape, arrangement, matrix, fibres and nuclear features, and record the identifying points.",
+          "Draw a neat labelled sketch of the slide and write one function of the tissue or organ.",
+          "Examine each anatomy/physiology model, locate and name its labelled parts, and state the function of any two parts asked by the examiner."
+        ]
+      }
+    }
+  ]
+}

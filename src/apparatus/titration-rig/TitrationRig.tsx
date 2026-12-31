@@ -311,7 +311,7 @@ function TitrationRigInner({
 
   const handleStartTitration = () => {
     if (isDemo || preGateComplete) return;
-    if (!isPreGateComplete(preGateChecks)) {
+    if (!isPreGateComplete(preGateChecks, preset)) {
       playSfx('alla-thud');
       setPreGateFeedback({ tone: 'bad', text: 'Tick all four confirmations before starting.' });
       if (!isExam) coach.reportMistake('gate_incomplete');

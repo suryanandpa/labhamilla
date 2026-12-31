@@ -2092,7 +2092,7 @@
       "subject": "physics",
       "section": "B",
       "marks": 18,
-      "status": "shell-ready",
+      "status": "live",
       "apparatusId": "app-optical-bench",
       "title": "Prism — i–d Curve & Refractive Index",
       "shortDescription": "Plot the angle of deviation against the angle of incidence for a prism and find its refractive index at minimum deviation.",
@@ -2136,18 +2136,77 @@
         "analysisHint": "The lowest point of the U-shaped curve gives the angle of minimum deviation D, used in n = sin((A + D)/2) / sin(A/2)."
       },
       "recordBlueprint": {
+        "aim": "To plot the graph of the angle of deviation against the angle of incidence for a glass prism and hence determine its refractive index.",
         "apparatus": [
           "Glass prism",
           "Drawing board, white paper and pins",
           "Protractor, scale and pencil"
         ],
+        "principle": "When a ray of light passes through a prism it is deviated. As the angle of incidence i increases, the angle of deviation d first decreases to a minimum and then increases — the i–d curve is U-shaped. At minimum deviation D the ray passes symmetrically through the prism, with the angle of refraction inside equal on both faces.",
+        "formulas": [
+          "A = r₁ + r₂",
+          "d = i₁ + i₂ − A",
+          "n = sin((A + D) / 2) / sin(A / 2)",
+          "At minimum deviation: r₁ = r₂ = A / 2"
+        ],
+        "diagramNote": "Draw the prism outline ABC on the board with the normal at Q on face AB; show the incident ray fixed by pins P₁ and P₂, the refracted path inside the prism, and the emergent ray fixed by pins P₃ and P₄; produce the incident and emergent rays backwards to meet and mark the angle of deviation d between them.",
         "procedure": [
           "Draw the outline ABC of the prism on the paper and mark a normal at point Q on face AB.",
           "Fix two pins P₁ and P₂ on one side of the incident ray and look from the other face through the prism to fix pins P₃ and P₄ in line with the refracted image.",
           "Join the pin marks to trace the ray, measure the angle of incidence and the angle of deviation, and produce the emergent ray backwards to measure d.",
           "Repeat for different angles of incidence, plot the i–d curve and find n from the minimum deviation."
-        ]
-      }
+        ],
+        "tabularNote": "Tabulate the angle of incidence i (°) and the angle of deviation d (°) for each trial; plot d against i and report the minimum deviation D read at the lowest point of the curve.",
+        "calculation": "Plot d against i: the lowest point of the U-shaped curve gives the angle of minimum deviation D. With the given prism angle A = 60°, compute n = sin((A + D)/2)/sin(A/2).",
+        "result": "Angle of minimum deviation of the given prism D = ______ °; refractive index of the material of the prism n = ______ (from A = 60°)."
+      },
+      "vivaBank": [
+        {
+          "id": "phy-b-08-v1",
+          "difficulty": "easy",
+          "question": "Why does the angle of deviation first decrease and then increase as the angle of incidence increases?",
+          "answer": "The deviation is the sum of the turns at the two faces; as i grows the first turn grows while the second shrinks faster at first, so d falls to a minimum near the symmetric passage and then rises — the U-shaped i–d curve."
+        },
+        {
+          "id": "phy-b-08-v2",
+          "difficulty": "easy",
+          "question": "What is the condition of the ray at minimum deviation?",
+          "answer": "The ray passes symmetrically: r₁ = r₂ = A/2 and i₁ = i₂ = (A + D)/2, which is why n = sin((A + D)/2)/sin(A/2)."
+        },
+        {
+          "id": "phy-b-08-v3",
+          "difficulty": "medium",
+          "question": "A = 60° and the minimum deviation is D = 37°. Find the refractive index.",
+          "answer": "n = sin((60 + 37)/2)/sin(60/2) = sin 48.5°/sin 30° = 0.7490/0.5 ≈ 1.50."
+        },
+        {
+          "id": "phy-b-08-v4",
+          "difficulty": "medium",
+          "question": "Why should the angle of incidence be kept large enough for the emergent ray to exist?",
+          "answer": "Below a certain incidence r₂ = A − r₁ exceeds the critical angle at the second face and the light reflects totally inside the prism, so no emergent ray — and no d — can be measured."
+        }
+      ],
+      "faultDebugger": [
+        {
+          "id": "phy-b-08-f1",
+          "symptom": "The emergent ray cannot be found for a small angle of incidence",
+          "cause": "r₂ = A − r₁ has grown past the critical angle at the second face — total internal reflection",
+          "fix": "raise the angle of incidence into the working range where emergence is assured on both faces"
+        },
+        {
+          "id": "phy-b-08-f2",
+          "symptom": "The i–d points do not form a U but keep rising",
+          "cause": "all the readings were taken on one side of the minimum — the incidence window never bracketed the dip",
+          "fix": "take i values on both sides of the minimum so the curve turns around inside the table"
+        },
+        {
+          "id": "phy-b-08-f3",
+          "symptom": "n comes out far from any glass value (below 1 or above 2)",
+          "cause": "D was read at a non-minimum point of the curve, or the calculator was in radian mode inside sin((A + D)/2)",
+          "fix": "read D at the lowest point of the plotted U and check the calculator is in degree mode before substituting"
+        }
+      ],
+      "videoSlot": null
     },
     {
       "id": "phy-b-09-travelling-microscope",

@@ -438,3 +438,126 @@ export const LIQUID_DEMO_FRAMES: readonly OpticalBenchDemoFrame[] = [
       "n = 1 + R/|f₂| = 1 + 18/60 = 1.300 — the liquid's refractive index from the combination.",
   },
 ];
+
+/* =========================== PRISM PIN BOARD ============================= */
+
+/** One Watch How frame for the prism pin board: chip + dials (deg) + caption. */
+export interface PrismDemoFrame {
+  /** Trial chip that is active on this frame. */
+  chip: number;
+  /** Incidence dial angle i in degrees (40..75). */
+  incidenceDeg: number;
+  /** P3 P4 pins park angle in degrees (25..75). */
+  parkDeg: number;
+  /** Sighting eye level in degrees (-20..+20). */
+  eyeDeg: number;
+  caption: string;
+}
+
+export const PRISM_COACH_STEPS: readonly CoachStep[] = [
+  {
+    id: 'ob-pr-zero-check',
+    targetId: 'ob-index-input',
+    text: 'Protractor zero nokku — arcs-il zero mark normal-ude koodae align aavanam. Zero correction ezhuthu! (Clean board-il 0°.)',
+    clue: 'Protractor zero thettiyal ellaa angles-um shift aakum — aadyam adhu correct cheyyu.',
+    completion: { type: 'manual' },
+  },
+  {
+    id: 'ob-pr-verify',
+    targetId: 'ob-prism-board',
+    text: 'Correct arrangement tap cheyyu — pins P₁ P₂ *incident ray*-il face AB-ude mumpil, normal Q-il *perpendicular*, pinne P₃ P₄ prism-ude *other side*-il ninnu noakki in line-il!',
+    clue: 'P₃ P₄ fixed cheyyunnathu prism-ude *through*-aane, same side-il alle.',
+    mistakes: {
+      wrong_arrangement: 'P₁ P₂ incident side-il, P₃ P₄ far side-il in line — pin board ready.',
+    },
+    completion: { type: 'action', event: 'setup_complete' },
+  },
+  {
+    id: 'ob-pr-set-i',
+    targetId: 'ob-prism-i-dial',
+    text: 'Incidence dial *40°*-ilekku set cheyyu — chip 1. P₁ P₂ pins incident ray-il ninnu pokunnathu nokku.',
+    completion: { type: 'manual' },
+  },
+  {
+    id: 'ob-pr-sight',
+    targetId: 'ob-prism-eye-slider',
+    text: 'Eye level *swing* cheyyu — face AC-ude kundayil ninnu noakku. P₃ P₄ pair-um emergent ray-um *relative* move aayille? Appol alignment thappi.',
+    clue: 'Randu pins-um ray-um *ondue direction*-il aanel relative shift onnumilla — athu thanne sighting.',
+    completion: { type: 'manual' },
+  },
+  {
+    id: 'ob-pr-align',
+    targetId: 'ob-prism-pins-slider',
+    text: 'P₃ P₄ pair *slide* cheyyu — eye swing cheythappol relative shift *maari zero*-ilekku varunna idathu nirthu. Pinne protractor arc-il ninnu *d vayikku* — row log cheyyu!',
+    clue: 'Chip 1-il i = 40°, park ≈ 58°, d ≈ 38° — U-curve-ude first point.',
+    mistakes: {
+      wrong_reading:
+        'Pins iniyum drift aanu — eye swing cheythu nokku, pair inum thirichu slide cheyyu; pinne arc-il ninnu d re-read cheyyu.',
+    },
+    completion: { type: 'readings', count: 1 },
+  },
+  {
+    id: 'ob-pr-all-rows',
+    targetId: 'ob-log-btn',
+    text: 'Aaru chips-um — i = 40, 45, 50, 55, 60, 65; d = 38, 37, 37, 38, 39, 41. Table nirakku — d *kurayum pinne koodum*, U-shape!',
+    clue: 'd kurayunnu pinne koodum — maari-pokunna idam i = 45–50-ude *mittayil* undu; athu thanne curve-ude dip.',
+    completion: { type: 'readings', count: 6 },
+  },
+  {
+    id: 'ob-pr-calc-submit',
+    targetId: 'ob-results',
+    text: 'Graph-il *lowest point* nokku — D ≈ 37°. Pinne *n = sin((A + D)/2)/sin(A/2)* — sin 48.5° / sin 30° ≈ 1.50. Unit-um koode *Submit* adi!',
+    clue: 'A = 60° badge-il ninnu; n dimensionless aanu, D degree-yil.',
+    completion: { type: 'manual' },
+  },
+];
+
+export const PRISM_DEMO_FRAMES: readonly PrismDemoFrame[] = [
+  {
+    chip: 1,
+    incidenceDeg: 40,
+    parkDeg: 50,
+    eyeDeg: 0,
+    caption:
+      'Set the incident ray at i = 40° — pins P₁ and P₂ stand on it before face AB, with the normal at Q.',
+  },
+  {
+    chip: 1,
+    incidenceDeg: 40,
+    parkDeg: 50,
+    eyeDeg: -15,
+    caption:
+      'Sweep the eye across face AC — the P₃ P₄ pair drifts against the emergent ray: not aligned yet.',
+  },
+  {
+    chip: 1,
+    incidenceDeg: 40,
+    parkDeg: 55,
+    eyeDeg: -15,
+    caption:
+      'Slide the P₃ P₄ pair — the drift shrinks as the pins approach the true emergent path.',
+  },
+  {
+    chip: 1,
+    incidenceDeg: 40,
+    parkDeg: 58,
+    eyeDeg: 15,
+    caption:
+      'No drift from either side at 58° — the pins mark the emergent ray. Read d = 38° from the arc and log the row.',
+  },
+  {
+    chip: 3,
+    incidenceDeg: 50,
+    parkDeg: 47,
+    eyeDeg: 0,
+    caption: 'Chip 3 parks i = 50° — the deviation shrinks toward the dip of the U.',
+  },
+  {
+    chip: 6,
+    incidenceDeg: 65,
+    parkDeg: 36,
+    eyeDeg: 0,
+    caption:
+      'Six rows logged — your i–d points trace the U; its lowest point gives D for n = sin((A + D)/2)/sin(A/2).',
+  },
+];

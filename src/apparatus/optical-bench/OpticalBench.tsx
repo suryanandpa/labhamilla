@@ -1,18 +1,19 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, Lightbulb, Sun } from 'lucide-react';
+import { Sun } from 'lucide-react';
 import { GraphPanel } from '@/apparatus/shared/GraphPanel';
 import { leastSquaresFit, type GraphPoint } from '@/apparatus/shared/graphMath';
 import { createObservationId } from '@/apparatus/shared/observationModel';
-import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
-import { PunchText } from '@/components/mascot/CoachBar';
-import { useCoachEngine, type CoachEngineController } from '@/components/mascot/useCoachEngine';
+import { useCoachEngine } from '@/components/mascot/useCoachEngine';
 import type { ApparatusContract, ObservationRecord } from '@/types';
 import { formatAttemptId } from '@/utils/seededRandom';
 import { playSfx } from '@/utils/sfx';
+import { CoachStrip } from './CoachStrip';
 import { OpticalBenchSvg } from './OpticalBenchSvg';
 import { ParallaxDials } from './ParallaxDials';
+import { PrismBoard } from './PrismBoard';
 import { ReadingForm, type ReadingFormFeedback } from './ReadingForm';
+import type { OpticalBenchDemoFrame } from './opticalBenchCoachSteps';
 import { getOpticalBenchPreset, buildSupplyBadges, type OpticalBenchPreset } from './opticalBenchPresets';
 import {
   OB_STEP_CM,
@@ -28,6 +29,7 @@ import {
   generateConvexSpec,
   generateLiquidSpec,
   generateMirrorSpec,
+  generatePrismSpec,
   gradeConcaveAttempt,
   gradeConvexAttempt,
   gradeLiquidAttempt,
@@ -45,6 +47,8 @@ import {
   pickConvexViva,
   pickLiquidViva,
   pickMirrorViva,
+  pickPrismViva,
+  prArrangementOrder,
   realImageDistanceCm,
   type ConcaveAttemptRow,
   type ConcaveGradeResult,
@@ -60,6 +64,7 @@ import {
   type MirrorSpec,
   type ObRowTruth,
   type OpticalBenchVivaPrompt,
+  type PrismSpec,
 } from './engine';
 
 const COACH_HIGHLIGHT = 'outline outline-[3px] outline-offset-2 outline-[#FFA559]';
@@ -68,7 +73,10 @@ type ObSpecBundle =
   | { kind: 'convex'; data: ConvexSpec }
   | { kind: 'mirror'; data: MirrorSpec }
   | { kind: 'concave'; data: ConcaveSpec }
-  | { kind: 'liquid'; data: LiquidSpec };
+  | { kind: 'liquid'; data: LiquidSpec }
+  | { kind: 'prism'; data: PrismSpec };
+
+type NeedleSpecBundle = Exclude<ObSpecBundle, { kind: 'prism' }>;
 
 type ObGradeResult =
   | ConvexGradeResult
@@ -97,6 +105,8 @@ const ARRANGEMENT_WRONG_TEXT: Readonly<Record<OpticalBenchPreset['labId'], strin
     'Not that one — the concave lens must sit in FULL CONTACT against the convex lens on the stand, with needles on either side.',
   'phy-b-10-liquid-lens':
     'Not that one — the plane mirror lies FLAT on the base and the drop is spread evenly between the lens surface and the mirror, with the needle path centred on the lens.',
+  'phy-b-08-prism':
+    'Not that one — pins P₁ and P₂ stand on the incident ray before face AB, and P₃ and P₄ are fixed in line looking through the prism from beyond face AC, with the normal at Q perpendicular to AB.',
 };
 
 function buildSpecBundle(preset: OpticalBenchPreset, seed: number, mode: ApparatusContract['mode']): ObSpecBundle {
@@ -107,6 +117,8 @@ function buildSpecBundle(preset: OpticalBenchPreset, seed: number, mode: Apparat
       return { kind: 'mirror', data: generateMirrorSpec(seed, mode) };
     case 'phy-b-07-concave-lens':
       return { kind: 'concave', data: generateConcaveSpec(seed, mode) };
+    case 'phy-b-08-prism':
+      return { kind: 'prism', data: generatePrismSpec(seed, mode) };
     default:
       return { kind: 'liquid', data: generateLiquidSpec(seed, mode) };
   }
@@ -120,6 +132,8 @@ function pickVivaFor(preset: OpticalBenchPreset, seed: number): OpticalBenchViva
       return pickMirrorViva(seed);
     case 'concave':
       return pickConcaveViva(seed);
+    case 'prism':
+      return pickPrismViva(seed);
     default:
       return pickLiquidViva(seed);
   }
@@ -133,6 +147,8 @@ function arrangementOrderFor(preset: OpticalBenchPreset, seed: number): string[]
       return [...mirArrangementOrder(seed)];
     case 'phy-b-07-concave-lens':
       return [...cclArrangementOrder(seed)];
+    case 'phy-b-08-prism':
+      return [...prArrangementOrder(seed)];
     default:
       return [...llArrangementOrder(seed)];
   }
@@ -162,71 +178,6 @@ function formatSignedCm(value: number): string {
   const rounded = Math.round(value * 10) / 10;
   if (rounded === 0) return '0.0 cm';
   return (rounded > 0 ? '+' : '') + rounded.toFixed(1) + ' cm';
-}
-
-/** Shared inline micro-step coach strip (hidden strictly in Exam Test and Watch How). */
-function CoachStrip({ coach }: { coach: CoachEngineController }) {
-  return (
-    <div className="rounded-card border-[2.5px] border-rim bg-elevated px-3.5 py-3 shadow-[0_3px_0_var(--shadow-ink)]">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-2">
-          <Badge tone="mango">{coach.view.badge}</Badge>
-          {coach.view.total > 0 ? (
-            <span className="mono-num text-xs font-bold text-ink-3">
-              Step {coach.view.stepNumber} / {coach.view.total}
-            </span>
-          ) : null}
-        </div>
-        <div className="flex flex-wrap items-center gap-1.5">
-          <Button
-            variant="secondary"
-            size="sm"
-            sfx={false}
-            disabled={!coach.view.canGoBack}
-            onClick={() => {
-              playSfx('whoosh-snap');
-              coach.back();
-            }}
-            aria-label="Previous coach step"
-          >
-            <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-          </Button>
-          <Button
-            variant="secondary"
-            size="sm"
-            sfx={false}
-            disabled={!coach.view.canAdvance || coach.view.stepNumber >= coach.view.total}
-            onClick={() => {
-              playSfx('whoosh-snap');
-              coach.next();
-            }}
-            aria-label="Next coach step"
-          >
-            <ChevronRight className="h-4 w-4" aria-hidden="true" />
-          </Button>
-          {coach.view.clueCount > 0 ? (
-            <Button
-              variant={coach.view.showClue ? 'mango' : 'soft'}
-              size="sm"
-              sfx={false}
-              onClick={() => coach.escalateClue()}
-            >
-              <Lightbulb className="h-4 w-4" aria-hidden="true" />
-              Clue
-            </Button>
-          ) : null}
-        </div>
-      </div>
-      <p className="mt-2 text-sm font-bold leading-relaxed text-ink">
-        <PunchText text={coach.view.text} />
-      </p>
-      {coach.view.showClue && coach.view.clueText ? (
-        <p className="mt-2 rounded-btn border-2 border-rim bg-mango/40 px-3 py-2 text-xs font-semibold leading-relaxed text-ink">
-          {coach.view.clueText}
-        </p>
-      ) : null}
-    </div>
-  );
 }
 
 /** Guided-only distant-object rough-focus screen (never rendered in Exam Test). */
@@ -363,7 +314,10 @@ function OpticalBenchSession({
   const imgMaxCm = isMirror ? 140 : 150;
   const imgSide = isMirror ? -1 : 1;
 
-  const bundle = useMemo(() => buildSpecBundle(preset, seed, mode), [preset, seed, mode]);
+  const bundle = useMemo(
+    () => buildSpecBundle(preset, seed, mode) as NeedleSpecBundle,
+    [preset, seed, mode],
+  );
   const chips = bundle.data.chips;
   const focusCm =
     bundle.kind === 'convex'
@@ -377,7 +331,7 @@ function OpticalBenchSession({
   );
   const vivaPrompt = useMemo(() => pickVivaFor(preset, seed), [preset, seed]);
   const optionOrder = useMemo(() => arrangementOrderFor(preset, seed), [preset, seed]);
-  const demoFrames = preset.demoFrames;
+  const demoFrames = preset.demoFrames as readonly OpticalBenchDemoFrame[];
 
   const [objCm, setObjCm] = useState<number>(0);
   const [imgCm, setImgCm] = useState<number>(imgMinCm);
@@ -1383,11 +1337,14 @@ function CombinationBench(props: ApparatusContract & { preset: OpticalBenchPrese
 
 /**
  * Keyed dispatcher: picks the preset bench branch for the lab
- * (convex lens / concave mirror / contact-and-liquid combination) and remounts atomically when
- * mode, seed, or resetSignal changes.
+ * (convex lens / concave mirror / contact-and-liquid combination / prism pin board) and remounts
+ * atomically when mode, seed, or resetSignal changes.
  */
 function OpticalBenchInner(props: ApparatusContract) {
   const preset = getOpticalBenchPreset(props.labId);
+  if (preset.benchVariant === 'prism-board') {
+    return <PrismBoard {...props} preset={preset} />;
+  }
   if (preset.benchVariant === 'lens') {
     return <LensBench {...props} preset={preset} />;
   }

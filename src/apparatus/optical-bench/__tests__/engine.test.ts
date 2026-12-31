@@ -16,6 +16,7 @@ import {
   LEARN_CONVEX,
   LEARN_LIQUID,
   LEARN_MIRROR,
+  LEARN_PRISM,
   LL_ARRANGEMENT_IDS,
   LL_ORDER_XOR,
   LL_VIVA_POOL,
@@ -34,30 +35,56 @@ import {
   OB_STAND_CM,
   OB_STEP_CM,
   OB_ZERO_XOR,
+  PR_ARRANGEMENT_IDS,
+  PR_ORDER_XOR,
+  PR_VIVA_POOL,
+  PR_VIVA_XOR,
+  PRISM_A_DEG,
+  PRISM_DMIN_TOL_DEG,
+  PRISM_D_TOL_DEG,
+  PRISM_I_BASE_MAX_DEG,
+  PRISM_I_BASE_MIN_DEG,
+  PRISM_I_DIAL_MAX_DEG,
+  PRISM_I_DIAL_MIN_DEG,
+  PRISM_I_STEP_CHOICES,
+  PRISM_I_TOL_DEG,
+  PRISM_LC_DEG,
+  PRISM_MU_MAX_THOUSANDTHS,
+  PRISM_MU_MIN_THOUSANDTHS,
+  PRISM_PARK_MAX_DEG,
+  PRISM_PARK_MIN_DEG,
+  PRISM_PARK_TOL_DEG,
+  PRISM_SIGHT_CAP_DEG,
   TRIAL_COUNT,
   absF2FromCombination,
   cclArrangementOrder,
   clampEyeDeg,
+  clampPrismIncidenceDeg,
+  clampPrismParkDeg,
   clampRailCm,
   clArrangementOrder,
   combinationFocalCm,
   computeIndexCorrectionCm,
+  computeProtractorZeroDeg,
   f2SignedFromCombination,
   focalFromReadingsCm,
   generateConcaveSpec,
   generateConvexSpec,
   generateLiquidSpec,
   generateMirrorSpec,
+  generatePrismSpec,
   gradeConcaveAttempt,
   gradeConvexAttempt,
   gradeLiquidAttempt,
   gradeMirrorAttempt,
+  gradePrismAttempt,
   initialEyeOffsetDeg,
   liquidRefractiveIndex,
   listOpticalBenchHexes,
   llArrangementOrder,
   mirArrangementOrder,
   obParallaxGapMm,
+  parseDegreeInput,
   parseDimensionlessInput,
   parseIndexInput,
   parseReadingInUnit,
@@ -66,6 +93,13 @@ import {
   pickConvexViva,
   pickLiquidViva,
   pickMirrorViva,
+  pickPrismViva,
+  prArrangementOrder,
+  prismMinDeviationDeg,
+  prismMinIncidenceDeg,
+  prismRefractiveIndex,
+  prismSightingGapDeg,
+  prismTrace,
   realImageDistanceCm,
   type ConcaveAttemptInput,
   type ConcaveAttemptRow,
@@ -80,6 +114,10 @@ import {
   type MirrorAttemptRow,
   type MirrorSpec,
   type ObRowTruth,
+  type PrismAttemptInput,
+  type PrismAttemptRow,
+  type PrismRowTruth,
+  type PrismSpec,
 } from '../engine';
 import {
   CONCAVE_COACH_STEPS,
@@ -90,6 +128,9 @@ import {
   LIQUID_DEMO_FRAMES,
   MIRROR_COACH_STEPS,
   MIRROR_DEMO_FRAMES,
+  PRISM_COACH_STEPS,
+  PRISM_DEMO_FRAMES,
+  type OpticalBenchDemoFrame,
 } from '../opticalBenchCoachSteps';
 import {
   CONCAVE_PRESET,
@@ -98,6 +139,8 @@ import {
   MIRROR_PRESET,
   OB_PALETTE_HEXES,
   OPTICAL_BENCH_PRESETS,
+  PRISM_PRESET,
+  PRISM_ZERO_INPUT,
   buildSupplyBadges,
   getOpticalBenchPreset,
   listOpticalBenchPresetHexes,
@@ -115,7 +158,13 @@ interface CatalogLab {
   aim: string;
   principleAndFormula: { summary: string; formulas: string[] };
   imperfectionsSupported: string[];
-  observationSchema: Array<{ key: string; label: string; unit: string; inputType: string }>;
+  observationSchema: Array<{
+    key: string;
+    label: string;
+    unit: string;
+    inputType: string;
+    decimals?: number;
+  }>;
   graphSchema: {
     xKey: string;
     yKey: string;
@@ -522,6 +571,67 @@ function emptyLiquidInput(spec: LiquidSpec = LEARN_LIQUID): LiquidAttemptInput {
   };
 }
 
+/* ------------------------------- Prism helpers ---------------------------- */
+
+function prismTruths(spec: PrismSpec): PrismRowTruth[] {
+  return spec.chips.map((chip) => ({
+    iDeg: chip.iDeg,
+    i2Deg: chip.i2Deg,
+    parkDeg: Math.round(chip.i2Deg),
+    dDeg: chip.dDeg,
+  }));
+}
+
+function perfectPrismRows(spec: PrismSpec): PrismAttemptRow[] {
+  return spec.chips.map((chip) => ({
+    trialSlot: chip.chip,
+    iRaw: chip.iDeg + '°',
+    dRaw: Math.round(chip.dDeg) + '°',
+  }));
+}
+
+function perfectPrismInput(spec: PrismSpec = LEARN_PRISM): PrismAttemptInput {
+  return {
+    spec,
+    trueZeroCorrectionDeg: 0,
+    formulaFlags: {
+      angleSum: true,
+      deviationSum: true,
+      refractiveIndex: true,
+      minDeviationSymmetry: true,
+      uCurvePrinciple: true,
+    },
+    arrangementVerified: true,
+    enteredZeroCorrectionDeg: 0,
+    rows: perfectPrismRows(spec),
+    truths: prismTruths(spec),
+    dMin: String(Math.round(spec.dMinDeg)),
+    n: spec.mu.toFixed(3),
+    vivaCorrect: true,
+  };
+}
+
+function emptyPrismInput(spec: PrismSpec = LEARN_PRISM): PrismAttemptInput {
+  return {
+    spec,
+    trueZeroCorrectionDeg: 0,
+    formulaFlags: {
+      angleSum: false,
+      deviationSum: false,
+      refractiveIndex: false,
+      minDeviationSymmetry: false,
+      uCurvePrinciple: false,
+    },
+    arrangementVerified: false,
+    enteredZeroCorrectionDeg: null,
+    rows: [],
+    truths: [],
+    dMin: '',
+    n: '',
+    vivaCorrect: false,
+  };
+}
+
 /* ================================ 1 ===================================== */
 
 describe('1. Optical-bench constants', () => {
@@ -537,7 +647,7 @@ describe('1. Optical-bench constants', () => {
     expect(TRIAL_COUNT).toBe(6);
   });
 
-  it('keeps all ten XOR salts distinct and 32-bit', () => {
+  it('keeps all twelve XOR salts distinct and 32-bit', () => {
     const salts = [
       OB_ZERO_XOR,
       OB_PARALLAX_XOR,
@@ -549,8 +659,10 @@ describe('1. Optical-bench constants', () => {
       CCL_ORDER_XOR,
       LL_VIVA_XOR,
       LL_ORDER_XOR,
+      PR_VIVA_XOR,
+      PR_ORDER_XOR,
     ];
-    expect(new Set(salts).size).toBe(10);
+    expect(new Set(salts).size).toBe(12);
     for (const salt of salts) {
       expect(Number.isInteger(salt)).toBe(true);
       expect(salt).toBeGreaterThan(0);
@@ -1316,8 +1428,9 @@ describe('11. Presets', () => {
     'phy-b-10-liquid-lens',
   ] as const;
 
-  it('resolves all four lab ids and falls back to the convex preset for unknown ids', () => {
-    for (const id of labIds) {
+  it('resolves all five lab ids and falls back to the convex preset for unknown ids', () => {
+    const allLabIds = [...labIds, 'phy-b-08-prism'] as const;
+    for (const id of allLabIds) {
       expect(OPTICAL_BENCH_PRESETS[id].labId).toBe(id);
       expect(getOpticalBenchPreset(id)).toBe(OPTICAL_BENCH_PRESETS[id]);
     }
@@ -1331,6 +1444,16 @@ describe('11. Presets', () => {
     expect(MIRROR_PRESET.element.variant).toBe('mirror');
     expect(CONCAVE_PRESET.element.variant).toBe('lens-pair');
     expect(LIQUID_PRESET.element.variant).toBe('liquid-stack');
+    // prism pin board: the new scene branch on the same registered rig
+    expect(PRISM_PRESET.labId).toBe('phy-b-08-prism');
+    expect(PRISM_PRESET.benchVariant).toBe('prism-board');
+    expect(PRISM_PRESET.element.variant).toBe('prism');
+    expect(PRISM_PRESET.element.standCm).toBe(0);
+    expect(PRISM_PRESET.element.id).toBe('ob-prism-board');
+    expect(PRISM_PRESET.vivaPoolId).toBe('prism');
+    expect(PRISM_PRESET.eyeLevelControl).toBe(true);
+    expect(PRISM_PRESET.zeroInput).toBe(PRISM_ZERO_INPUT);
+    expect(PRISM_PRESET.zeroInput.unit).toBe('degree');
   });
 
   it('keeps observationKeys, log labels and units in exact catalog parity', () => {
@@ -1368,6 +1491,38 @@ describe('11. Presets', () => {
       expect(labels.has('Object needle position in centimetres')).toBe(false);
       expect(labels.has('Image needle position in centimetres')).toBe(false);
     }
+    // prism pin board: i / d degree cells in exact catalog parity
+    const prismPreset = getOpticalBenchPreset('phy-b-08-prism');
+    const prismCatalogLab = physicsCatalog.labs.find((lab) => lab.id === 'phy-b-08-prism');
+    expect(prismCatalogLab).toBeDefined();
+    const prismSchema = prismCatalogLab?.observationSchema ?? [];
+    expect(prismPreset.observationKeys).toEqual(['i', 'd']);
+    expect(prismPreset.observationKeys).toEqual(prismSchema.map((col) => col.key));
+    expect(prismPreset.logFields.map((f) => f.key)).toEqual(['i', 'd']);
+    expect(prismPreset.logFields.map((f) => f.unit)).toEqual(['degree', 'degree']);
+    expect(prismPreset.logFields.map((f) => f.label)).toEqual([
+      'Angle of incidence i',
+      'Angle of deviation d',
+    ]);
+    expect(prismPreset.logFields.map((f) => f.label)).toEqual(prismSchema.map((col) => col.label));
+    expect(prismSchema.map((col) => col.decimals)).toEqual([0, 0]);
+    expect(prismPreset.logFields.every((f) => f.fixedLabel === true)).toBe(true);
+    expect(prismPreset.logFields.every((f) => f.inputMode === 'decimal')).toBe(true);
+    for (const field of prismPreset.logFields) {
+      expect(field.ariaLabel).toBe(field.label + ' in degrees');
+      expect(field.placeholder.length).toBeGreaterThan(0);
+      expect(field.examPlaceholder.length).toBeGreaterThan(0);
+    }
+    const prismLabels = new Set(prismPreset.logFields.map((f) => f.ariaLabel));
+    prismLabels.add(prismPreset.zeroInput.ariaLabel);
+    for (const item of prismPreset.resultsConfig) prismLabels.add(item.ariaLabel);
+    expect(prismLabels.size).toBe(
+      prismPreset.logFields.length + 1 + prismPreset.resultsConfig.length,
+    );
+    // dial aria-labels stay distinct from every log/results aria-label (nit-5 by construction)
+    expect(prismLabels.has('Incidence dial angle in degrees')).toBe(false);
+    expect(prismLabels.has('Emergent pins alignment in degrees')).toBe(false);
+    expect(prismLabels.has('Sighting eye level in degrees')).toBe(false);
   });
 
   it('wires five 1-mark formula options per lab with the corrected out-of-contact relation', () => {
@@ -1390,6 +1545,34 @@ describe('11. Presets', () => {
     expect(CONCAVE_PRESET.formulaOptions.find((o) => o.key === 'outOfContact')?.label).toBe(
       'Out of contact (separation d): 1/F = 1/f₁ + 1/f₂ − d / (f₁ f₂)',
     );
+    // prism five, catalog-verbatim labels (5 x 1m)
+    expect(PRISM_PRESET.formulaOptions.map((o) => o.key)).toEqual([
+      'angleSum',
+      'deviationSum',
+      'refractiveIndex',
+      'minDeviationSymmetry',
+      'uCurvePrinciple',
+    ]);
+    expect(PRISM_PRESET.formulaOptions.map((o) => o.label)).toEqual([
+      'A = r₁ + r₂',
+      'd = i₁ + i₂ − A',
+      'n = sin((A + D) / 2) / sin(A / 2)',
+      'At minimum deviation: r₁ = r₂ = A / 2',
+      'As i increases, d first decreases to a minimum and then increases — the i–d curve is U-shaped',
+    ]);
+    expect(PRISM_PRESET.formulaOptions.every((o) => o.marks === '1m')).toBe(true);
+    const prismLab = physicsCatalog.labs.find((lab) => lab.id === 'phy-b-08-prism');
+    expect(prismLab?.principleAndFormula.formulas).toEqual([
+      'A = r₁ + r₂',
+      'd = i₁ + i₂ − A',
+      'n = sin((A + D) / 2) / sin(A / 2)',
+      'At minimum deviation: r₁ = r₂ = A / 2',
+    ]);
+    expect(PRISM_PRESET.formulaOptions.slice(0, 4).map((o) => o.label)).toEqual(
+      prismLab?.principleAndFormula.formulas,
+    );
+    expect(prismLab?.principleAndFormula.summary).toContain('U-shaped');
+    expect(PRISM_PRESET.formulaOptions[4].label).toContain('U-shaped');
   });
 
   it('items the results configs and examiner badges per lab', () => {
@@ -1414,6 +1597,20 @@ describe('11. Presets', () => {
       'Radius of curvature R = 18.0 cm (spherometer)',
     ]);
     expect(buildSupplyBadges(CONVEX_PRESET, { f1Cm: 20, RCm: 18 })).toEqual([]);
+    // prism results + the A = {A} badge template
+    expect(PRISM_PRESET.resultsConfig.map((r) => r.key)).toEqual(['dMin', 'n']);
+    expect(PRISM_PRESET.resultsConfig[0].unit).toBe('degree');
+    expect(PRISM_PRESET.resultsConfig[0].fixedLabel).toBe(true);
+    expect(PRISM_PRESET.resultsConfig[0].label).toContain('lowest point of your i–d curve');
+    expect(PRISM_PRESET.resultsConfig[1].unit).toBe('');
+    expect(PRISM_PRESET.resultsConfig[1].fixedLabel).toBe(true);
+    expect(PRISM_PRESET.resultsConfig[1].label).toBe(
+      'Refractive index n = sin((A + D)/2) / sin(A/2)',
+    );
+    expect(PRISM_PRESET.supplyBadges).toEqual(['Prism angle A = {A}°']);
+    expect(buildSupplyBadges(PRISM_PRESET, { aDeg: 60 })).toEqual(['Prism angle A = 60°']);
+    expect(buildSupplyBadges(PRISM_PRESET, {})).toEqual(['Prism angle A = 0°']);
+    expect(buildSupplyBadges(CONVEX_PRESET, { f1Cm: 20, RCm: 18, aDeg: 60 })).toEqual([]);
   });
 
   it('keeps every micro-label sublabel free of trailing units', () => {
@@ -1429,6 +1626,14 @@ describe('11. Presets', () => {
     expect(CONCAVE_PRESET.element.standCm).toBe(70);
     expect(LIQUID_PRESET.element.standCm).toBe(70);
     expect(MIRROR_PRESET.element.standCm).toBe(140);
+    // prism pin board sublabel carries no trailing unit (nit-4 by construction)
+    expect(PRISM_PRESET.element.subLabel).toBe('Pin board · top view');
+    expect(PRISM_PRESET.element.subLabel.toLowerCase()).not.toContain('cm');
+    expect(PRISM_PRESET.element.subLabel.toLowerCase()).not.toContain('°');
+    expect(PRISM_PRESET.element.label).toBe('Glass prism on the drawing board');
+    expect(PRISM_PRESET.eyeLevelControl).toBe(true);
+    expect(PRISM_PRESET.zeroInput.unit).toBe('degree');
+    expect(PRISM_PRESET.element.standCm).toBe(0);
   });
 
   it('ships 7 plain-string coach steps and 6 demo frames per lab with valid targets and events', () => {
@@ -1460,7 +1665,8 @@ describe('11. Presets', () => {
         }
       }
       expect(preset.demoFrames).toHaveLength(6);
-      for (const frame of preset.demoFrames) {
+      const needleFrames = preset.demoFrames as readonly OpticalBenchDemoFrame[];
+      for (const frame of needleFrames) {
         expect(frame.caption.length).toBeGreaterThan(10);
         expect(frame.caption).not.toContain('Step ');
         expect(frame.caption.startsWith('Step')).toBe(false);
@@ -1490,6 +1696,61 @@ describe('11. Presets', () => {
     expect(MIRROR_DEMO_FRAMES).toHaveLength(6);
     expect(CONCAVE_DEMO_FRAMES).toHaveLength(6);
     expect(LIQUID_DEMO_FRAMES).toHaveLength(6);
+    // prism pin board: 7 plain-string coach steps + 6 demo frames
+    const prismTargets = new Set([
+      'ob-index-input',
+      'ob-prism-board',
+      'ob-prism-i-dial',
+      'ob-prism-eye-slider',
+      'ob-prism-pins-slider',
+      'ob-log-btn',
+      'ob-results',
+    ]);
+    const prismSteps = PRISM_PRESET.coachSteps;
+    expect(prismSteps).toHaveLength(7);
+    expect(prismSteps.map((s) => s.id)).toEqual([
+      'ob-pr-zero-check',
+      'ob-pr-verify',
+      'ob-pr-set-i',
+      'ob-pr-sight',
+      'ob-pr-align',
+      'ob-pr-all-rows',
+      'ob-pr-calc-submit',
+    ]);
+    for (const step of prismSteps) {
+      expect(typeof step.text).toBe('string');
+      expect((step.text as string).length).toBeGreaterThan(10);
+      expect(prismTargets.has(step.targetId ?? '')).toBe(true);
+      if (step.clue !== undefined) {
+        expect(typeof step.clue).toBe('string');
+        expect((step.clue as string).length).toBeGreaterThan(4);
+      }
+      for (const entry of Object.values(step.mistakes ?? {})) expect(typeof entry).toBe('string');
+      const completion = step.completion ?? { type: 'manual' };
+      if (completion.type === 'action') {
+        expect(ALLOWED_ACTION_EVENTS).toContain(completion.event);
+      }
+    }
+    expect(prismSteps[1].completion).toEqual({ type: 'action', event: 'setup_complete' });
+    expect(prismSteps[4].completion).toEqual({ type: 'readings', count: 1 });
+    expect(prismSteps[5].completion).toEqual({ type: 'readings', count: 6 });
+    expect(JSON.stringify(prismSteps)).not.toMatch(MALAYALAM_RE);
+    expect(JSON.stringify(PRISM_PRESET.demoFrames)).not.toMatch(MALAYALAM_RE);
+    expect(JSON.stringify(PRISM_PRESET.formulaOptions)).not.toMatch(MALAYALAM_RE);
+    expect(PRISM_COACH_STEPS).toHaveLength(7);
+    expect(PRISM_DEMO_FRAMES).toHaveLength(6);
+    for (const frame of PRISM_DEMO_FRAMES) {
+      expect(typeof frame.caption).toBe('string');
+      expect(frame.caption.length).toBeGreaterThan(10);
+      expect(frame.caption).not.toContain('Step ');
+      expect(frame.caption.startsWith('Step')).toBe(false);
+      expect(frame.chip).toBeGreaterThanOrEqual(1);
+      expect(frame.chip).toBeLessThanOrEqual(TRIAL_COUNT);
+      expect(Math.abs(frame.eyeDeg)).toBeLessThanOrEqual(OB_EYE_MAX_DEG);
+      expect(Number.isInteger(frame.incidenceDeg)).toBe(true);
+      expect(Number.isInteger(frame.parkDeg)).toBe(true);
+      expect(JSON.stringify(frame)).not.toMatch(MALAYALAM_RE);
+    }
   });
 
   it('wires the demo frames onto the true no-parallax parks and real rail domains', () => {
@@ -1510,13 +1771,43 @@ describe('11. Presets', () => {
       const objMax = preset.element.standCm;
       const imgMin = isMirror ? 0 : preset.element.standCm;
       const imgMax = isMirror ? 140 : 150;
-      for (const frame of preset.demoFrames) {
+      for (const frame of preset.demoFrames as readonly OpticalBenchDemoFrame[]) {
         expect(frame.objectCm).toBeGreaterThanOrEqual(0);
         expect(frame.objectCm).toBeLessThanOrEqual(objMax);
         expect(frame.imageCm).toBeGreaterThanOrEqual(imgMin);
         expect(frame.imageCm).toBeLessThanOrEqual(imgMax);
       }
     }
+    // prism demo frames sit inside the dial domains and park on round(true i2)
+    for (const frame of PRISM_DEMO_FRAMES) {
+      expect(frame.incidenceDeg).toBeGreaterThanOrEqual(PRISM_I_DIAL_MIN_DEG);
+      expect(frame.incidenceDeg).toBeLessThanOrEqual(PRISM_I_DIAL_MAX_DEG);
+      expect(frame.parkDeg).toBeGreaterThanOrEqual(PRISM_PARK_MIN_DEG);
+      expect(frame.parkDeg).toBeLessThanOrEqual(PRISM_PARK_MAX_DEG);
+      expect(frame.incidenceDeg).toBeGreaterThanOrEqual(PRISM_I_DIAL_MIN_DEG);
+      expect(Math.abs(frame.eyeDeg)).toBeLessThanOrEqual(OB_EYE_MAX_DEG);
+    }
+    expect(PRISM_DEMO_FRAMES[3]).toMatchObject({
+      chip: 1,
+      incidenceDeg: 40,
+      parkDeg: 58,
+      eyeDeg: 15,
+    });
+    expect(PRISM_DEMO_FRAMES[4]).toMatchObject({ chip: 3, incidenceDeg: 50, parkDeg: 47 });
+    expect(PRISM_DEMO_FRAMES[5]).toMatchObject({ chip: 6, incidenceDeg: 65, parkDeg: 36 });
+    const parkChecks: Array<[number, number]> = [
+      [40, 58],
+      [50, 47],
+      [65, 36],
+    ];
+    for (const [inc, park] of parkChecks) {
+      const trace = prismTrace(inc, LEARN_PRISM.mu, LEARN_PRISM.aDeg);
+      expect(trace, 'i=' + inc).not.toBeNull();
+      expect(Math.round(trace?.i2Deg ?? 0)).toBe(park);
+    }
+    // frames 5 and 6 sit on the guided chip incidences (chips 3 and 6)
+    expect(PRISM_DEMO_FRAMES[4].incidenceDeg).toBe(LEARN_PRISM.chips[2].iDeg);
+    expect(PRISM_DEMO_FRAMES[5].incidenceDeg).toBe(LEARN_PRISM.chips[5].iDeg);
   });
 
   it('wires the graph panels: 05 best-fit, 06 points-only, 07/10 none', () => {
@@ -1541,6 +1832,31 @@ describe('11. Presets', () => {
     expect(CONVEX_PRESET.graph?.title).toBe(convexCatalog?.graphSchema?.title);
     expect(MIRROR_PRESET.graph?.xKey).toBe(mirrorCatalog?.graphSchema?.xKey);
     expect(MIRROR_PRESET.graph?.title).toBe(mirrorCatalog?.graphSchema?.title);
+    // prism: points only — the U-curve never carries a fit line or fit/slope pills
+    expect(PRISM_PRESET.graph).toEqual({
+      xKey: 'i',
+      yKey: 'd',
+      title: 'Angle of deviation against angle of incidence',
+      xLabel: 'Angle of incidence i (°)',
+      yLabel: 'Angle of deviation d (°)',
+      bestFit: false,
+    });
+    expect(PRISM_PRESET.graph?.bestFit).toBe(false);
+    const prismCatalog = physicsCatalog.labs.find((lab) => lab.id === 'phy-b-08-prism');
+    expect(PRISM_PRESET.graph?.xKey).toBe(prismCatalog?.graphSchema?.xKey);
+    expect(PRISM_PRESET.graph?.yKey).toBe(prismCatalog?.graphSchema?.yKey);
+    expect(PRISM_PRESET.graph?.title).toBe(prismCatalog?.graphSchema?.title);
+    expect(PRISM_PRESET.graph?.xLabel).toBe(prismCatalog?.graphSchema?.xLabel);
+    expect(PRISM_PRESET.graph?.yLabel).toBe(prismCatalog?.graphSchema?.yLabel);
+    const prismBoardSource =
+      Object.entries(RAW_SOURCE).find(([path]) => path.endsWith('PrismBoard.tsx'))?.[1] ?? '';
+    expect(prismBoardSource.length).toBeGreaterThan(100);
+    expect(prismBoardSource).toContain('showBestFit={false}');
+    expect(prismBoardSource).not.toContain('Best fit');
+    expect(prismBoardSource).not.toContain('Slope');
+    expect(prismBoardSource).not.toContain('fitLabel');
+    expect(prismBoardSource).not.toContain('slopeLabel');
+    expect(prismBoardSource).not.toContain('leastSquaresFit');
   });
 });
 
@@ -1552,15 +1868,17 @@ describe('12. Catalog + index parity, zero-blue and raw-source audit', () => {
     'phy-b-06-concave-mirror',
     'phy-b-07-concave-lens',
     'phy-b-10-liquid-lens',
+    'phy-b-08-prism',
   ];
   const prefix: Record<string, string> = {
     'phy-b-05-convex-lens': 'phy-b-05',
     'phy-b-06-concave-mirror': 'phy-b-06',
     'phy-b-07-concave-lens': 'phy-b-07',
     'phy-b-10-liquid-lens': 'phy-b-10',
+    'phy-b-08-prism': 'phy-b-08',
   };
 
-  it('flips the four rows live with 18 marks, section B and the optical-bench apparatus', () => {
+  it('flips the five rows live with 18 marks, section B and the optical-bench apparatus', () => {
     for (const id of ids) {
       const lab = physicsCatalog.labs.find((entry) => entry.id === id);
       expect(lab, id).toBeDefined();
@@ -1599,6 +1917,10 @@ describe('12. Catalog + index parity, zero-blue and raw-source audit', () => {
         ['f2', 'Focal length of liquid lens f₂', 'cm'],
         ['n', 'Refractive index of liquid n', ''],
       ],
+      'phy-b-08-prism': [
+        ['i', 'Angle of incidence i', 'degree'],
+        ['d', 'Angle of deviation d', 'degree'],
+      ],
     };
     for (const id of ids) {
       const lab = physicsCatalog.labs.find((entry) => entry.id === id);
@@ -1628,7 +1950,7 @@ describe('12. Catalog + index parity, zero-blue and raw-source audit', () => {
     expect(liquidRow?.shortDescription).not.toContain('plano-convex');
   });
 
-  it('completes vivaBank (4), faultDebugger (3) and videoSlot on all four rows', () => {
+  it('completes vivaBank (4), faultDebugger (3) and videoSlot on all five rows', () => {
     for (const id of ids) {
       const lab = physicsCatalog.labs.find((entry) => entry.id === id);
       expect(lab?.vivaBank, id).toHaveLength(4);
@@ -1710,6 +2032,19 @@ describe('12. Catalog + index parity, zero-blue and raw-source audit', () => {
           'Compute f₂ and the refractive index of the liquid using the radius of curvature of the lens surface.',
         ],
       },
+      'phy-b-08-prism': {
+        apparatus: [
+          'Glass prism',
+          'Drawing board, white paper and pins',
+          'Protractor, scale and pencil',
+        ],
+        procedure: [
+          'Draw the outline ABC of the prism on the paper and mark a normal at point Q on face AB.',
+          'Fix two pins P₁ and P₂ on one side of the incident ray and look from the other face through the prism to fix pins P₃ and P₄ in line with the refracted image.',
+          'Join the pin marks to trace the ray, measure the angle of incidence and the angle of deviation, and produce the emergent ray backwards to measure d.',
+          'Repeat for different angles of incidence, plot the i–d curve and find n from the minimum deviation.',
+        ],
+      },
     };
     for (const id of ids) {
       const lab = physicsCatalog.labs.find((entry) => entry.id === id);
@@ -1726,25 +2061,52 @@ describe('12. Catalog + index parity, zero-blue and raw-source audit', () => {
     }
   });
 
-  it('leaves the prism and travelling-microscope rows byte-identical and shell-ready', () => {
+  it('flips the prism live with the completed 17-key shape and leaves the travelling-microscope row byte-identical and shell-ready', () => {
     const prism = physicsCatalog.labs.find((entry) => entry.id === 'phy-b-08-prism');
     const tm = physicsCatalog.labs.find((entry) => entry.id === 'phy-b-09-travelling-microscope');
-    expect(prism?.status).toBe('shell-ready');
-    expect(tm?.status).toBe('shell-ready');
-    expect(Object.keys(prism ?? {})).toHaveLength(14);
-    expect(Object.keys(tm ?? {})).toHaveLength(14);
-    expect(prism?.vivaBank).toBeUndefined();
-    expect(tm?.vivaBank).toBeUndefined();
+    // prism row: live, 17 keys, completed viva / fault / video shape
+    expect(prism?.status).toBe('live');
+    expect(Object.keys(prism ?? {})).toHaveLength(17);
     expect(prism?.shortDescription).toBe(
       'Plot the angle of deviation against the angle of incidence for a prism and find its refractive index at minimum deviation.',
     );
+    expect(prism?.vivaBank.map((item) => item.id)).toEqual([
+      'phy-b-08-v1',
+      'phy-b-08-v2',
+      'phy-b-08-v3',
+      'phy-b-08-v4',
+    ]);
+    expect(prism?.faultDebugger).toHaveLength(3);
+    expect(prism?.faultDebugger.map((item) => item.id)).toEqual([
+      'phy-b-08-f1',
+      'phy-b-08-f2',
+      'phy-b-08-f3',
+    ]);
+    expect(prism?.videoSlot).toBeNull();
+    // travelling microscope row: untouched shell-ready 14-key object
+    expect(tm?.status).toBe('shell-ready');
+    expect(Object.keys(tm ?? {})).toHaveLength(14);
+    expect(tm?.vivaBank).toBeUndefined();
+    expect(tm?.faultDebugger).toBeUndefined();
+    expect(tm?.videoSlot).toBeUndefined();
+    expect(Object.keys(tm?.recordBlueprint ?? {})).toEqual(['apparatus', 'procedure']);
     expect(tm?.shortDescription).toBe(
       'Measure the real and apparent thickness of a glass slab with a travelling microscope and find its refractive index.',
     );
+    expect(tm?.observationSchema.map((col) => [col.key, col.label, col.unit])).toEqual([
+      ['x1', 'Microscope reading on the mark x₁', 'cm'],
+      ['x2', 'Reading on top of the slab x₂', 'cm'],
+      ['x3', 'Reading on bottom of the slab x₃', 'cm'],
+      ['n', 'Refractive index n', ''],
+    ]);
+    expect(tm?.graphSchema).toBeNull();
     const prismRow = syllabusIndex.labs.find((entry) => entry.id === 'phy-b-08-prism');
     const tmRow = syllabusIndex.labs.find((entry) => entry.id === 'phy-b-09-travelling-microscope');
-    expect(prismRow?.status).toBe('shell-ready');
+    expect(prismRow?.status).toBe('live');
     expect(tmRow?.status).toBe('shell-ready');
+    expect(tmRow?.shortDescription).toBe(
+      'Measure the real and apparent thickness of a glass slab with a travelling microscope and find its refractive index.',
+    );
   });
 
   it('keeps the physics rubric, section order and version untouched', () => {
@@ -1756,7 +2118,7 @@ describe('12. Catalog + index parity, zero-blue and raw-source audit', () => {
     expect(physicsCatalog.version).toBe('1.0.0');
   });
 
-  it('flips the four index rows live while the other live physics rows and counts stay put', () => {
+  it('flips the five index rows live while the other live physics rows and counts stay put', () => {
     for (const id of ids) {
       const row = syllabusIndex.labs.find((entry) => entry.id === id);
       expect(row?.status, id).toBe('live');
@@ -1768,12 +2130,13 @@ describe('12. Catalog + index parity, zero-blue and raw-source audit', () => {
       'phy-b-02-metre-bridge',
       'phy-b-03-potentiometer',
       'phy-b-04-galvanometer',
+      'phy-b-08-prism',
       'phy-b-11-diode-zener',
     ]) {
       expect(syllabusIndex.labs.find((entry) => entry.id === id)?.status, id).toBe('live');
     }
     expect(syllabusIndex.labs.filter((entry) => entry.subject === 'physics')).toHaveLength(26);
-    expect(syllabusIndex.labs.filter((entry) => entry.subject === 'physics' && entry.status === 'live')).toHaveLength(12);
+    expect(syllabusIndex.labs.filter((entry) => entry.subject === 'physics' && entry.status === 'live')).toHaveLength(13);
     expect(syllabusIndex.subjects.find((entry) => entry.subject === 'physics')?.labCount).toBe(26);
   });
 
@@ -1800,7 +2163,13 @@ describe('12. Catalog + index parity, zero-blue and raw-source audit', () => {
 
   it('keeps every rig module free of blue utilities, external URLs, Malayalam, governance refs and unseeded randomness', () => {
     const files = Object.entries(RAW_SOURCE);
-    expect(files.length).toBeGreaterThanOrEqual(8);
+    expect(files.length).toBeGreaterThanOrEqual(11);
+    for (const suffix of ['CoachStrip.tsx', 'PrismBoard.tsx', 'PrismBoardSvg.tsx']) {
+      expect(
+        Object.keys(RAW_SOURCE).some((path) => path.endsWith(suffix)),
+        suffix,
+      ).toBe(true);
+    }
     const privateGovernanceRe = new RegExp('\\b(?:' + 'DEC' + '-\\d+|' + 'TASK' + '-\\d+|' + 'com' + 'ms' + '\\/)');
     const privateFilesRe = new RegExp(
       'AGEN' + 'TS\\.md|opencode\\.json' + 'c|\\.open' + 'code|scri' + 'pts\\/',
@@ -1827,5 +2196,444 @@ describe('12. Catalog + index parity, zero-blue and raw-source audit', () => {
       expect(content.includes('Math.' + 'random'), path).toBe(false);
       expect(content.includes('roastTier'), path).toBe(false);
     }
+  });
+});
+
+/* ================================ 13 ==================================== */
+
+describe('13. Prism pin-board constants, salts & dormant zero stream', () => {
+  it('locks the prism constants (A = 60, mu grid, dial domains, tolerances)', () => {
+    expect(PRISM_A_DEG).toBe(60);
+    expect(PRISM_MU_MIN_THOUSANDTHS).toBe(1450);
+    expect(PRISM_MU_MAX_THOUSANDTHS).toBe(1600);
+    expect(PRISM_I_BASE_MIN_DEG).toBe(40);
+    expect(PRISM_I_BASE_MAX_DEG).toBe(44);
+    expect(PRISM_I_STEP_CHOICES).toEqual([4, 5]);
+    expect(PRISM_I_DIAL_MIN_DEG).toBe(40);
+    expect(PRISM_I_DIAL_MAX_DEG).toBe(75);
+    expect(PRISM_PARK_MIN_DEG).toBe(25);
+    expect(PRISM_PARK_MAX_DEG).toBe(75);
+    expect(PRISM_LC_DEG).toBe(1);
+    expect(PRISM_I_TOL_DEG).toBe(1);
+    expect(PRISM_D_TOL_DEG).toBe(0.5);
+    expect(PRISM_PARK_TOL_DEG).toBe(0.5);
+    expect(PRISM_DMIN_TOL_DEG).toBe(1);
+    expect(PRISM_SIGHT_CAP_DEG).toBe(20);
+    // anti-TIR-probe floor: the dial never reaches the worst-case emergence boundary
+    expect(PRISM_I_DIAL_MIN_DEG).toBeGreaterThan(35.6);
+    expect(prismTrace(PRISM_I_DIAL_MIN_DEG, 1.6, PRISM_A_DEG)).not.toBeNull();
+    expect(prismTrace(35.5, 1.6, PRISM_A_DEG)).toBeNull();
+  });
+
+  it('keeps the two new prism XOR salts distinct from the ten needle-bench salts', () => {
+    const all = [
+      OB_ZERO_XOR,
+      OB_PARALLAX_XOR,
+      CL_VIVA_XOR,
+      CL_ORDER_XOR,
+      MIR_VIVA_XOR,
+      MIR_ORDER_XOR,
+      CCL_VIVA_XOR,
+      CCL_ORDER_XOR,
+      LL_VIVA_XOR,
+      LL_ORDER_XOR,
+      PR_VIVA_XOR,
+      PR_ORDER_XOR,
+    ];
+    expect(new Set(all).size).toBe(12);
+    for (const salt of [PR_VIVA_XOR, PR_ORDER_XOR]) {
+      expect(Number.isInteger(salt)).toBe(true);
+      expect(salt).toBeGreaterThan(0);
+      expect(salt).toBeLessThanOrEqual(0xffffffff);
+    }
+    expect(PR_VIVA_XOR).not.toBe(PR_ORDER_XOR);
+  });
+
+  it('keeps the protractor zero stream dormant at 0 and bounded ±[1, 2] when enabled', () => {
+    expect(computeProtractorZeroDeg(7, false)).toBe(0);
+    for (let seed = 1; seed <= 40; seed += 1) {
+      const value = computeProtractorZeroDeg(seed, true);
+      expect(Number.isInteger(value)).toBe(true);
+      expect(Math.abs(value)).toBeGreaterThanOrEqual(1);
+      expect(Math.abs(value)).toBeLessThanOrEqual(2);
+      expect(computeProtractorZeroDeg(seed, true)).toBe(value);
+    }
+  });
+});
+
+/* ================================ 14 ==================================== */
+
+describe('14. Prism math (two-face chain, minimum deviation, drift, degree parser)', () => {
+  it('traces the two-face Snell chain on every guided chip', () => {
+    const expected = [
+      [40, 25.374, 34.626, 58.466, 38.466],
+      [45, 28.126, 31.874, 52.381, 37.381],
+      [50, 30.71, 29.29, 47.209, 37.209],
+      [55, 33.1, 26.9, 42.738, 37.738],
+      [60, 35.264, 24.736, 38.877, 38.877],
+      [65, 37.172, 22.828, 35.588, 40.588],
+    ] as const;
+    for (const [i, r1, r2, i2, d] of expected) {
+      const trace = prismTrace(i, 1.5, 60);
+      expect(trace, 'i=' + i).not.toBeNull();
+      expect(trace?.r1Deg ?? 0).toBeCloseTo(r1, 3);
+      expect(trace?.r2Deg ?? 0).toBeCloseTo(r2, 3);
+      expect(trace?.i2Deg ?? 0).toBeCloseTo(i2, 3);
+      expect(trace?.dDeg ?? 0).toBeCloseTo(d, 3);
+      expect(trace?.dDeg ?? 0).toBeCloseTo(i + (trace?.i2Deg ?? 0) - 60, 9);
+      expect((trace?.r1Deg ?? 0) + (trace?.r2Deg ?? 0)).toBeCloseTo(60, 9);
+    }
+  });
+
+  it('returns null on total internal reflection and degenerate input (never NaN)', () => {
+    expect(prismTrace(30, 1.6, 60)).toBeNull();
+    expect(prismTrace(35, 1.6, 60)).toBeNull();
+    expect(prismTrace(40, 1.6, 60)).not.toBeNull();
+    expect(prismTrace(Number.NaN, 1.5, 60)).toBeNull();
+    expect(prismTrace(40, Number.NaN, 60)).toBeNull();
+    expect(prismTrace(40, 1.5, Number.NaN)).toBeNull();
+    expect(prismTrace(0, 1.5, 60)).toBeNull();
+    expect(prismTrace(-40, 1.5, 60)).toBeNull();
+    expect(prismTrace(90, 1.5, 60)).toBeNull();
+    expect(prismTrace(40, 1, 60)).toBeNull();
+    expect(prismTrace(40, 1.5, 0)).toBeNull();
+    expect(prismTrace(40, 1.5, 180)).toBeNull();
+    expect(prismTrace(40, 1.5, 5)).toBeNull();
+  });
+
+  it('inverts the minimum-deviation formulas (D_m, i_min, n) and recovers the guided index', () => {
+    expect(prismMinDeviationDeg(1.5, 60)).toBeCloseTo(37.1808, 4);
+    expect(prismMinIncidenceDeg(60, 37.1808)).toBeCloseTo(48.5904, 4);
+    expect(prismRefractiveIndex(60, 37.1808)).toBeCloseTo(1.5, 4);
+    expect(prismRefractiveIndex(60, 37)).toBeCloseTo(1.498, 3);
+    expect(prismMinDeviationDeg(Number.NaN, 60)).toBe(0);
+    expect(prismMinDeviationDeg(1.5, 0)).toBe(0);
+    expect(prismMinDeviationDeg(1.5, 180)).toBe(0);
+    expect(prismMinDeviationDeg(0.5, 60)).toBe(0);
+    expect(prismMinIncidenceDeg(0, 37)).toBe(0);
+    expect(prismMinIncidenceDeg(60, Number.NaN)).toBe(0);
+    expect(prismRefractiveIndex(0, 37)).toBe(0);
+    expect(prismRefractiveIndex(60, Number.NaN)).toBe(0);
+  });
+
+  it('snaps both dials to integer degrees inside their domains', () => {
+    expect(clampPrismIncidenceDeg(39.6)).toBe(40);
+    expect(clampPrismIncidenceDeg(50.4)).toBe(50);
+    expect(clampPrismIncidenceDeg(90)).toBe(75);
+    expect(clampPrismIncidenceDeg(40)).toBe(40);
+    expect(clampPrismIncidenceDeg(Number.NaN)).toBe(40);
+    expect(clampPrismParkDeg(10)).toBe(25);
+    expect(clampPrismParkDeg(58)).toBe(58);
+    expect(clampPrismParkDeg(99)).toBe(75);
+    expect(clampPrismParkDeg(Number.NaN)).toBe(25);
+  });
+
+  it('computes the relative sighting drift: zero at eye 0, sign-flips, grows with |eye|', () => {
+    expect(prismSightingGapDeg(58, 58.4656, 0)).toBe(0);
+    expect(prismSightingGapDeg(58, 58.4656, 15)).toBeLessThan(0);
+    expect(prismSightingGapDeg(60, 58.4656, 15)).toBeGreaterThan(0);
+    expect(prismSightingGapDeg(58, 58.4656, 15)).toBe(prismSightingGapDeg(58, 58.4656, -15));
+    expect(Math.abs(prismSightingGapDeg(70, 58.4656, 20))).toBeGreaterThan(
+      Math.abs(prismSightingGapDeg(70, 58.4656, 10)),
+    );
+    expect(Math.abs(prismSightingGapDeg(0, 60, 20))).toBeLessThanOrEqual(PRISM_SIGHT_CAP_DEG);
+    expect(prismSightingGapDeg(Number.NaN, 58, 15)).toBe(0);
+    expect(prismSightingGapDeg(58, Number.NaN, 15)).toBe(0);
+    expect(prismSightingGapDeg(58, 58.4656, Number.NaN)).toBe(0);
+    expect(Number.isNaN(prismSightingGapDeg(58.4656, 58.4656, 15))).toBe(false);
+    expect(prismSightingGapDeg(58.4656, 58.4656, 15)).toBe(0);
+  });
+
+  it('parses degree cells: bare numbers, the ° sign, deg/degree/degrees; rejects other units', () => {
+    expect(parseDegreeInput('40')).toBe(40);
+    expect(parseDegreeInput('37.5')).toBe(37.5);
+    expect(parseDegreeInput('38°')).toBe(38);
+    expect(parseDegreeInput('38 °')).toBe(38);
+    expect(parseDegreeInput('38 deg')).toBe(38);
+    expect(parseDegreeInput('38 DEG')).toBe(38);
+    expect(parseDegreeInput('38 degree')).toBe(38);
+    expect(parseDegreeInput('38 degrees')).toBe(38);
+    expect(parseDegreeInput('−2°')).toBe(-2);
+    expect(parseDegreeInput('-2')).toBe(-2);
+    expect(parseDegreeInput('38 cm')).toBeNull();
+    expect(parseDegreeInput('38 rad')).toBeNull();
+    expect(parseDegreeInput('')).toBeNull();
+    expect(parseDegreeInput('abc')).toBeNull();
+    expect(parseDegreeInput('°')).toBeNull();
+  });
+});
+
+/* ================================ 15 ==================================== */
+
+describe('15. Prism seeding & bounds', () => {
+  it('is deterministic per seed and varies across seeds', () => {
+    for (const seed of [1, 42, 999, 77777]) {
+      expect(generatePrismSpec(seed, 'exam')).toEqual(generatePrismSpec(seed, 'exam'));
+    }
+    const seen = new Set<string>();
+    for (let seed = 1; seed <= 12; seed += 1) {
+      seen.add(JSON.stringify(generatePrismSpec(seed, 'exam')));
+    }
+    expect(seen.size).toBeGreaterThan(1);
+    expect(generatePrismSpec(5, 'learn')).toEqual(LEARN_PRISM);
+    expect(generatePrismSpec(5, 'auto-demo')).toEqual(LEARN_PRISM);
+  });
+
+  it('locks the guided prism benchmark to the exact table', () => {
+    expect(LEARN_PRISM.mu).toBe(1.5);
+    expect(LEARN_PRISM.aDeg).toBe(60);
+    expect(LEARN_PRISM.dMinDeg).toBeCloseTo(37.1808, 4);
+    expect(LEARN_PRISM.iMinDeg).toBeCloseTo(48.5904, 4);
+    expect(LEARN_PRISM.chips).toHaveLength(TRIAL_COUNT);
+    expect(LEARN_PRISM.chips.map((c) => c.iDeg)).toEqual([40, 45, 50, 55, 60, 65]);
+    const expected = [
+      [58.466, 38.466],
+      [52.381, 37.381],
+      [47.209, 37.209],
+      [42.738, 37.738],
+      [38.877, 38.877],
+      [35.588, 40.588],
+    ] as const;
+    LEARN_PRISM.chips.forEach((chip, index) => {
+      expect(chip.chip).toBe(index + 1);
+      expect(chip.i2Deg).toBeCloseTo(expected[index][0], 3);
+      expect(chip.dDeg).toBeCloseTo(expected[index][1], 3);
+    });
+  });
+
+  it('keeps every prism exam seed inside the proven bounds over 60 seeds', () => {
+    for (let seed = 1; seed <= 60; seed += 1) {
+      const spec = generatePrismSpec(seed, 'exam');
+      expect(spec.aDeg).toBe(60);
+      expect(spec.mu).toBeGreaterThanOrEqual(1.45 - 1e-9);
+      expect(spec.mu).toBeLessThanOrEqual(1.6 + 1e-9);
+      expect(Math.round(spec.mu * 1000) / 1000).toBeCloseTo(spec.mu, 9);
+      // analytic bounds: D_m in [32.9377, 46.2602], i_min in [46.4688, 53.1301]
+      expect(spec.dMinDeg).toBeGreaterThanOrEqual(32.93);
+      expect(spec.dMinDeg).toBeLessThanOrEqual(46.27);
+      expect(spec.iMinDeg).toBeGreaterThanOrEqual(46.46);
+      expect(spec.iMinDeg).toBeLessThanOrEqual(53.14);
+      expect(spec.iMinDeg).toBeCloseTo((60 + spec.dMinDeg) / 2, 9);
+      expect(spec.chips).toHaveLength(TRIAL_COUNT);
+      let prevI = 0;
+      let step = 0;
+      spec.chips.forEach((chip, index) => {
+        expect(chip.chip).toBe(index + 1);
+        expect(Number.isInteger(chip.iDeg)).toBe(true);
+        expect(chip.iDeg).toBeGreaterThanOrEqual(40);
+        expect(chip.iDeg).toBeLessThanOrEqual(69);
+        if (index > 0) {
+          const delta = chip.iDeg - prevI;
+          if (index === 1) step = delta;
+          expect(delta).toBe(step);
+          expect([4, 5]).toContain(delta);
+        } else {
+          expect(chip.iDeg).toBeGreaterThanOrEqual(PRISM_I_BASE_MIN_DEG);
+          expect(chip.iDeg).toBeLessThanOrEqual(PRISM_I_BASE_MAX_DEG);
+        }
+        prevI = chip.iDeg;
+        // every chip is emergent by construction (i >= 40 clears the 35.60 deg worst-case floor)
+        const trace = prismTrace(chip.iDeg, spec.mu, spec.aDeg);
+        expect(trace).not.toBeNull();
+        expect(chip.i2Deg).toBeCloseTo(trace?.i2Deg ?? 0, 9);
+        expect(chip.dDeg).toBeCloseTo(trace?.dDeg ?? 0, 9);
+        expect(chip.dDeg).toBeGreaterThanOrEqual(32.9);
+        expect(chip.dDeg).toBeLessThanOrEqual(51.4);
+        expect(Math.abs(Math.round(chip.dDeg) - chip.dDeg)).toBeLessThanOrEqual(0.5 + 1e-9);
+        expect(Math.abs(Math.round(chip.i2Deg) - chip.i2Deg)).toBeLessThanOrEqual(0.5 + 1e-9);
+        expect(Number.isFinite(chip.iDeg)).toBe(true);
+        expect(Number.isFinite(chip.i2Deg)).toBe(true);
+        expect(Number.isFinite(chip.dDeg)).toBe(true);
+      });
+      // the dip of the U is always bracketed inside the chip window
+      expect(spec.chips[0].iDeg).toBeLessThanOrEqual(spec.iMinDeg);
+      expect(spec.iMinDeg).toBeLessThanOrEqual(spec.chips[TRIAL_COUNT - 1].iDeg);
+      expect(Number.isFinite(spec.dMinDeg)).toBe(true);
+      expect(Number.isFinite(spec.iMinDeg)).toBe(true);
+    }
+  });
+});
+
+/* ================================ 16 ==================================== */
+
+describe('16. Prism grading', () => {
+  it('awards 18/18 distinction with the 5/2/6/4/1 breakdown for a perfect guided attempt', () => {
+    const result = gradePrismAttempt(perfectPrismInput());
+    expect(result.breakdown.earnedTotal).toBe(18);
+    expect(result.breakdown.maxTotal).toBe(18);
+    expect(result.breakdown.percentage).toBe(100);
+    expect(result.breakdown.verdict).toBe('distinction');
+    expect(itemEarned(result, 'formula')).toBe(5);
+    expect(itemEarned(result, 'setup')).toBe(2);
+    expect(itemEarned(result, 'performance')).toBe(6);
+    expect(itemEarned(result, 'calculation')).toBe(4);
+    expect(itemEarned(result, 'viva')).toBe(1);
+    expect(result.notes).toEqual([]);
+    expect(result.trueValues.mu).toBeCloseTo(1.5, 9);
+    expect(result.trueValues.aDeg).toBe(60);
+    expect(result.trueValues.dMinDeg).toBeCloseTo(37.1808, 4);
+    expect(result.rowResults).toHaveLength(TRIAL_COUNT);
+  });
+
+  it('drops the setup mark for a wrong arrangement or a bad protractor zero', () => {
+    const wrongArrangement = gradePrismAttempt({
+      ...perfectPrismInput(),
+      arrangementVerified: false,
+    });
+    expect(itemEarned(wrongArrangement, 'setup')).toBe(1);
+    expect(wrongArrangement.breakdown.earnedTotal).toBe(17);
+    const wrongZero = gradePrismAttempt({ ...perfectPrismInput(), enteredZeroCorrectionDeg: 2 });
+    expect(itemEarned(wrongZero, 'setup')).toBe(1);
+    const both = gradePrismAttempt({
+      ...perfectPrismInput(),
+      arrangementVerified: false,
+      enteredZeroCorrectionDeg: null,
+    });
+    expect(itemEarned(both, 'setup')).toBe(0);
+    const withinLc = gradePrismAttempt({ ...perfectPrismInput(), enteredZeroCorrectionDeg: 1 });
+    expect(itemEarned(withinLc, 'setup')).toBe(2);
+  });
+
+  it('enforces the per-row typed-i, typed-d and pin-park conditions', () => {
+    const base = perfectPrismInput();
+    const iOff = gradePrismAttempt({
+      ...base,
+      rows: base.rows.map((row, i) => (i === 0 ? { ...row, iRaw: '45' } : row)),
+    });
+    expect(iOff.rowResults[0].iOk).toBe(false);
+    expect(iOff.rowResults[0].ok).toBe(false);
+    expect(itemEarned(iOff, 'performance')).toBe(5);
+
+    const dOff = gradePrismAttempt({
+      ...base,
+      rows: base.rows.map((row, i) => (i === 1 ? { ...row, dRaw: '40' } : row)),
+    });
+    expect(dOff.rowResults[1].dOk).toBe(false);
+    expect(itemEarned(dOff, 'performance')).toBe(5);
+
+    const unparked = gradePrismAttempt({
+      ...base,
+      truths: base.truths.map((truth, i) =>
+        i === 3 ? { ...truth, parkDeg: Math.round(truth.i2Deg) + 2 } : truth,
+      ),
+    });
+    expect(unparked.rowResults[3].parkOk).toBe(false);
+    expect(unparked.rowResults[3].ok).toBe(false);
+    expect(unparked.notes).toContain('pins_not_aligned');
+    expect(itemEarned(unparked, 'performance')).toBe(5);
+
+    const reused = gradePrismAttempt({
+      ...base,
+      rows: base.rows.map((row, i) => (i === 2 ? { ...row, trialSlot: 1 } : row)),
+    });
+    expect(reused.rowResults[2].reused).toBe(true);
+    expect(reused.notes).toContain('trial_slot_reused');
+    expect(itemEarned(reused, 'performance')).toBe(5);
+  });
+
+  it('weights n at 2 marks, tolerances D at ±1° and accepts a bare number in the degree cell', () => {
+    const base = perfectPrismInput();
+    const badN = gradePrismAttempt({ ...base, n: '1.90' });
+    expect(itemEarned(badN, 'calculation')).toBe(2);
+    expect(badN.breakdown.earnedTotal).toBe(16);
+    expect(badN.breakdown.items.find((item) => item.id === 'calculation')?.maxMarks).toBe(4);
+    expect(itemEarned(gradePrismAttempt({ ...base, n: '1.53' }), 'calculation')).toBe(4);
+    expect(itemEarned(gradePrismAttempt({ ...base, n: '1.40' }), 'calculation')).toBe(2);
+    expect(itemEarned(gradePrismAttempt({ ...base, dMin: '37' }), 'calculation')).toBe(4);
+    expect(itemEarned(gradePrismAttempt({ ...base, dMin: '37.2' }), 'calculation')).toBe(4);
+    const badD = gradePrismAttempt({ ...base, dMin: '35' });
+    expect(badD.breakdown.earnedTotal).toBe(17);
+    expect(itemEarned(badD, 'calculation')).toBe(3);
+    const bare = gradePrismAttempt({ ...base, dMin: '37', n: '1.50' });
+    expect(itemEarned(bare, 'calculation')).toBe(4);
+    expect(bare.notes).not.toContain('missing_or_wrong_unit');
+    const wrongUnit = gradePrismAttempt({ ...base, dMin: '37 cm' });
+    expect(itemEarned(wrongUnit, 'calculation')).toBe(2);
+    expect(wrongUnit.notes).toContain('missing_or_wrong_unit');
+    expect(itemEarned(gradePrismAttempt({ ...base, dMin: '', n: '' }), 'calculation')).toBe(0);
+    expect(gradePrismAttempt({ ...base, vivaCorrect: false }).breakdown.earnedTotal).toBe(17);
+  });
+
+  it('scores an empty attempt 0 / empty / NaN-free', () => {
+    const result = gradePrismAttempt(emptyPrismInput());
+    expect(result.breakdown.earnedTotal).toBe(0);
+    expect(result.breakdown.verdict).toBe('empty');
+    expect(Number.isNaN(result.breakdown.percentage)).toBe(false);
+    expect(result.breakdown.percentage).toBe(0);
+  });
+
+  it('grades every seeded prism attempt finitely over 60 seeds', () => {
+    for (let seed = 1; seed <= 60; seed += 1) {
+      const spec = generatePrismSpec(seed, 'exam');
+      const perfect = gradePrismAttempt(perfectPrismInput(spec));
+      expect(perfect.breakdown.earnedTotal).toBe(18);
+      expect(Number.isNaN(perfect.breakdown.percentage)).toBe(false);
+      for (const item of perfect.breakdown.items) expect(Number.isFinite(item.earned)).toBe(true);
+      for (const verdict of perfect.rowResults) {
+        expect(verdict.ok).toBe(true);
+        expect(Number.isFinite(verdict.trialSlot)).toBe(true);
+      }
+      const empty = gradePrismAttempt(emptyPrismInput(spec));
+      expect(empty.breakdown.earnedTotal).toBe(0);
+      expect(Number.isNaN(empty.breakdown.percentage)).toBe(false);
+    }
+  });
+});
+
+/* ================================ 17 ==================================== */
+
+describe('17. Prism viva pool & arrangement shuffle', () => {
+  it('ships four unique prism MCQs distinct from the needle-bench pools', () => {
+    expect(PR_VIVA_POOL).toHaveLength(4);
+    expect(PR_VIVA_POOL.map((p) => p.id)).toEqual(['pr-v1', 'pr-v2', 'pr-v3', 'pr-v4']);
+    for (const prompt of PR_VIVA_POOL) {
+      expect(prompt.correctIndex).toBe(0);
+      expect(prompt.options).toHaveLength(4);
+      expect(new Set(prompt.options).size).toBe(4);
+      expect(prompt.question.length).toBeGreaterThan(8);
+      expect(prompt.explanation.length).toBeGreaterThan(8);
+    }
+    const questions = new Set(
+      [...CL_VIVA_POOL, ...MIR_VIVA_POOL, ...CCL_VIVA_POOL, ...LL_VIVA_POOL, ...PR_VIVA_POOL].map(
+        (p) => p.question,
+      ),
+    );
+    expect(questions.size).toBe(20);
+    const optionSets = [CL_VIVA_POOL, MIR_VIVA_POOL, CCL_VIVA_POOL, LL_VIVA_POOL].map((pool) =>
+      JSON.stringify(pool.map((p) => p.options)),
+    );
+    expect(optionSets).not.toContain(JSON.stringify(PR_VIVA_POOL.map((p) => p.options)));
+  });
+
+  it('shuffles the prism viva options deterministically and never fixes the position', () => {
+    expect(pickPrismViva(123)).toEqual(pickPrismViva(123));
+    const positions = new Set<number>();
+    for (let seed = 1; seed <= 40; seed += 1) {
+      const prompt = pickPrismViva(seed);
+      expect(prompt.correctIndex).toBeGreaterThanOrEqual(0);
+      expect(prompt.correctIndex).toBeLessThan(prompt.options.length);
+      expect(prompt.options).toHaveLength(4);
+      positions.add(prompt.correctIndex);
+      const source = PR_VIVA_POOL.find((p) => p.id === prompt.id);
+      expect(source).toBeDefined();
+      expect(prompt.options[prompt.correctIndex]).toBe(source?.options[0]);
+    }
+    expect(positions.size).toBeGreaterThan(1);
+  });
+
+  it('shuffles the three prism arrangement options deterministically as a permutation', () => {
+    expect(PR_ARRANGEMENT_IDS).toHaveLength(3);
+    expect(new Set(PR_ARRANGEMENT_IDS).size).toBe(3);
+    expect(PR_ARRANGEMENT_IDS[0]).toBe('pr-correct');
+    expect(PRISM_PRESET.arrangementOptions.correctId).toBe('pr-correct');
+    expect([...PRISM_PRESET.arrangementOptions.ids]).toEqual([...PR_ARRANGEMENT_IDS]);
+    expect(prArrangementOrder(42)).toEqual(prArrangementOrder(42));
+    const orders = new Set<string>();
+    for (let seed = 1; seed <= 20; seed += 1) {
+      const order = prArrangementOrder(seed);
+      expect([...order].sort()).toEqual([...PR_ARRANGEMENT_IDS].sort());
+      orders.add(order.join(','));
+    }
+    expect(orders.size).toBeGreaterThan(1);
   });
 });

@@ -151,6 +151,6 @@ registerApparatus({
   id: 'app-optical-bench',
   name: 'Optical Bench',
   description:
-    'Interactive 2D SVG optical bench with uprights, needles and an eye-level parallax hunt, serving the convex lens (u–v method), the concave mirror, the concave lens (contact method) and the liquid lens combination, with seeded exams, 1/u–1/v and u–v graphs and 18-mark DHSE grading.',
+    'Interactive 2D SVG optical bench with uprights, needles and an eye-level parallax hunt, serving the convex lens (u–v method), the concave mirror, the concave lens (contact method) and the liquid lens combination, plus a pin-and-protractor prism board for the i–d curve and refractive index at minimum deviation, with seeded exams, 1/u–1/v, u–v and i–d graphs and 18-mark DHSE grading.',
   loader: () => import('./optical-bench/OpticalBench'),
 });

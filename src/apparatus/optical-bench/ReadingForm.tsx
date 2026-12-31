@@ -189,10 +189,29 @@ function MiniDome({ cx }: { cx: number }) {
   );
 }
 
+function MiniPrismBoard() {
+  return (
+    <>
+      <rect x={6} y={6} width={148} height={72} rx={8} fill={T.metalLight} stroke={T.ink} strokeWidth={1.6} />
+      <polygon
+        points="84,16 62,62 106,62"
+        fill={T.glassTint}
+        stroke={T.ink}
+        strokeWidth={2.4}
+        strokeLinejoin="round"
+      />
+    </>
+  );
+}
+
+function MiniPin({ x, y, fill }: { x: number; y: number; fill: string }) {
+  return <circle cx={x} cy={y} r={3.4} fill={fill} stroke={T.ink} strokeWidth={1.4} />;
+}
+
 /** Deliberately miswired (or correct) mini arrangement glyphs for the verify tap. */
 function MiniArrangement({ variant }: { variant: string }) {
   return (
-    <svg viewBox="0 0 160 84" aria-hidden="true" className="h-auto w-full">
+    <svg viewBox="0 0 160 84" aria-hidden="true" className="h-auto w-16 shrink-0 sm:w-full">
       {variant === 'cl-correct' ? (
         <>
           <MiniRail />
@@ -306,6 +325,58 @@ function MiniArrangement({ variant }: { variant: string }) {
           />
           <MiniFlatPlate cx={80} tilt={18} />
           <MiniNeedle x={134} />
+        </>
+      ) : null}
+      {variant === 'pr-correct' ? (
+        <>
+          <MiniPrismBoard />
+          <line x1={16} y1={56} x2={73} y2={39} stroke={T.accentDeep} strokeWidth={2.6} strokeLinecap="round" />
+          <MiniPin x={33} y={50.9} fill={T.accent} />
+          <MiniPin x={51} y={45.6} fill={T.accent} />
+          <line
+            x1={87}
+            y1={45.9}
+            x2={57}
+            y2={31.2}
+            stroke={T.ink}
+            strokeWidth={1.6}
+            strokeDasharray="4 3"
+            strokeLinecap="round"
+          />
+          <line x1={95} y1={39} x2={142} y2={52} stroke={T.accentDeep} strokeWidth={2.6} strokeLinecap="round" />
+          <MiniPin x={112} y={43.7} fill={T.mango} />
+          <MiniPin x={128} y={48.1} fill={T.mango} />
+        </>
+      ) : null}
+      {variant === 'pr-pins-same-side' ? (
+        <>
+          <MiniPrismBoard />
+          <line x1={16} y1={56} x2={73} y2={39} stroke={T.accentDeep} strokeWidth={2.6} strokeLinecap="round" />
+          <MiniPin x={33} y={50.9} fill={T.accent} />
+          <MiniPin x={51} y={45.6} fill={T.accent} />
+          <MiniPin x={28} y={66} fill={T.mango} />
+          <MiniPin x={46} y={62} fill={T.mango} />
+        </>
+      ) : null}
+      {variant === 'pr-normal-oblique' ? (
+        <>
+          <MiniPrismBoard />
+          <line x1={16} y1={56} x2={73} y2={39} stroke={T.accentDeep} strokeWidth={2.6} strokeLinecap="round" />
+          <MiniPin x={33} y={50.9} fill={T.accent} />
+          <MiniPin x={51} y={45.6} fill={T.accent} />
+          <line
+            x1={54}
+            y1={45.2}
+            x2={94}
+            y2={32.2}
+            stroke={T.ink}
+            strokeWidth={1.8}
+            strokeDasharray="4 3"
+            strokeLinecap="round"
+          />
+          <line x1={95} y1={39} x2={142} y2={52} stroke={T.accentDeep} strokeWidth={2.6} strokeLinecap="round" />
+          <MiniPin x={112} y={43.7} fill={T.mango} />
+          <MiniPin x={128} y={48.1} fill={T.mango} />
         </>
       ) : null}
     </svg>
@@ -453,7 +524,7 @@ export function ReadingForm({
               id="ob-verify-options"
               role="group"
               aria-label="Arrangement options"
-              className="grid grid-cols-3 gap-2"
+              className="grid grid-cols-1 gap-2 sm:grid-cols-3"
             >
               {optionOrder.map((optionId, index) => {
                 const selected = arrangementChoice === optionId;
@@ -469,14 +540,14 @@ export function ReadingForm({
                       onSelectArrangement(optionId);
                     }}
                     className={
-                      'flex min-h-11 flex-col items-center gap-1 rounded-btn border-2 p-1.5 transition-[transform,box-shadow] duration-100 disabled:cursor-not-allowed disabled:opacity-70 ' +
+                      'flex min-h-11 flex-row items-center gap-2 rounded-btn border-2 p-1.5 transition-[transform,box-shadow] duration-100 disabled:cursor-not-allowed disabled:opacity-70 sm:flex-col sm:gap-1 ' +
                       (selected
                         ? 'border-rim bg-mango shadow-[0_3px_0_var(--shadow-ink)]'
                         : 'border-rim bg-card hover:bg-elevated')
                     }
                   >
                     <MiniArrangement variant={optionId} />
-                    <span className="micro-label text-ink-2">
+                    <span className="micro-label min-w-0 flex-1 break-words text-ink-2 sm:flex-none sm:text-center">
                       {captions[index] ?? 'Arrangement'}
                     </span>
                   </button>

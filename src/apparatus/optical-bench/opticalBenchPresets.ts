@@ -20,13 +20,17 @@ import {
   LIQUID_DEMO_FRAMES,
   MIRROR_COACH_STEPS,
   MIRROR_DEMO_FRAMES,
+  PRISM_COACH_STEPS,
+  PRISM_DEMO_FRAMES,
   type OpticalBenchDemoFrame,
+  type PrismDemoFrame,
 } from './opticalBenchCoachSteps';
 import {
   CCL_ARRANGEMENT_IDS,
   CL_ARRANGEMENT_IDS,
   LL_ARRANGEMENT_IDS,
   MIR_ARRANGEMENT_IDS,
+  PR_ARRANGEMENT_IDS,
   listOpticalBenchHexes,
 } from './engine';
 
@@ -34,11 +38,12 @@ export type OpticalBenchLabId =
   | 'phy-b-05-convex-lens'
   | 'phy-b-06-concave-mirror'
   | 'phy-b-07-concave-lens'
-  | 'phy-b-10-liquid-lens';
+  | 'phy-b-10-liquid-lens'
+  | 'phy-b-08-prism';
 
-export type OpticalBenchVariant = 'lens' | 'mirror' | 'combination';
+export type OpticalBenchVariant = 'lens' | 'mirror' | 'combination' | 'prism-board';
 
-export type OpticalBenchElementGlyph = 'lens' | 'mirror' | 'lens-pair' | 'liquid-stack';
+export type OpticalBenchElementGlyph = 'lens' | 'mirror' | 'lens-pair' | 'liquid-stack' | 'prism';
 
 export interface OpticalBenchElementSpec {
   /** DOM wrapper id: ob-element-stand. */
@@ -55,7 +60,7 @@ export interface OpticalBenchElementSpec {
 
 export interface OpticalBenchZeroInputSpec {
   label: string;
-  unit: 'cm';
+  unit: 'cm' | 'degree';
   ariaLabel: string;
   placeholder: string;
   examPlaceholder: string;
@@ -120,8 +125,8 @@ export interface OpticalBenchPreset {
   graph: OpticalBenchGraphSpec | null;
   /** Plain-string Chayakada copy (single permanent voice) — see opticalBenchCoachSteps.ts. */
   coachSteps: readonly CoachStep[];
-  demoFrames: readonly OpticalBenchDemoFrame[];
-  vivaPoolId: 'convex' | 'mirror' | 'concave' | 'liquid';
+  demoFrames: readonly OpticalBenchDemoFrame[] | readonly PrismDemoFrame[];
+  vivaPoolId: 'convex' | 'mirror' | 'concave' | 'liquid' | 'prism';
 }
 
 const INDEX_INPUT: OpticalBenchZeroInputSpec = {
@@ -536,6 +541,101 @@ export const LIQUID_PRESET: OpticalBenchPreset = {
   vivaPoolId: 'liquid',
 };
 
+/* ============================ PRISM PIN BOARD ============================ */
+
+export const PRISM_ZERO_INPUT: OpticalBenchZeroInputSpec = {
+  label: 'Protractor zero correction (degree)',
+  unit: 'degree',
+  ariaLabel: 'Protractor zero correction in degrees',
+  placeholder: 'e.g. 0°…',
+  examPlaceholder: 'value in degrees',
+};
+
+export const PRISM_PRESET: OpticalBenchPreset = {
+  labId: 'phy-b-08-prism',
+  benchVariant: 'prism-board',
+  supplyBadges: ['Prism angle A = {A}°'],
+  element: {
+    id: 'ob-prism-board',
+    variant: 'prism',
+    standCm: 0,
+    label: 'Glass prism on the drawing board',
+    subLabel: 'Pin board · top view',
+  },
+  eyeLevelControl: true,
+  zeroInput: PRISM_ZERO_INPUT,
+  formulaOptions: [
+    { key: 'angleSum', label: 'A = r₁ + r₂', marks: '1m' },
+    { key: 'deviationSum', label: 'd = i₁ + i₂ − A', marks: '1m' },
+    { key: 'refractiveIndex', label: 'n = sin((A + D) / 2) / sin(A / 2)', marks: '1m' },
+    { key: 'minDeviationSymmetry', label: 'At minimum deviation: r₁ = r₂ = A / 2', marks: '1m' },
+    {
+      key: 'uCurvePrinciple',
+      label: 'As i increases, d first decreases to a minimum and then increases — the i–d curve is U-shaped',
+      marks: '1m',
+    },
+  ],
+  arrangementOptions: {
+    ids: PR_ARRANGEMENT_IDS,
+    correctId: 'pr-correct',
+    captions: ARRANGEMENT_CAPTIONS,
+  },
+  observationKeys: ['i', 'd'],
+  logFields: [
+    {
+      key: 'i',
+      label: 'Angle of incidence i',
+      unit: 'degree',
+      ariaLabel: 'Angle of incidence i in degrees',
+      placeholder: 'e.g. 40°…',
+      examPlaceholder: 'value in degrees',
+      inputMode: 'decimal',
+      fixedLabel: true,
+    },
+    {
+      key: 'd',
+      label: 'Angle of deviation d',
+      unit: 'degree',
+      ariaLabel: 'Angle of deviation d in degrees',
+      placeholder: 'e.g. 38°…',
+      examPlaceholder: 'value in degrees',
+      inputMode: 'decimal',
+      fixedLabel: true,
+    },
+  ],
+  resultsConfig: [
+    {
+      key: 'dMin',
+      label: 'Angle of minimum deviation D (from the lowest point of your i–d curve)',
+      unit: 'degree',
+      fixedLabel: true,
+      placeholder: 'e.g. 37°…',
+      examPlaceholder: 'value in degrees',
+      ariaLabel: 'Angle of minimum deviation D in degrees',
+    },
+    {
+      key: 'n',
+      label: 'Refractive index n = sin((A + D)/2) / sin(A/2)',
+      unit: '',
+      fixedLabel: true,
+      placeholder: 'e.g. 1.50…',
+      examPlaceholder: 'value',
+      ariaLabel: 'Refractive index of the prism material',
+    },
+  ],
+  graph: {
+    xKey: 'i',
+    yKey: 'd',
+    title: 'Angle of deviation against angle of incidence',
+    xLabel: 'Angle of incidence i (°)',
+    yLabel: 'Angle of deviation d (°)',
+    bestFit: false,
+  },
+  coachSteps: PRISM_COACH_STEPS,
+  demoFrames: PRISM_DEMO_FRAMES,
+  vivaPoolId: 'prism',
+};
+
 /* --------------------------- Registry & helpers -------------------------- */
 
 export const OPTICAL_BENCH_PRESETS: Readonly<Record<OpticalBenchLabId, OpticalBenchPreset>> = {
@@ -543,6 +643,7 @@ export const OPTICAL_BENCH_PRESETS: Readonly<Record<OpticalBenchLabId, OpticalBe
   'phy-b-06-concave-mirror': MIRROR_PRESET,
   'phy-b-07-concave-lens': CONCAVE_PRESET,
   'phy-b-10-liquid-lens': LIQUID_PRESET,
+  'phy-b-08-prism': PRISM_PRESET,
 };
 
 /** Unknown lab ids fall back to the convex preset (never throws). */
@@ -556,12 +657,13 @@ export function getOpticalBenchPreset(labId: string): OpticalBenchPreset {
 /** Fills the examiner badge templates with the active spec's examiner-supplied values. */
 export function buildSupplyBadges(
   preset: OpticalBenchPreset,
-  values: { f1Cm?: number; RCm?: number },
+  values: { f1Cm?: number; RCm?: number; aDeg?: number },
 ): string[] {
   const f1 = typeof values.f1Cm === 'number' && Number.isFinite(values.f1Cm) ? values.f1Cm.toFixed(1) : '0.0';
   const r = typeof values.RCm === 'number' && Number.isFinite(values.RCm) ? values.RCm.toFixed(1) : '0.0';
+  const aDeg = typeof values.aDeg === 'number' && Number.isFinite(values.aDeg) ? values.aDeg.toFixed(0) : '0';
   return preset.supplyBadges.map((template) =>
-    template.replace('{f1}', f1).replace('{R}', r),
+    template.replace('{f1}', f1).replace('{R}', r).replace('{A}', aDeg),
   );
 }
 

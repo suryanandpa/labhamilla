@@ -469,7 +469,7 @@
    "subject": "physics",
    "section": "B",
    "marks": 18,
-   "status": "shell-ready",
+   "status": "live",
    "apparatusId": "app-optical-bench",
    "title": "Prism — i–d Curve & Refractive Index",
    "shortDescription": "Plot the angle of deviation against the angle of incidence for a prism and find its refractive index at minimum deviation."

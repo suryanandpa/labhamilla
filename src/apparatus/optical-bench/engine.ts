@@ -1882,6 +1882,543 @@ export function gradeLiquidAttempt(input: LiquidAttemptInput): LiquidGradeResult
 }
 
 /* ========================================================================== */
+/* Prism board engine (phy-b-08-prism) — i–d curve & refractive index          */
+/* ========================================================================== */
+
+/** Fixed examiner-supplied prism angle (equilateral glass prism, badge in ALL modes). */
+export const PRISM_A_DEG = 60;
+/** Seeded unknown refractive index grid: mu in [1.450, 1.600] on the 0.001 grid. */
+export const PRISM_MU_MIN_THOUSANDTHS = 1450;
+export const PRISM_MU_MAX_THOUSANDTHS = 1600;
+export const PRISM_I_BASE_MIN_DEG = 40;
+export const PRISM_I_BASE_MAX_DEG = 44;
+export const PRISM_I_STEP_CHOICES = [4, 5] as const;
+/** Incidence dial domain — floor 40 deg sits above the worst-case emergence floor (35.60 deg at mu = 1.60). */
+export const PRISM_I_DIAL_MIN_DEG = 40;
+export const PRISM_I_DIAL_MAX_DEG = 75;
+export const PRISM_PARK_MIN_DEG = 25;
+export const PRISM_PARK_MAX_DEG = 75;
+export const PRISM_LC_DEG = 1;
+export const PRISM_I_TOL_DEG = 1;
+export const PRISM_D_TOL_DEG = 0.5;
+export const PRISM_PARK_TOL_DEG = 0.5;
+export const PRISM_DMIN_TOL_DEG = 1;
+export const PRISM_SIGHT_CAP_DEG = 20;
+
+/** Independent PRNG streams for the prism viva mix and arrangement order. */
+export const PR_VIVA_XOR = 0x70727602;
+export const PR_ORDER_XOR = 0x70727603;
+
+function degSin(deg: number): number {
+  return Math.sin((deg * Math.PI) / 180);
+}
+
+function degAsin(value: number): number {
+  return (Math.asin(value) * 180) / Math.PI;
+}
+
+export interface PrismTrace {
+  r1Deg: number;
+  r2Deg: number;
+  i2Deg: number;
+  dDeg: number;
+}
+
+/**
+ * Two-face Snell chain for a prism: sin i1 = mu sin r1; r2 = A - r1; sin i2 = mu sin r2; d = i1 + i2 - A.
+ * Returns null on total internal reflection at the second face (mu sin r2 > 1) or degenerate input.
+ */
+export function prismTrace(iDeg: number, mu: number, aDeg: number): PrismTrace | null {
+  if (!Number.isFinite(iDeg) || !Number.isFinite(mu) || !Number.isFinite(aDeg)) return null;
+  if (!(mu > 1) || !(aDeg > 0) || !(aDeg < 180)) return null;
+  if (!(iDeg > 0) || !(iDeg < 90)) return null;
+  const sinR1 = degSin(iDeg) / mu;
+  if (!(sinR1 >= 0) || !(sinR1 < 1)) return null;
+  const r1Deg = degAsin(sinR1);
+  const r2Deg = aDeg - r1Deg;
+  if (!(r2Deg > 0) || !(r2Deg < 90)) return null;
+  const sinI2 = mu * degSin(r2Deg);
+  if (!Number.isFinite(sinI2) || sinI2 > 1) return null;
+  const i2Deg = degAsin(sinI2);
+  const dDeg = iDeg + i2Deg - aDeg;
+  const out: PrismTrace = {
+    r1Deg: tidy(r1Deg),
+    r2Deg: tidy(r2Deg),
+    i2Deg: tidy(i2Deg),
+    dDeg: tidy(dDeg),
+  };
+  if (
+    !Number.isFinite(out.r1Deg) ||
+    !Number.isFinite(out.r2Deg) ||
+    !Number.isFinite(out.i2Deg) ||
+    !Number.isFinite(out.dDeg)
+  ) {
+    return null;
+  }
+  return out;
+}
+
+/** Inverse at minimum deviation: D_m = 2 arcsin(mu sin(A/2)) - A. Degenerate -> 0. */
+export function prismMinDeviationDeg(mu: number, aDeg: number): number {
+  if (!Number.isFinite(mu) || !Number.isFinite(aDeg)) return 0;
+  if (!(mu >= 1) || !(aDeg > 0) || !(aDeg < 180)) return 0;
+  const arg = mu * degSin(aDeg / 2);
+  if (!(arg > 0) || arg > 1) return 0;
+  const d = 2 * degAsin(arg) - aDeg;
+  return Number.isFinite(d) && d >= 0 ? tidy(d) : 0;
+}
+
+/** Incidence angle at minimum deviation: i = (A + D_m) / 2. Degenerate -> 0. */
+export function prismMinIncidenceDeg(aDeg: number, dMinDeg: number): number {
+  if (!Number.isFinite(aDeg) || !Number.isFinite(dMinDeg)) return 0;
+  if (!(aDeg > 0) || !(aDeg < 180)) return 0;
+  const i = (aDeg + dMinDeg) / 2;
+  return Number.isFinite(i) && i > 0 ? tidy(i) : 0;
+}
+
+/** Catalog formula 3 verbatim: n = sin((A + D) / 2) / sin(A / 2). Degenerate -> 0. */
+export function prismRefractiveIndex(aDeg: number, dDeg: number): number {
+  if (!Number.isFinite(aDeg) || !Number.isFinite(dDeg)) return 0;
+  if (!(aDeg > 0) || !(aDeg < 180)) return 0;
+  const denom = degSin(aDeg / 2);
+  if (!(denom > 0)) return 0;
+  const n = degSin((aDeg + dDeg) / 2) / denom;
+  return Number.isFinite(n) && n > 0 ? tidy(n) : 0;
+}
+
+/** Integer snap of the incidence dial into [40, 75] (anti-TIR-probe floor). */
+export function clampPrismIncidenceDeg(requested: number): number {
+  if (!Number.isFinite(requested)) return PRISM_I_DIAL_MIN_DEG;
+  const snapped = Math.round(requested);
+  return Math.min(PRISM_I_DIAL_MAX_DEG, Math.max(PRISM_I_DIAL_MIN_DEG, snapped));
+}
+
+/** Integer snap of the P3 P4 park dial into [25, 75]. */
+export function clampPrismParkDeg(requested: number): number {
+  if (!Number.isFinite(requested)) return PRISM_PARK_MIN_DEG;
+  const snapped = Math.round(requested);
+  return Math.min(PRISM_PARK_MAX_DEG, Math.max(PRISM_PARK_MIN_DEG, snapped));
+}
+
+/**
+ * Displayed RELATIVE drift (deg) between the parked P3 P4 pair and the emergent ray.
+ * Zero straight on (eye 0 deg), proportional to (park - trueI2) times sin(|eye|), it changes sign
+ * across the true emergent direction and vanishes exactly there. Never an absolute direction.
+ */
+export function prismSightingGapDeg(parkDeg: number, trueI2Deg: number, eyeDeg: number): number {
+  if (!Number.isFinite(parkDeg) || !Number.isFinite(trueI2Deg) || !Number.isFinite(eyeDeg)) {
+    return 0;
+  }
+  const eye = clampEyeDeg(eyeDeg);
+  if (eye === 0) return 0;
+  const raw = (parkDeg - trueI2Deg) * Math.sin((Math.abs(eye) * Math.PI) / 180);
+  if (!Number.isFinite(raw)) return 0;
+  const capped = Math.max(-PRISM_SIGHT_CAP_DEG, Math.min(PRISM_SIGHT_CAP_DEG, raw));
+  const cleaned = tidy(capped);
+  return cleaned === 0 ? 0 : cleaned;
+}
+
+export interface PrismChip {
+  /** 1-based trial number (matches the Trial 1..6 chip). */
+  chip: number;
+  /** Incidence angle i (integer degrees). */
+  iDeg: number;
+  /** True emergent angle i2 (degrees) from the two-face chain. */
+  i2Deg: number;
+  /** True deviation d = i + i2 - A (degrees). */
+  dDeg: number;
+}
+
+export interface PrismSpec {
+  mu: number;
+  aDeg: number;
+  dMinDeg: number;
+  iMinDeg: number;
+  chips: readonly PrismChip[];
+}
+
+function prismChipsFor(mu: number, aDeg: number, incidences: readonly number[]): PrismChip[] {
+  return incidences.map((iDeg, index) => {
+    const trace = prismTrace(iDeg, mu, aDeg);
+    return {
+      chip: index + 1,
+      iDeg,
+      i2Deg: trace ? trace.i2Deg : 0,
+      dDeg: trace ? trace.dDeg : 0,
+    };
+  });
+}
+
+const LEARN_PRISM_DMIN = prismMinDeviationDeg(1.5, PRISM_A_DEG);
+
+/** Guided prism benchmark: mu = 1.500, A = 60 deg, D_m = 37.18 deg, chips i = 40..65 step 5. */
+export const LEARN_PRISM: PrismSpec = {
+  mu: 1.5,
+  aDeg: PRISM_A_DEG,
+  dMinDeg: LEARN_PRISM_DMIN,
+  iMinDeg: prismMinIncidenceDeg(PRISM_A_DEG, LEARN_PRISM_DMIN),
+  chips: prismChipsFor(1.5, PRISM_A_DEG, [40, 45, 50, 55, 60, 65]),
+};
+
+/**
+ * Deterministic seeded prism exam. RNG order: mu -> iStep -> iBase.
+ * mu in [1.450, 1.600] on the 0.001 grid; chips ascend by 4 or 5 deg from [40, 44]
+ * (integers in [40, 69]) so the dip of the U is always bracketed.
+ */
+export function generatePrismSpec(seed: number, mode: ExamMode): PrismSpec {
+  if (mode !== 'exam') return LEARN_PRISM;
+  const rng = mulberry32(seed || 1);
+  const muThousandths = randomInt(rng, PRISM_MU_MIN_THOUSANDTHS, PRISM_MU_MAX_THOUSANDTHS);
+  const iStep = pickOne(rng, PRISM_I_STEP_CHOICES);
+  const iBase = randomInt(rng, PRISM_I_BASE_MIN_DEG, PRISM_I_BASE_MAX_DEG);
+  const mu = tidy(muThousandths / 1000);
+  const dMinDeg = prismMinDeviationDeg(mu, PRISM_A_DEG);
+  const iMinDeg = prismMinIncidenceDeg(PRISM_A_DEG, dMinDeg);
+  const incidences: number[] = [];
+  for (let k = 0; k < TRIAL_COUNT; k += 1) incidences.push(iBase + k * iStep);
+  return { mu, aDeg: PRISM_A_DEG, dMinDeg, iMinDeg, chips: prismChipsFor(mu, PRISM_A_DEG, incidences) };
+}
+
+/* ------------------------- Prism mess-up stream (dormant) ------------------ */
+
+/** Signed protractor zero error in +/-[1, 2] deg when enabled, 0 when OFF (clean bench locked). */
+export function computeProtractorZeroDeg(seed: number, enabled: boolean): number {
+  if (!enabled) return 0;
+  const rng = mulberry32((seed ^ OB_ZERO_XOR) >>> 0);
+  const magnitude = randomInt(rng, 1, 2);
+  return rng() < 0.5 ? -magnitude : magnitude;
+}
+
+/* ------------------------------ Prism parsing ------------------------------ */
+
+/** Parses a degree cell: a bare number optionally followed by deg / degree / degrees (or the ° sign). */
+export function parseDegreeInput(raw: string): number | null {
+  const text = typeof raw === 'string' ? raw.trim().replace(/\u2212/g, '-') : '';
+  if (!text) return null;
+  const match = OB_SCI_NUMBER_PATTERN.exec(text);
+  if (!match) return null;
+  const numeric = Number(match[1]);
+  if (!Number.isFinite(numeric)) return null;
+  const tail = (match[2] ?? '').trim();
+  if (tail === '') return numeric;
+  const compact = tail.toLowerCase().replace(/[\s.]+/g, '');
+  if (compact === '°' || compact === 'deg' || compact === 'degree' || compact === 'degrees') {
+    return numeric;
+  }
+  return null;
+}
+
+/* --------------------------- Prism arrangement order ----------------------- */
+
+export const PR_ARRANGEMENT_IDS = [
+  'pr-correct',
+  'pr-pins-same-side',
+  'pr-normal-oblique',
+] as const;
+export type PrArrangementId = (typeof PR_ARRANGEMENT_IDS)[number];
+
+/** Seeded display order of the 3 prism pin-board arrangement options. */
+export function prArrangementOrder(seed: number): PrArrangementId[] {
+  const rng = mulberry32((seed ^ PR_ORDER_XOR) >>> 0);
+  return shuffledWithRng(rng, PR_ARRANGEMENT_IDS);
+}
+
+/* -------------------------------- Prism viva ------------------------------- */
+
+export const PR_VIVA_POOL: readonly OpticalBenchVivaPrompt[] = [
+  {
+    id: 'pr-v1',
+    question: 'At minimum deviation the ray passes through the prism symmetrically. This means',
+    options: [
+      'r₁ = r₂ = A/2 and i₁ = i₂ = (A + D)/2',
+      'the ray enters along the normal to AB',
+      'the deviation becomes zero',
+      'the prism stops deviating the ray',
+    ],
+    correctIndex: 0,
+    explanation:
+      'At the symmetric minimum-deviation passage both faces refract equally and the ray inside runs parallel to the base, so r₁ = r₂ = A/2 and i₁ = i₂ = (A + D)/2.',
+  },
+  {
+    id: 'pr-v2',
+    question: 'A = 60° and the minimum deviation D = 37°. The refractive index is',
+    options: ['≈ 1.50', '≈ 1.26', '≈ 1.86', '≈ 0.75'],
+    correctIndex: 0,
+    explanation: 'n = sin((A + D)/2)/sin(A/2) = sin 48.5°/sin 30° = 0.749/0.5 ≈ 1.50.',
+  },
+  {
+    id: 'pr-v3',
+    question: 'For very small angles of incidence no emergent ray comes out of the second face because',
+    options: [
+      'r₂ = A − r₁ exceeds the critical angle there — total internal reflection',
+      'the prism absorbs the light',
+      'the pins block the ray',
+      'the deviation becomes negative',
+    ],
+    correctIndex: 0,
+    explanation:
+      'At small i the refracted angle at the second face r₂ = A − r₁ grows past the critical angle, the light reflects totally inside the prism and no emergent ray exists.',
+  },
+  {
+    id: 'pr-v4',
+    question: 'Why are two pins P₃ and P₄ fixed in line while looking through the prism?',
+    options: [
+      'two pins seen in one straight line mark the emergent path — any relative drift as the eye moves shows they are off it',
+      'to magnify the refracted image',
+      'to cast a sharp shadow',
+      'to keep the board balanced',
+    ],
+    correctIndex: 0,
+    explanation:
+      'When P₃ and P₄ line up with the refracted image seen through the prism, the line joining them marks the emergent ray; any relative shift as the eye moves shows the pair is off the ray.',
+  },
+];
+
+/** Deterministic seeded prism viva pick + option shuffle (correctIndex follows the shuffle). */
+export function pickPrismViva(seed: number): OpticalBenchVivaPrompt {
+  return pickShuffledPrompt(PR_VIVA_POOL, PR_VIVA_XOR, seed);
+}
+
+/* --------------------------- 18-mark prism grading -------------------------- */
+
+export interface PrismFormulaChecks {
+  angleSum: boolean;
+  deviationSum: boolean;
+  refractiveIndex: boolean;
+  minDeviationSymmetry: boolean;
+  uCurvePrinciple: boolean;
+}
+
+export interface PrismAttemptRow {
+  trialSlot: number;
+  iRaw: string;
+  dRaw: string;
+}
+
+/** Captured pin-board truth for one logged row (the TrackedRow pattern). */
+export interface PrismRowTruth {
+  /** Incidence dial angle at logging (deg). */
+  iDeg: number;
+  /** True emergent angle i2 at logging (deg). */
+  i2Deg: number;
+  /** Where the student had parked the P3 P4 pair at logging (deg). */
+  parkDeg: number;
+  /** True deviation d at logging (deg). */
+  dDeg: number;
+}
+
+export interface PrismRowVerdict {
+  trialSlot: number;
+  reused: boolean;
+  iOk: boolean;
+  dOk: boolean;
+  parkOk: boolean;
+  ok: boolean;
+}
+
+export interface PrismAttemptInput {
+  spec: PrismSpec;
+  trueZeroCorrectionDeg: number;
+  formulaFlags: PrismFormulaChecks;
+  arrangementVerified: boolean;
+  enteredZeroCorrectionDeg: number | null;
+  rows: readonly PrismAttemptRow[];
+  truths: readonly PrismRowTruth[];
+  /** Angle of minimum deviation D from the lowest point of the own i–d curve, fixed degree label. */
+  dMin: string;
+  /** Refractive index n = sin((A + D)/2)/sin(A/2), dimensionless fixed label. */
+  n: string;
+  vivaCorrect: boolean;
+}
+
+export interface PrismGradeResult {
+  breakdown: RubricBreakdown;
+  notes: string[];
+  rowResults: PrismRowVerdict[];
+  trueValues: { mu: number; aDeg: number; dMinDeg: number };
+}
+
+function prismTruthOf(truth: PrismRowTruth | undefined): {
+  i: number | null;
+  i2: number | null;
+  park: number | null;
+  d: number | null;
+} {
+  const i = truth ? finiteOrNull(truth.iDeg) : null;
+  const i2 = truth ? finiteOrNull(truth.i2Deg) : null;
+  const park = truth ? finiteOrNull(truth.parkDeg) : null;
+  const d = truth ? finiteOrNull(truth.dDeg) : null;
+  return {
+    i: i !== null && i > 0 ? i : null,
+    i2: i2 !== null && i2 > 0 ? i2 : null,
+    park,
+    d: d !== null && d > 0 ? d : null,
+  };
+}
+
+/**
+ * Grades a prism i–d attempt against the 18-mark DHSE Physics scheme:
+ *   Formula & Principle 5 (1 each) · Apparatus Setup 2 (arrangement + protractor zero ±1 deg)
+ *   · Performance & Observations 6 (1 per chip: typed i ±1 deg of the dial, typed d ±0.5 deg of the
+ *   row truth, pins parked within ±0.5 deg of the true i2) · Calculation & Result 4
+ *   (n within ±2% of the true mu weighted 2, D within ±1 deg fixed degree label 1, units 1) · Viva 1.
+ */
+export function gradePrismAttempt(input: PrismAttemptInput): PrismGradeResult {
+  const notes: string[] = [];
+  const spec = input.spec;
+  const mu = finiteOrNull(spec?.mu) ?? 0;
+  const aDeg = finiteOrNull(spec?.aDeg) ?? PRISM_A_DEG;
+  const dMinTrue = finiteOrNull(spec?.dMinDeg) ?? (mu > 0 ? prismMinDeviationDeg(mu, aDeg) : 0);
+
+  // 1. Formula & Principle (5 marks)
+  const flags = input.formulaFlags;
+  const formulaMarks =
+    (flags && flags.angleSum === true ? 1 : 0) +
+    (flags && flags.deviationSum === true ? 1 : 0) +
+    (flags && flags.refractiveIndex === true ? 1 : 0) +
+    (flags && flags.minDeviationSymmetry === true ? 1 : 0) +
+    (flags && flags.uCurvePrinciple === true ? 1 : 0);
+
+  // 2. Apparatus Setup (2 marks)
+  let setupMarks = input.arrangementVerified === true ? 1 : 0;
+  const enteredZero = finiteOrNull(input.enteredZeroCorrectionDeg);
+  const trueZero = finiteOrNull(input.trueZeroCorrectionDeg) ?? 0;
+  const zeroOk = enteredZero !== null && Math.abs(enteredZero - trueZero) <= PRISM_LC_DEG + 1e-9;
+  if (zeroOk) setupMarks += 1;
+
+  // 3. Performance & Observations (6 marks — 1 per chip, max 6 rows)
+  let performanceMarks = 0;
+  let reusedSlot = false;
+  let pinsPending = false;
+  const usedSlots = new Set<number>();
+  const rowResults: PrismRowVerdict[] = [];
+  const rows = Array.isArray(input.rows) ? input.rows : [];
+  const truths = Array.isArray(input.truths) ? input.truths : [];
+
+  rows.forEach((row, index) => {
+    const slot = row ? rowSlotOf(row, index, usedSlots) : null;
+    if (slot === null) {
+      reusedSlot = true;
+      const rawSlot =
+        row && typeof row.trialSlot === 'number' && Number.isFinite(row.trialSlot)
+          ? Math.trunc(row.trialSlot)
+          : 0;
+      rowResults.push({
+        trialSlot: rawSlot,
+        reused: true,
+        iOk: false,
+        dOk: false,
+        parkOk: false,
+        ok: false,
+      });
+      return;
+    }
+    usedSlots.add(slot);
+    const truth = prismTruthOf(truths[index]);
+    const parsedI = parseDegreeInput(row.iRaw);
+    const parsedD = parseDegreeInput(row.dRaw);
+    const iOk =
+      parsedI !== null && truth.i !== null && Math.abs(parsedI - truth.i) <= PRISM_I_TOL_DEG + 1e-9;
+    const dOk =
+      parsedD !== null && truth.d !== null && Math.abs(parsedD - truth.d) <= PRISM_D_TOL_DEG + 1e-9;
+    const parkOk =
+      truth.park !== null &&
+      truth.i2 !== null &&
+      Math.abs(truth.park - truth.i2) <= PRISM_PARK_TOL_DEG + 1e-9;
+    const ok = iOk && dOk && parkOk;
+    if (ok) performanceMarks += 1;
+    if (!parkOk) pinsPending = true;
+    rowResults.push({ trialSlot: slot, reused: false, iOk, dOk, parkOk, ok });
+  });
+  if (reusedSlot) notes.push('trial_slot_reused');
+  if (pinsPending) notes.push('pins_not_aligned');
+
+  // 4. Calculation & Result with SI Unit (4 marks)
+  let calcMarks = 0;
+  let allUnitsValid = true;
+  let missingAnyUnit = false;
+  let anyResultEntered = false;
+
+  // Refractive index n — the headline result, weighted 2 marks (dimensionless, ±2% of true mu)
+  {
+    const trimmed = typeof input.n === 'string' ? input.n.trim() : '';
+    if (!trimmed) allUnitsValid = false;
+    else {
+      anyResultEntered = true;
+      const entered = parseDimensionlessInput(trimmed);
+      if (entered === null) {
+        allUnitsValid = false;
+        missingAnyUnit = true;
+      } else if (mu > 0 && Math.abs(entered - mu) <= 0.02 * mu + 1e-12) {
+        calcMarks += 2;
+      }
+    }
+  }
+
+  // Angle of minimum deviation D (fixed degree label, ±1 deg)
+  {
+    const trimmed = typeof input.dMin === 'string' ? input.dMin.trim() : '';
+    if (!trimmed) allUnitsValid = false;
+    else {
+      anyResultEntered = true;
+      const entered = parseDegreeInput(trimmed);
+      if (entered === null) {
+        allUnitsValid = false;
+        missingAnyUnit = true;
+      } else if (dMinTrue > 0 && Math.abs(entered - dMinTrue) <= PRISM_DMIN_TOL_DEG + 1e-9) {
+        calcMarks += 1;
+      }
+    }
+  }
+
+  if (missingAnyUnit) notes.push('missing_or_wrong_unit');
+  if (anyResultEntered && allUnitsValid) calcMarks += 1;
+
+  // 5. Viva (1 mark)
+  const vivaMarks = input.vivaCorrect === true ? 1 : 0;
+
+  const setupFeedback =
+    setupMarks === 2
+      ? 'Arrangement verified and the protractor zero correction is within ±1°.'
+      : !input.arrangementVerified && !zeroOk
+        ? 'Tap the correct pin-board arrangement and record the protractor zero correction.'
+        : !input.arrangementVerified
+          ? 'Zero correction matches; tap the arrangement with P₁ P₂ on the incident ray before face AB, the normal at Q perpendicular to AB and P₃ P₄ in line beyond face AC.'
+          : 'Arrangement verified; re-check the protractor zero correction.';
+
+  const breakdown = gradePhysicsAttempt(
+    {
+      formula: formulaMarks,
+      setup: setupMarks,
+      performance: performanceMarks,
+      calculation: calcMarks,
+      viva: vivaMarks,
+    },
+    {
+      formula:
+        formulaMarks === 5
+          ? 'All prism-angle, deviation, refractive-index, minimum-deviation and U-curve statements confirmed.'
+          : 'Confirm A = r₁ + r₂, d = i₁ + i₂ − A, n = sin((A + D)/2)/sin(A/2), the minimum-deviation symmetry and why the i–d curve is U-shaped.',
+      setup: setupFeedback,
+      performance:
+        performanceMarks === 6
+          ? 'All 6 trial rows match the dial angle i within ±1°, the protractor read d within ±0.5° and the pins parked on the emergent ray.'
+          : performanceMarks +
+            ' of 6 trial rows matched the dial angle i (±1°), the protractor read d (±0.5°) and the pins parked on the emergent ray.',
+      calculation:
+        calcMarks === 4
+          ? 'Refractive index n (2 marks), minimum deviation D and units all within tolerance.'
+          : missingAnyUnit
+            ? 'Enter D and n as plain numbers (the degree box sits beside D) and re-verify the substitutions.'
+            : 'Check n = sin((A + D)/2)/sin(A/2) within ±2% (carries 2 marks) and D from the lowest point of your curve (±1°).',
+      viva: vivaMarks === 1 ? 'Viva answer correct.' : 'Review the viva question explanation below.',
+    },
+  );
+
+  return { breakdown, notes, rowResults, trueValues: { mu, aDeg, dMinDeg: dMinTrue } };
+}
+
+/* ========================================================================== */
 /* Zero-blue audit                                                             */
 /* ========================================================================== */
 

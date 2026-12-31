@@ -549,7 +549,7 @@
    "subject": "chemistry",
    "section": "qualitative",
    "marks": null,
-   "status": "shell-ready",
+   "status": "live",
    "apparatusId": "app-test-tube-rack",
    "title": "Systematic Salt Analysis: Water-Soluble Anion & Cation",
    "shortDescription": "Identify the anion and cation in a given water-soluble salt through systematic preliminary tests, anion tests and cation group analysis, then write the inferences."

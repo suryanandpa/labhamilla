@@ -379,7 +379,7 @@ describe('8. Catalog + index flips (honest marks: null)', () => {
       ]);
     }
     expect(catalogLab('che-01-kmno4-oxalic-titration').status).toBe('live');
-    expect(catalogLab('che-04-salt-analysis').status).toBe('shell-ready');
+    expect(catalogLab('che-04-salt-analysis').status).toBe('live');
     expect(catalogLab('che-05-organic-functional-groups').status).toBe('shell-ready');
   });
 
@@ -436,7 +436,7 @@ describe('8. Catalog + index flips (honest marks: null)', () => {
     expect(index.labs.find((row) => row.id === 'che-02-acidimetry-titration')?.status).toBe('live');
     expect(index.labs.find((row) => row.id === 'che-03-alkalimetry-titration')?.status).toBe('live');
     expect(index.labs.find((row) => row.id === 'che-01-kmno4-oxalic-titration')?.status).toBe('live');
-    expect(index.labs.find((row) => row.id === 'che-04-salt-analysis')?.status).toBe('shell-ready');
+    expect(index.labs.find((row) => row.id === 'che-04-salt-analysis')?.status).toBe('live');
     expect(index.labs.find((row) => row.id === 'che-05-organic-functional-groups')?.status).toBe('shell-ready');
   });
 });

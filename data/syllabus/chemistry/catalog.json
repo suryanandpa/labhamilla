@@ -505,7 +505,7 @@
       "subject": "chemistry",
       "section": "qualitative",
       "marks": null,
-      "status": "shell-ready",
+      "status": "live",
       "apparatusId": "app-test-tube-rack",
       "title": "Systematic Salt Analysis: Water-Soluble Anion & Cation",
       "shortDescription": "Identify the anion and cation in a given water-soluble salt through systematic preliminary tests, anion tests and cation group analysis, then write the inferences.",
@@ -514,7 +514,7 @@
         "summary": "A salt is an ionic compound formed by the neutralisation of an acid with a base. Systematic analysis first identifies the anion (acidic radical) by tests on the salt or its aqueous solution, then the cation (basic radical) by group reagents. Confirmatory tests — such as a gas with a characteristic smell or a precipitate soluble in excess reagent — are essential before naming the salt. The formula is written by balancing the charges of the confirmed cation and anion.",
         "formulas": [
           "Anion tests: dilute HCl, conc. H₂SO₄, BaCl₂, AgNO₃, lime water",
-          "Cation group reagents: dilute HCl (Group I), H₂S in acidic medium (II), NH₄Cl + NH₄OH (III), H₂S in alkaline medium (IV), (NH₄)₂CO₃ (V), MgSO₄ / NH₄₂HPO₄ (VI)",
+          "Cation group reagents: dilute HCl (Group I), H₂S in acidic medium (II), NH₄Cl + NH₄OH (III), H₂S in alkaline medium (IV), (NH₄)₂CO₃ (V), MgSO₄ / (NH₄)₂HPO₄ (VI)",
           "Salt formula: balance total positive charge = total negative charge"
         ]
       },
@@ -543,20 +543,79 @@
       ],
       "graphSchema": null,
       "recordBlueprint": {
+        "aim": "To analyse the given water-soluble salt systematically and identify the anion and cation present, and hence to write its chemical formula and name.",
         "apparatus": [
           "Test tubes, test tube stand and test tube holder",
           "Given water-soluble salt and distilled water",
           "Dilute HCl, conc. H₂SO₄, NaOH, NH₄OH, NH₄Cl and group reagents",
-          "Burner, glass rod, watch glass and filter paper"
+          "Burner, glass rod, watch glass and filter paper",
+          "Fresh FeSO₄ solution for the nitrate brown-ring confirmatory test"
         ],
+        "principle": "A salt is an ionic compound formed by the neutralisation of an acid with a base. Systematic analysis first identifies the anion (acidic radical) by tests on the salt or its aqueous solution, then the cation (basic radical) by group reagents. Confirmatory tests — such as a gas with a characteristic smell or a precipitate soluble in excess reagent — are essential before naming the salt. The formula is written by balancing the charges of the confirmed cation and anion.",
+        "formulas": [
+          "Anion tests: dilute HCl, conc. H₂SO₄, BaCl₂, AgNO₃, lime water",
+          "Cation group reagents: dilute HCl (Group I), H₂S in acidic medium (II), NH₄Cl + NH₄OH (III), H₂S in alkaline medium (IV), (NH₄)₂CO₃ (V), MgSO₄ / (NH₄)₂HPO₄ (VI)",
+          "Salt formula: balance total positive charge = total negative charge"
+        ],
+        "diagramNote": "Sketch the test tube stand with the reagent bottles (dilute HCl, conc. H₂SO₄, BaCl₂, AgNO₃, lime water), the burner, and the delivery tube passing the gas from the salt + dilute HCl tube into the lime water tube.",
         "procedure": [
           "Note the colour, smell and solubility of the given salt in water; prepare a clear aqueous solution.",
           "Carry out the preliminary tests and systematic anion tests with dilute HCl, conc. H₂SO₄, BaCl₂, AgNO₃ and lime water as appropriate; confirm the anion with a specific test.",
           "Test the aqueous solution with group reagents from Group I to Group VI, one by one, and record the precipitate or colour change in each case.",
           "Perform the confirmatory test for the cation indicated by the group analysis and confirm it with the anion.",
           "Write the inferences in tabular form and deduce the chemical formula and name of the salt with balanced charges."
-        ]
-      }
+        ],
+        "tabularNote": "Tabulate every test / experiment, its observation and its inference in three columns — preliminary tests first, then the anion series with its confirmatory test, then the cation group reagents one by one and the confirmatory test.",
+        "calculation": "Balance the charges of the confirmed cation and anion: total positive charge = total negative charge (e.g. Al³⁺ with SO₄²⁻ gives Al₂(SO₄)₃). Write the formula and name of the salt from its ions.",
+        "result": "The given salt is ______ (name); formula ______. Anion ______ confirmed by ______; cation ______ confirmed by ______."
+      },
+      "vivaBank": [
+        {
+          "id": "che-04-v1",
+          "difficulty": "easy",
+          "question": "Why is the ammonium ion tested first, before the group reagents?",
+          "answer": "The group reagents from Group III onwards (NH₄Cl, NH₄OH, (NH₄)₂CO₃) introduce ammonium salts themselves, so NH₄⁺ must be checked on the original solution first; warming with NaOH releases a pungent gas only when the salt itself contains ammonium."
+        },
+        {
+          "id": "che-04-v2",
+          "difficulty": "easy",
+          "question": "Which anion gives brisk effervescence with dilute HCl, and how is it confirmed?",
+          "answer": "Carbonate: the colourless, odourless gas is CO₂, confirmed by passing it into lime water, which turns milky."
+        },
+        {
+          "id": "che-04-v3",
+          "difficulty": "medium",
+          "question": "BaCl₂ gives white precipitates with both a carbonate and a sulphate. How does dilute HCl distinguish them?",
+          "answer": "Barium carbonate dissolves in dilute HCl, while barium sulphate stays insoluble — so a BaCl₂ precipitate insoluble in dilute HCl confirms sulphate."
+        },
+        {
+          "id": "che-04-v4",
+          "difficulty": "hard",
+          "question": "A white water-soluble salt gives no gas with dilute HCl; BaCl₂ gives a white precipitate insoluble in dilute HCl; H₂S in alkaline medium gives a white precipitate. Identify the salt.",
+          "answer": "The anion is sulphate and the cation is zinc (Group IV): the salt is ZnSO₄ (zinc sulphate)."
+        }
+      ],
+      "faultDebugger": [
+        {
+          "id": "che-04-f1",
+          "symptom": "Every group reagent seems to precipitate something and the results contradict each other",
+          "cause": "The tests were run out of the classic order, or on a too-concentrated solution, so reagents precipitate cations that earlier groups should have caught.",
+          "fix": "Dilute the solution, follow the groups in order I to VI on the solution in hand, and record each result before moving to the next reagent."
+        },
+        {
+          "id": "che-04-f2",
+          "symptom": "The anion tests all read \"no change\" although the salt dissolves",
+          "cause": "The gas from dilute HCl was never passed into fresh lime water, or the conc. H₂SO₄ tube was not warmed where the scheme calls for it.",
+          "fix": "Use fresh lime water, warm gently, and re-run the dilute HCl test on a fresh pinch of the salt."
+        },
+        {
+          "id": "che-04-f3",
+          "symptom": "The final formula does not balance or the name looks wrong",
+          "cause": "The ions were combined in the wrong ratio without balancing their charges.",
+          "fix": "Balance total positive charge with total negative charge (Al³⁺ with SO₄²⁻ gives Al₂(SO₄)₃), then name the salt from its ions."
+        }
+      ],
+      "videoSlot": null
     },
     {
       "id": "che-05-organic-functional-groups",

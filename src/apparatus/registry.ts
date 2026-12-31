@@ -162,3 +162,11 @@ registerApparatus({
     'Interactive 2D SVG wet-lab bench with a test tube rack, reagent bottles and a burner, serving the systematic water-soluble salt analysis — preliminary tests, the anion reagent series, cation group separation and confirmatory tests — with seeded unknown salts and verified viva grading.',
   loader: () => import('./test-tube-rack/TestTubeRack'),
 });
+
+registerApparatus({
+  id: 'app-balance-scale',
+  name: 'Balance & Scale Bench',
+  description:
+    'Interactive 2D SVG common balance with a beam, hanging pointer, graduated scale and a standard weight box, serving the mass of a given solid by the oscillation method — rest positions from the swing extremes, bracketing weighings and interpolation — with seeded exams and 18-mark DHSE grading.',
+  loader: () => import('./balance-scale/BalanceScale'),
+});

@@ -269,7 +269,7 @@
    "subject": "physics",
    "section": "A",
    "marks": 18,
-   "status": "shell-ready",
+   "status": "live",
    "apparatusId": "app-balance-scale",
    "title": "Common Balance",
    "shortDescription": "Determine the mass of a given solid accurately using a sensitive common balance."

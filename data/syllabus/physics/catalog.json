@@ -210,7 +210,7 @@
       "subject": "physics",
       "section": "A",
       "marks": 18,
-      "status": "shell-ready",
+      "status": "live",
       "apparatusId": "app-balance-scale",
       "title": "Common Balance",
       "shortDescription": "Determine the mass of a given solid accurately using a sensitive common balance.",
@@ -257,18 +257,75 @@
       ],
       "graphSchema": null,
       "recordBlueprint": {
+        "aim": "To determine the mass of a given solid using a common balance and to find its rest position accurately by the oscillation method.",
         "apparatus": [
           "Common balance",
           "Standard weights (box of weights)",
           "Given solid"
         ],
+        "principle": "A common balance compares an unknown mass with standard masses. The beam is balanced when it comes to rest at the zero mark. With a small difference in mass the pointer oscillates; the mean of the extreme positions on either side (the rest position) shows on which side the excess mass lies, and hence the mass of the body is found.",
+        "formulas": [
+          "Mass of body = total mass in the pan at balance",
+          "Rest position = (left extreme + right extreme) / 2"
+        ],
+        "diagramNote": "Draw the common balance with its central pillar, beam and hanging pointer, the graduated scale below the pointer with its zero at the middle, the two pans with the given solid in the left pan, and the box of standard weights beside the bench.",
         "procedure": [
           "Adjust the balance with the pointer at rest exactly at the zero mark before weighing.",
           "Place the given solid in the left pan and add standard weights to the right pan until the pointer rests near zero.",
           "Note the extreme positions of the pointer on both sides and compute the rest position for one trial.",
           "Repeat after slightly changing the weights to confirm the mass of the solid."
-        ]
-      }
+        ],
+        "tabularNote": "Record the resting position of the unloaded beam once above the table. Tabulate trial number, the mass in the pan for the smaller weighing (g), the rest position with the smaller mass (div) and the rest position with the larger mass (div).",
+        "calculation": "For each trial interpolate between the bracketing weighings: M = W₁ + (W₂ − W₁) × R₁ / (R₁ − R₂), where W₁ is the smaller mass in the pan, W₂ the larger, R₁ the rest position with the smaller mass and R₂ that with the larger. Take the mean of the trial values.",
+        "result": "Mass of the given solid = ______ g (mean of the interpolated trials, with the unloaded rest position at zero)."
+      },
+      "vivaBank": [
+        {
+          "id": "phy-a-02-v1",
+          "difficulty": "easy",
+          "question": "Why is the rest position found from the extreme positions of the swing instead of waiting for the pointer to come to rest?",
+          "answer": "A sensitive balance is very lightly damped and takes a long time to settle. The pointer oscillates about its rest position, so the mean of the first left and right extreme positions gives the rest position at once — the same value the pointer would eventually settle at."
+        },
+        {
+          "id": "phy-a-02-v2",
+          "difficulty": "easy",
+          "question": "With the solid in the left pan the pointer rests to the right of the zero mark. What does this tell you?",
+          "answer": "The left (body) side is heavier: the beam tilts so that the pointer swings away toward the right. More standard weights must be added to the right pan until the rest position comes back near zero."
+        },
+        {
+          "id": "phy-a-02-v3",
+          "difficulty": "medium",
+          "question": "With 25.34 g in the pan the rest position is +0.5 div and with 25.39 g it is −4.5 div. Find the mass of the body.",
+          "answer": "The pair brackets the mass: M = W₁ + (W₂ − W₁) × R₁/(R₁ − R₂) = 25.34 + 0.05 × 0.5/(0.5 + 4.5) = 25.34 + 0.005 = 25.345 g."
+        },
+        {
+          "id": "phy-a-02-v4",
+          "difficulty": "hard",
+          "question": "Why must the balance be adjusted so that the unloaded pointer rests exactly at the zero mark before weighing?",
+          "answer": "The zero rest position is the reference of the whole oscillation method: \"rest right of zero = body heavier, rest left = pan heavier\" and the interpolation both measure rest positions against that zero. An unadjusted balance shifts every rest position by its zero offset, and the interpolated mass comes out biased by the same amount."
+        }
+      ],
+      "faultDebugger": [
+        {
+          "id": "phy-a-02-f1",
+          "symptom": "The pointer never crosses the zero mark — every weight combination leaves the rest position on the same side",
+          "cause": "the balance was never levelled or adjusted, so the unloaded pointer rests off zero and every comparison is read against a shifted reference",
+          "fix": "release the unloaded beam, note its rest position, and adjust the levelling screws until the unloaded rest position is exactly 0.0 div before weighing again."
+        },
+        {
+          "id": "phy-a-02-f2",
+          "symptom": "The two rest positions of a trial have the same sign — both sit right (or both left) of zero",
+          "cause": "the second weighing did not add enough mass to cross the balance point, so the pair does not bracket the mass",
+          "fix": "increase the step between the two weighings (50 mg, then 100 mg) until the rest position flips sign, and log only bracketing pairs."
+        },
+        {
+          "id": "phy-a-02-f3",
+          "symptom": "The interpolated mass falls outside the bracket — smaller than the smaller pan mass or larger than the larger",
+          "cause": "the pairs were mixed up: the larger mass was paired with the smaller-mass rest position (or W₁, W₂ with the wrong rests)",
+          "fix": "recompute with the smaller mass and its rest, the larger mass and its rest: M = W₁ + (W₂ − W₁) × R₁ / (R₁ − R₂)."
+        }
+      ],
+      "videoSlot": null
     },
     {
       "id": "phy-a-03-parallelogram-law",

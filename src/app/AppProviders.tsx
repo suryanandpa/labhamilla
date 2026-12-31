@@ -11,7 +11,6 @@ import { APP_CONFIG, type Theme } from '@/app/config';
 import {
   DEFAULT_ROAST_TIER,
   ROAST_COPY,
-  ROAST_TIERS,
   type RoastLines,
   type RoastTier,
 } from '@/data/roastCopy';
@@ -50,27 +49,26 @@ function resolveInitialMuted(): boolean {
   return safeStorage.getString(APP_CONFIG.storageKeys.sfxMuted, '0') === '1';
 }
 
-/* ------------------------------- Roast Dial ------------------------------- */
+/* ------------------------------- Lab Buddy voice ------------------------------- */
 
 interface RoastContextValue {
   tier: RoastTier;
-  setTier: (tier: RoastTier) => void;
   roast: RoastLines;
 }
 
 const RoastContext = createContext<RoastContextValue | null>(null);
 
-function resolveInitialRoast(): RoastTier {
-  const saved = safeStorage.getString(APP_CONFIG.storageKeys.roastTier, '');
-  return isOneOf(ROAST_TIERS, saved) ? saved : DEFAULT_ROAST_TIER;
-}
+/** Chayakada is the single permanent voice across the whole app. */
+const ROAST_VALUE: RoastContextValue = {
+  tier: DEFAULT_ROAST_TIER,
+  roast: ROAST_COPY[DEFAULT_ROAST_TIER],
+};
 
 /* -------------------------------- Provider -------------------------------- */
 
 export function AppProviders({ children }: { children: ReactNode }) {
   const [theme, setThemeState] = useState<Theme>(resolveInitialTheme);
   const [muted, setMutedState] = useState<boolean>(resolveInitialMuted);
-  const [tier, setTierState] = useState<RoastTier>(resolveInitialRoast);
 
   // Theme: keep <html data-theme> and localStorage in sync with React state.
   useEffect(() => {
@@ -83,11 +81,6 @@ export function AppProviders({ children }: { children: ReactNode }) {
     setSfxMuted(muted);
     safeStorage.setString(APP_CONFIG.storageKeys.sfxMuted, muted ? '1' : '0');
   }, [muted]);
-
-  // Roast Dial: persisted, validated against the three allowed tiers.
-  useEffect(() => {
-    safeStorage.setString(APP_CONFIG.storageKeys.roastTier, tier);
-  }, [tier]);
 
   // Reaching a mounted app means the chunk graph loaded cleanly, so re-arm the
   // one-shot stale-chunk reload guard for the next deploy.
@@ -109,8 +102,6 @@ export function AppProviders({ children }: { children: ReactNode }) {
   const toggleMuted = useCallback(() => setMutedState((previous) => !previous), []);
   const play = useCallback((name: SfxName) => playSfx(name), []);
 
-  const setTier = useCallback((next: RoastTier) => setTierState(next), []);
-
   const themeValue = useMemo<ThemeContextValue>(
     () => ({ theme, setTheme, toggleTheme }),
     [theme, setTheme, toggleTheme],
@@ -121,15 +112,10 @@ export function AppProviders({ children }: { children: ReactNode }) {
     [muted, setMuted, toggleMuted, play],
   );
 
-  const roastValue = useMemo<RoastContextValue>(
-    () => ({ tier, setTier, roast: ROAST_COPY[tier] }),
-    [tier, setTier],
-  );
-
   return (
     <ThemeContext.Provider value={themeValue}>
       <SfxContext.Provider value={sfxValue}>
-        <RoastContext.Provider value={roastValue}>{children}</RoastContext.Provider>
+        <RoastContext.Provider value={ROAST_VALUE}>{children}</RoastContext.Provider>
       </SfxContext.Provider>
     </ThemeContext.Provider>
   );

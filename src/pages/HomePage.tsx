@@ -11,8 +11,6 @@ import { SUBJECT_CODES } from '@/components/ui/subjectMeta';
 import { HOME_COPY, SUBJECT_NAV_LABELS } from '@/content/copy';
 import { pickBonusRoast } from '@/data/roastCopy';
 import { FLAGSHIP_LABS, SUBJECT_SUMMARIES } from '@/data/syllabusIndex';
-import { cn } from '@/utils/cn';
-import { useOnlineStatus } from '@/utils/useOnlineStatus';
 
 /** Hero LabBuddy with the 3-tier greeting bubble and 5-tap Easter egg. */
 function HeroBuddy() {
@@ -62,8 +60,6 @@ function HeroBuddy() {
  * no feature pillars, warm-only palette.
  */
 export default function HomePage() {
-  const online = useOnlineStatus();
-
   return (
     <div className="flex flex-col gap-9 sm:gap-11">
       {/* Hero */}
@@ -91,30 +87,7 @@ export default function HomePage() {
                 {HOME_COPY.startCta}
                 <ArrowRight className="h-5 w-5" aria-hidden="true" />
               </Link>
-              <Link
-                to="/about"
-                className={buttonClasses({ variant: 'secondary', size: 'lg' })}
-              >
-                {HOME_COPY.aboutLink}
-              </Link>
             </div>
-
-            <p
-              role="status"
-              className="mt-6 flex max-w-[48ch] flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-semibold leading-relaxed text-ink-2"
-            >
-              <span className="inline-flex items-center gap-2 rounded-full border-2 border-rim bg-card px-2.5 py-0.5 font-display text-ink">
-                <span
-                  aria-hidden="true"
-                  className={cn(
-                    'h-2.5 w-2.5 shrink-0 rounded-full border-2 border-rim',
-                    online ? 'bg-palm' : 'bg-mango',
-                  )}
-                />
-                {HOME_COPY.offlineReady}
-              </span>
-              <span>{online ? HOME_COPY.offlineOnline : HOME_COPY.offlineOffline}</span>
-            </p>
           </div>
 
           <div className="bench-grid rounded-card border-[2.5px] border-rim">
@@ -125,17 +98,12 @@ export default function HomePage() {
 
       {/* Four subject tiles */}
       <section aria-labelledby="home-subjects-title" className="flex flex-col gap-4">
-        <div>
-          <h2
-            id="home-subjects-title"
-            className="font-display text-[clamp(1.5rem,3vw,2rem)] font-bold text-ink"
-          >
-            {HOME_COPY.subjectsTitle}
-          </h2>
-          <p className="mt-1 max-w-[68ch] text-sm font-semibold leading-relaxed text-ink-2">
-            {HOME_COPY.targetNote}
-          </p>
-        </div>
+        <h2
+          id="home-subjects-title"
+          className="font-display text-[clamp(1.5rem,3vw,2rem)] font-bold text-ink"
+        >
+          {HOME_COPY.subjectsTitle}
+        </h2>
 
         <div className="grid gap-4 sm:grid-cols-2">
           {SUBJECT_SUMMARIES.map((summary) => (

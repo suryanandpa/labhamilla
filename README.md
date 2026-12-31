@@ -12,20 +12,22 @@ It covers the four Kerala DHSE Higher Secondary science practicals:
 
 | Subject | Practical exam marks | Live interactive labs |
 | --- | --- | --- |
-| **Physics** | 40 (two experiments of 18 marks + 4-mark Record Book) | 1 |
+| **Physics** | 40 (two experiments of 18 marks + 4-mark Record Book) | 3 |
 | **Chemistry** | 40 (volumetric titration with examiner-supplied standard solution, salt analysis, organic functional groups, record book & viva) | 3 |
-| **Botany** | 20 (microscope slide study, timed spotters, taxonomy, physiology) | 4 |
-| **Zoology** | 20 (biochemical tests, spotters, histology & models) | 0 |
+| **Botany** | 20 (microscope slide study, timed spotters, taxonomy, physiology) | 5 |
+| **Zoology** | 20 (biochemical tests, spotters, histology & models) | 2 |
 
 **Mathematics is explicitly excluded.**
 
 ### Live Labs
 
-These eight labs currently ship with a working, interactive apparatus and bench workflow:
+These thirteen labs currently ship with a working, interactive apparatus and bench workflow:
 
 | Lab ID | Subject | Lab |
 | --- | --- | --- |
 | `phy-a-01-vernier-callipers` | Physics | Vernier Callipers — Sphere, Cylinder & Rectangular Block |
+| `phy-a-13-screw-gauge` | Physics | Screw Gauge — Wire Diameter, Plate Thickness & Cross-Section |
+| `phy-a-14-spherometer` | Physics | Spherometer — Plate Thickness & Radius of Curvature |
 | `che-01-kmno4-oxalic-titration` | Chemistry | Permanganometry: Oxalic Acid vs Standard KMnO₄ |
 | `che-02-acidimetry-titration` | Chemistry | Acidimetry: Strong Acid vs Standard NaOH |
 | `che-03-alkalimetry-titration` | Chemistry | Alkalimetry: Standard HCl vs Given NaOH |
@@ -33,20 +35,22 @@ These eight labs currently ship with a working, interactive apparatus and bench 
 | `bot-02-dicot-monocot-anatomy` | Botany | T.S. Dicot & Monocot Stem and Root — Ground Plan & Enlarged Portion |
 | `bot-03-cs-anther` | Botany | C.S. of Anther — Structure & Microsporangium |
 | `bot-04-plant-spotters` | Botany | Plant Spotters: Algae, Fungi, Bryophytes, Pteridophytes & Gymnosperms |
+| `bot-05-ecology-biotech-spotters` | Botany | Ecology & Biotechnology Spotters |
+| `zoo-03-specimen-spotters` | Zoology | Animal Spotters: Invertebrates & Vertebrates |
+| `zoo-04-histology-models` | Zoology | Histology & Models |
 
 Every other practical listed in the subject catalog is an honest **preview**: its syllabus notes, procedure and record blueprint are readable, but it does not yet have a live apparatus. Nothing in the catalog claims to be interactive when it is not.
 
-## The Five Modes and Tools
+## Modes and Tools
 
 - **Guided Practice** — step-by-step coaching with hints, worked calculations and instant feedback on the bench.
 - **Watch How** — a controlled, frame-by-frame animated walkthrough of the apparatus; the bench and its caption bar share one step index.
-- **Exam Test** — a timed mock practical with a seeded attempt ID, rubric-based scoring, and a strict clean-DOM guard: hints, target values, species names, fault cards and source file names never render in the page while the exam is active. They are revealed only after you submit.
-- **Real Lab Mess-Ups** — optional, default **OFF** even inside Exam Test. Toggle it on to practise with realistic bench mistakes (such as parallax, zero error, contaminated glassware or a missed meniscus reading), which are recorded on the score card as deliberate practice.
+- **Exam Test** — a timed mock practical with a seeded attempt ID, rubric-based scoring, and a strict clean-DOM guard: hints, target values, species names, fault cards and source file names never render in the page while the exam is active. They are revealed only after you submit. Every attempt starts on a clean, ideal bench.
 - **What Went Wrong?** — a post-attempt review that explains each scoring loss and the bench mistake that caused it. It stays hidden during an active Exam Test.
 
 ## Language
 
-Labhamilla ships in **English with Latin-script Manglish** humour and coaching lines (for example, *"Ayyo, parallax error!"*). There is no Malayalam Unicode script in the app, no language toggle, and no translation framework: one clear English/Manglish voice everywhere.
+Labhamilla ships in **English with Latin-script Manglish** humour and coaching lines (for example, *"Ayyo, parallax error!"*) in one fixed Chayakada voice. There is no Malayalam Unicode script in the app, no language or tone toggle, and no translation framework: one clear English/Manglish voice everywhere.
 
 ## Tech Stack
 

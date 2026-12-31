@@ -9,13 +9,10 @@ export interface AppConfig {
   githubRepoIsPlaceholder: boolean;
   storageKeys: {
     theme: string;
-    imperfections: string;
     /** sessionStorage flag for the one-shot stale-chunk reload guard. */
     chunkReloaded: string;
     /** Persisted global Web Audio mute toggle. */
     sfxMuted: string;
-    /** Persisted 3-tier Roast Dial choice. */
-    roastTier: string;
   };
   defaults: {
     theme: Theme;
@@ -29,10 +26,8 @@ export const APP_CONFIG: AppConfig = {
   githubRepoIsPlaceholder: false,
   storageKeys: {
     theme: 'labhamilla.theme',
-    imperfections: 'labhamilla.imperfections',
     chunkReloaded: 'labhamilla.chunkReloaded',
     sfxMuted: 'labhamilla.sfxMuted',
-    roastTier: 'labhamilla.roastTier',
   },
   defaults: {
     theme: 'light',

@@ -46,7 +46,7 @@ export interface CoachBarProps {
   clue?: string;
   /** Optional reaction override (for future live simulator feedback). */
   reaction?: CoachReaction | null;
-  /** Exam Test extras: elapsed timer text + the Real Lab Mess-Ups toggle node. */
+  /** Exam Test extras: elapsed timer text + the attempt controls node. */
   examElapsed?: string;
   examControls?: ReactNode;
   className?: string;
@@ -57,7 +57,7 @@ const IDLE_NUDGE_MS = 15000;
 /**
  * Baby-steps Coach Bar: LabBuddy + chunky comic speech bubble.
  * Guided Practice / Watch How: one micro-step at a time, Back / Next / clue, 15s idle nudge.
- * Exam Test: deadpan, silent LabBuddy + timer + Real Lab Mess-Ups toggle, zero hints.
+ * Exam Test: deadpan, silent LabBuddy + timer + attempt controls, zero hints.
  */
 export function CoachBar({
   mode,

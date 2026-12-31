@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, Info, Search } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ChevronDown, Info, Search } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -22,7 +22,7 @@ type SectionFilter = 'all' | LabSection;
 
 function marksCell(marks: number | null, count?: number): string {
   if (marks === null) return HUB_COPY.notItemised;
-  if (count && count > 1) return marks + ' A- ' + count + ' = ' + marks * count;
+  if (count && count > 1) return marks + ' × ' + count + ' = ' + marks * count;
   return String(marks);
 }
 
@@ -70,7 +70,7 @@ function SubjectHub({ summary }: { summary: SubjectSummary }) {
         </Link>
 
         {/* Subject header on canvas */}
-        <header className="comic-card flex flex-col gap-4 p-5 sm:p-7">
+        <header className="comic-card flex flex-col gap-3 p-5 sm:p-7">
           <div className="flex flex-wrap items-center gap-2">
             <Badge tone="subject">
               <SubjectIcon subject={summary.subject} className="h-3.5 w-3.5" />
@@ -83,122 +83,12 @@ function SubjectHub({ summary }: { summary: SubjectSummary }) {
             <h1 className="font-display text-[clamp(2.1rem,4.6vw,3.1rem)] font-bold leading-[1.02] text-ink">
               {summary.name}
             </h1>
-            <p className="mt-2.5 text-[17px] font-bold leading-relaxed text-ink">
-              {summary.tagline}
-            </p>
-            <p className="mt-2 max-w-[68ch] text-[15px] font-semibold leading-relaxed text-ink-2 sm:text-base">
-              {summary.overview}
+            <p className="mt-2 text-[15px] font-semibold leading-relaxed text-ink-2">
+              {rubric.totalMarks} {HUB_COPY.marksUnit} · {labs.length} practicals
             </p>
           </div>
-
-          <dl className="flex flex-wrap gap-2.5">
-            <div className="flex min-w-[7.5rem] flex-1 items-baseline justify-between gap-2 rounded-btn border-2 border-rim bg-subtle px-3.5 py-2.5 sm:flex-none">
-              <dt className="micro-label">Scheme marks</dt>
-              <dd className="mono-num font-display text-lg font-bold text-ink">{rubric.totalMarks}</dd>
-            </div>
-            <div className="flex min-w-[7.5rem] flex-1 items-baseline justify-between gap-2 rounded-btn border-2 border-rim bg-subtle px-3.5 py-2.5 sm:flex-none">
-              <dt className="micro-label">Indexed</dt>
-              <dd className="mono-num font-display text-lg font-bold text-ink">{labs.length}</dd>
-            </div>
-            <div className="flex min-w-[9rem] flex-1 items-center justify-between gap-2 rounded-btn border-2 border-rim bg-subtle px-3.5 py-2.5 sm:flex-none">
-              <dt className="micro-label">Sections</dt>
-              <dd className="font-display text-sm font-bold text-ink">
-                {summary.sectionOrder.map((key) => SECTION_LABELS[key].label).join(' / ')}
-              </dd>
-            </div>
-          </dl>
         </header>
       </div>
-
-      {/* DHSE marking scheme: chunky ledger table */}
-      <section aria-labelledby="rubric-heading" className="flex min-w-0 flex-col gap-3">
-        <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
-          <h2 id="rubric-heading" className="font-display text-xl font-bold text-ink">
-            {HUB_COPY.rubricTitle}
-          </h2>
-          <p className="text-xs font-semibold leading-relaxed text-ink-3">{HUB_COPY.rubricNote}</p>
-        </div>
-
-        <div className="comic-card scrollbar-thin overflow-x-auto">
-          <table className="w-full border-collapse text-left text-sm">
-            <caption className="sr-only">{HUB_COPY.rubricTitle}</caption>
-            <thead className="bg-subtle">
-              <tr>
-                <th scope="col" className="border-b-[2.5px] border-rim px-3 py-2.5 text-left sm:px-4">
-                  <span className="micro-label">{HUB_COPY.colComponent}</span>
-                </th>
-                <th
-                  scope="col"
-                  className="w-24 border-b-[2.5px] border-rim px-3 py-2.5 text-right sm:w-40 sm:px-4"
-                >
-                  <span className="micro-label">{HUB_COPY.colMarks}</span>
-                </th>
-                <th
-                  scope="col"
-                  className="w-32 border-b-[2.5px] border-rim px-3 py-2.5 text-left sm:w-48 sm:px-4"
-                >
-                  <span className="micro-label">{HUB_COPY.colStatus}</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {rubric.criteria.map((criterion) => (
-                <tr key={criterion.id} className="border-b-2 border-line last:border-b-0">
-                  <th
-                    scope="row"
-                    className="px-3 py-3 text-left text-sm font-semibold leading-snug text-ink sm:px-4"
-                  >
-                    {criterion.label}
-                  </th>
-                  <td className="mono-num whitespace-nowrap px-3 py-3 text-right text-sm font-semibold text-ink sm:px-4">
-                    {marksCell(criterion.marks, criterion.count)}
-                  </td>
-                  <td className="px-3 py-3 sm:px-4">
-                    <Badge
-                      tone={criterion.verified ? 'ok' : 'warn'}
-                      className="whitespace-nowrap"
-                    >
-                      {criterion.verified ? HUB_COPY.verified : HUB_COPY.awaiting}
-                    </Badge>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-            <tfoot>
-              <tr className="border-t-[2.5px] border-rim bg-subtle">
-                <th scope="row" className="px-3 py-3 text-left font-display text-sm font-bold text-ink sm:px-4">
-                  {HUB_COPY.totalLabel}
-                </th>
-                <td className="mono-num px-3 py-3 text-right font-display text-base font-bold text-ink sm:px-4">
-                  {rubric.totalMarks}
-                </td>
-                <td className="px-3 py-3 sm:px-4" />
-              </tr>
-            </tfoot>
-          </table>
-        </div>
-
-        {pendingSubMarks ? (
-          <p className="flex items-start gap-2 rounded-btn border-2 border-rim bg-mango px-3.5 py-2.5 text-xs font-semibold leading-relaxed text-[#1A1412]">
-            <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-            <span className="max-w-[80ch]">{HUB_COPY.pendingNote}</span>
-          </p>
-        ) : null}
-
-        {rubric.rules.length > 0 ? (
-          <ul className="flex flex-col gap-2 rounded-card border-2 border-line-strong bg-elevated px-4 py-3.5">
-            {rubric.rules.map((rule) => (
-              <li key={rule} className="flex items-start gap-3 text-sm font-semibold leading-relaxed text-ink-2">
-                <span
-                  aria-hidden="true"
-                  className="mt-[7px] h-2 w-2 shrink-0 rounded-full border-2 border-rim bg-accent"
-                />
-                <span className="max-w-[86ch]">{rule}</span>
-              </li>
-            ))}
-          </ul>
-        ) : null}
-      </section>
 
       {/* Experiment list */}
       <section aria-labelledby="experiments-heading" className="flex min-w-0 flex-col gap-3">
@@ -339,6 +229,69 @@ function SubjectHub({ summary }: { summary: SubjectSummary }) {
 
         <p className="text-xs font-semibold leading-relaxed text-ink-3">{HUB_COPY.poolHint}</p>
       </section>
+
+      {/* DHSE marking scheme: collapsed-by-default accordion below the labs list */}
+      <details className="comic-card min-w-0 overflow-hidden [&[open]_summary_svg]:rotate-180">
+        <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 font-display text-xl font-bold text-ink transition-colors hover:bg-elevated sm:px-5">
+          <span id="rubric-heading">{HUB_COPY.rubricTitle}</span>
+          <ChevronDown className="h-5 w-5 shrink-0" aria-hidden="true" />
+        </summary>
+
+        <div className="flex min-w-0 flex-col gap-3 border-t-[2.5px] border-rim p-4 sm:p-5">
+          <p className="text-xs font-semibold leading-relaxed text-ink-3">{HUB_COPY.rubricNote}</p>
+
+          <div className="scrollbar-thin overflow-x-auto">
+            <table className="w-full border-collapse text-left text-sm">
+              <caption className="sr-only">{HUB_COPY.rubricTitle}</caption>
+              <thead className="bg-subtle">
+                <tr>
+                  <th scope="col" className="border-b-[2.5px] border-rim px-3 py-2.5 text-left sm:px-4">
+                    <span className="micro-label">{HUB_COPY.colComponent}</span>
+                  </th>
+                  <th
+                    scope="col"
+                    className="w-24 border-b-[2.5px] border-rim px-3 py-2.5 text-right sm:w-40 sm:px-4"
+                  >
+                    <span className="micro-label">{HUB_COPY.colMarks}</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {rubric.criteria.map((criterion) => (
+                  <tr key={criterion.id} className="border-b-2 border-line last:border-b-0">
+                    <th
+                      scope="row"
+                      className="px-3 py-3 text-left text-sm font-semibold leading-snug text-ink sm:px-4"
+                    >
+                      {criterion.label}
+                    </th>
+                    <td className="mono-num whitespace-nowrap px-3 py-3 text-right text-sm font-semibold text-ink sm:px-4">
+                      {marksCell(criterion.marks, criterion.count)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+              <tfoot>
+                <tr className="border-t-[2.5px] border-rim bg-subtle">
+                  <th scope="row" className="px-3 py-3 text-left font-display text-sm font-bold text-ink sm:px-4">
+                    {HUB_COPY.totalLabel}
+                  </th>
+                  <td className="mono-num px-3 py-3 text-right font-display text-base font-bold text-ink sm:px-4">
+                    {rubric.totalMarks}
+                  </td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+
+          {pendingSubMarks ? (
+            <p className="flex items-start gap-2 rounded-btn border-2 border-rim bg-mango px-3.5 py-2.5 text-xs font-semibold leading-relaxed text-[#1A1412]">
+              <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+              <span className="max-w-[80ch]">{HUB_COPY.pendingNote}</span>
+            </p>
+          ) : null}
+        </div>
+      </details>
     </div>
   );
 }

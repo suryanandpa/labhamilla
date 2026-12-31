@@ -1,7 +1,7 @@
 /**
  * 3-Tier Roast Intensity Dial (DESIGN.md v3.0 §9).
  * English + Latin-script Manglish only — zero Malayalam Unicode.
- * Default tier: 'chayakada'. Persisted under APP_CONFIG.storageKeys.roastTier.
+ * Default tier: 'chayakada' (the single permanent Lab Buddy voice).
  */
 
 export const ROAST_TIERS = ['classroom', 'chayakada', 'unfiltered'] as const;
@@ -60,7 +60,7 @@ export const ROAST_COPY: Readonly<Record<RoastTier, RoastLines>> = {
     errorScreen: 'Something went wrong on this screen. Reload once and your saved work stays safe.',
   },
   chayakada: {
-    primaryCta: 'Set Aakkam!',
+    primaryCta: 'Eda monnesha',
     clueBtn: 'Kurachu Clue Tharam',
     mildWrong: 'Alla! Physics-inu athu ishtappettilla.',
     bigFail: 'Parihaaram simple aanu! Chayakada open cheyyam.',

@@ -7,7 +7,7 @@ import { BottomNav } from './BottomNav';
 import { OfflineBanner } from './OfflineBanner';
 import { TopHeader } from './TopHeader';
 
-function AppFooter() {
+export function AppFooter() {
   return (
     <footer className="mt-4 flex flex-col gap-2.5 border-t-2 border-line-strong py-6 text-xs leading-relaxed text-ink-2">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-6">

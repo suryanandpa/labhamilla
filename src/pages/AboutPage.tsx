@@ -34,7 +34,7 @@ function Prose({ text }: { text: string }) {
   return <p className="text-[15px] font-semibold leading-[1.7] text-ink-2">{text}</p>;
 }
 
-/** About: one friendly reading column of chunky cards: pun, dual license, clean-room, Roast Dial, logo slot, attribution, errors. */
+/** About: one friendly reading column of chunky cards: pun, dual license, clean-room, Lab Buddy voice, logo slot, attribution, errors. */
 export default function AboutPage() {
   const repoUrl = APP_CONFIG.githubRepoUrl.replace(/\/+$/, '');
   const attributionUrl = repoUrl + '/blob/main/ATTRIBUTION.md';

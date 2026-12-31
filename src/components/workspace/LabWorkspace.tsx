@@ -15,19 +15,15 @@ import {
   TriangleAlert,
   Video,
 } from 'lucide-react';
-import { APP_CONFIG } from '@/app/config';
 import { hasApparatus } from '@/apparatus/registry';
 import { useObservationTable } from '@/apparatus/shared/useObservationTable';
 import { CoachBar } from '@/components/mascot/CoachBar';
 import { Badge } from '@/components/ui/Badge';
 import { Button, buttonClasses } from '@/components/ui/Button';
 import { SubjectIcon } from '@/components/ui/SubjectIcon';
-import { Switch } from '@/components/ui/Switch';
 import { Tabs, tabId, tabPanelId, type TabItem } from '@/components/ui/Tabs';
 import {
   COMMON_COPY,
-  IMPERFECTION_COPY,
-  MODE_LABELS,
   SECTION_LABELS,
   STATUS_LABELS,
   STATUS_TONES,
@@ -41,21 +37,13 @@ import type {
   AutoDemoState,
   CoachEvent,
   ExamMode,
-  ImperfectionFlags,
-  ImperfectionKey,
   LabDefinition,
   ObservationRecord,
   ReadingValue,
   SubjectCatalog,
 } from '@/types';
-import {
-  flagsFromKeys,
-  isImperfectionFlags,
-  NO_IMPERFECTIONS,
-} from '@/utils/imperfections';
 import { buildExamErrorIssueUrl } from '@/utils/githubIssue';
 import { formatAttemptId, rollExamSeed } from '@/utils/seededRandom';
-import { safeStorage } from '@/utils/storage';
 import { AutoDemoBar } from './AutoDemoBar';
 import { ModeSelector } from './ModeSelector';
 import { ObservationsPanel } from './ObservationsPanel';
@@ -76,14 +64,6 @@ const WORKSPACE_TABS: readonly TabItem<WorkspaceTabId>[] = [
   { id: 'video', label: WORKSPACE_TAB_LABELS.video ?? 'Real Video', icon: Video },
 ];
 
-function loadPersistedFlags(): ImperfectionFlags {
-  return safeStorage.getJson(
-    APP_CONFIG.storageKeys.imperfections,
-    NO_IMPERFECTIONS,
-    isImperfectionFlags,
-  );
-}
-
 function formatElapsed(totalSeconds: number): string {
   const safe = Math.max(0, Math.floor(totalSeconds));
   const minutes = Math.floor(safe / 60);
@@ -92,22 +72,19 @@ function formatElapsed(totalSeconds: number): string {
 }
 
 /**
- * Universal Lab Workspace, v3 cartoon studio: chunky header, mode picker, LabBuddy CoachBar,
- * Real Lab Mess-Ups toggles, five tabs. Strict Exam Test guard: no viva / fault markup is
- * rendered while mode === 'exam', and hints + imperfections are paused.
+ * Universal Lab Workspace, v3 cartoon studio: chunky header, mode picker, LabBuddy CoachBar
+ * and five tabs. Strict Exam Test guard: no viva / fault markup is rendered while
+ * mode === 'exam', and hints are paused.
  */
 export function LabWorkspace({ lab, catalog }: { lab: LabDefinition; catalog: SubjectCatalog }) {
   const [mode, setMode] = useState<ExamMode>('learn');
   const [tab, setTab] = useState<WorkspaceTabId>('simulator');
   const [seed, setSeed] = useState(0);
   const [elapsed, setElapsed] = useState(0);
-  const [flags, setFlags] = useState<ImperfectionFlags>(loadPersistedFlags);
   const [guidedStep, setGuidedStep] = useState(0);
   const [demoStep, setDemoStep] = useState(0);
   // Watch How state reported by the live apparatus (frame count, captions, current frame).
   const [autoDemoState, setAutoDemoState] = useState<AutoDemoState | null>(null);
-  // Exam Test defaults clean (false) unless the student explicitly opts in.
-  const [examMessUpsOn, setExamMessUpsOn] = useState(false);
   const [resetSignal, setResetSignal] = useState(0);
   const [submission, setSubmission] = useState<AttemptSubmission | null>(null);
   const [lastCoachEvent, setLastCoachEvent] = useState<CoachEvent | null>(null);
@@ -116,19 +93,6 @@ export function LabWorkspace({ lab, catalog }: { lab: LabDefinition; catalog: Su
   const isLiveApparatus = hasApparatus(lab.apparatusId);
 
   const isExam = mode === 'exam';
-  const supported = lab.imperfectionsSupported;
-  const masterOn = supported.some((key) => flags[key]);
-  const activeCount = isExam
-    ? examMessUpsOn
-      ? supported.length
-      : 0
-    : supported.filter((key) => flags[key]).length;
-
-  const effectiveFlags = useMemo<ImperfectionFlags>(() => {
-    if (isExam) return examMessUpsOn ? flagsFromKeys(supported) : NO_IMPERFECTIONS;
-    if (!masterOn) return NO_IMPERFECTIONS;
-    return flagsFromKeys(supported.filter((key) => flags[key]));
-  }, [isExam, examMessUpsOn, masterOn, flags, supported]);
 
   // Exam timer: ticks once per second only while Exam Test is active.
   useEffect(() => {
@@ -137,17 +101,11 @@ export function LabWorkspace({ lab, catalog }: { lab: LabDefinition; catalog: Su
     return () => window.clearInterval(timer);
   }, [isExam]);
 
-  const persistFlags = (next: ImperfectionFlags) => {
-    setFlags(next);
-    safeStorage.setJson(APP_CONFIG.storageKeys.imperfections, next);
-  };
-
   const handleModeChange = (next: ExamMode) => {
     if (next === mode) return;
     if (next === 'exam') {
       setSeed(rollExamSeed());
       setElapsed(0);
-      setExamMessUpsOn(false);
     }
     setSubmission(null);
     setLastCoachEvent(null);
@@ -155,15 +113,6 @@ export function LabWorkspace({ lab, catalog }: { lab: LabDefinition; catalog: Su
     setDemoStep(0);
     setAutoDemoState(null);
     setMode(next);
-  };
-
-  const handleMasterToggle = (next: boolean) => {
-    persistFlags(next ? flagsFromKeys(supported) : NO_IMPERFECTIONS);
-  };
-
-  const handleFlagToggle = (key: ImperfectionKey, next: boolean) => {
-    if (isExam || !masterOn) return;
-    persistFlags({ ...flags, [key]: next });
   };
 
   const handleNewAttempt = () => {
@@ -237,7 +186,6 @@ export function LabWorkspace({ lab, catalog }: { lab: LabDefinition; catalog: Su
 
   const preGate =
     lab.principleAndFormula.requiresPreGate === true && catalog.rubric.preGateMarks !== null;
-  const imperfectionsOff = isExam || !masterOn;
 
   const guidedSteps = lab.recordBlueprint.procedure;
   const clueText = lab.recordBlueprint.formulas[0] ?? lab.recordBlueprint.principle;
@@ -259,22 +207,6 @@ export function LabWorkspace({ lab, catalog }: { lab: LabDefinition; catalog: Su
   const examControls = (
     <div className="flex flex-col gap-2.5">
       <div className="flex flex-wrap items-center gap-x-2 gap-y-2">
-        <span
-          id="imperfections-heading"
-          className="font-display text-[13px] font-semibold text-ink"
-        >
-          {COPY.imperfections.label}
-        </span>
-        <Badge tone={examMessUpsOn ? 'accent' : 'neutral'} mono>
-          {examMessUpsOn ? COPY.imperfections.activeCount(activeCount) : COPY.imperfections.off}
-        </Badge>
-        <Switch
-          checked={examMessUpsOn && supported.length > 0}
-          onChange={setExamMessUpsOn}
-          disabled={supported.length === 0}
-          ariaLabelledBy="imperfections-heading"
-          ariaDescribedBy="imperfections-caption"
-        />
         <span className="ms-auto inline-flex items-center gap-1.5">
           <span className="micro-label">{COPY.exam.attempt}</span>
           <code className="mono-num rounded-full border-2 border-rim bg-card px-2 py-0.5 text-xs font-semibold text-ink">
@@ -287,18 +219,11 @@ export function LabWorkspace({ lab, catalog }: { lab: LabDefinition; catalog: Su
         </Button>
       </div>
 
-      <p
-        id="imperfections-caption"
-        className="flex items-start gap-2 text-xs leading-relaxed text-ink-2"
-      >
+      <p className="flex items-start gap-2 text-xs leading-relaxed text-ink-2">
         <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ink-3" aria-hidden="true" />
         <span>
           <strong className="font-bold text-ink">{COPY.exam.hintsHidden}.</strong>{' '}
-          {COPY.exam.hintsHiddenText}{' '}
-          {examMessUpsOn
-            ? 'Real Lab Mess-Ups are ON for this attempt and will be noted on your score card.'
-            : 'Starts clean by default. Toggle Real Lab Mess-Ups on to practise with realistic bench errors.'}{' '}
-          {COPY.exam.seedNote}
+          {COPY.exam.hintsHiddenText} {COPY.exam.seedNote}
         </span>
       </p>
 
@@ -442,76 +367,6 @@ export function LabWorkspace({ lab, catalog }: { lab: LabDefinition; catalog: Su
         <AutoDemoBar steps={watchSteps} stepIndex={watchIndex} onStepChange={setDemoStep} />
       ) : null}
 
-      {!isExam ? (
-        <section
-          className="comic-card-soft flex flex-col gap-3 p-4"
-          aria-labelledby="imperfections-heading"
-        >
-          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2">
-            <SlidersHorizontal className="h-5 w-5 shrink-0 text-accent-text" aria-hidden="true" />
-            <h2 id="imperfections-heading" className="font-display text-base font-bold text-ink">
-              {COPY.imperfections.label}
-            </h2>
-            <Badge tone={masterOn ? 'accent' : 'neutral'} mono>
-              {imperfectionsOff
-                ? COPY.imperfections.off
-                : COPY.imperfections.activeCount(activeCount)}
-            </Badge>
-            <Switch
-              checked={masterOn}
-              onChange={handleMasterToggle}
-              disabled={supported.length === 0}
-              ariaLabelledBy="imperfections-heading"
-              ariaDescribedBy="imperfections-caption"
-              className="ms-auto -my-2.5"
-            />
-          </div>
-
-          <p id="imperfections-caption" className="max-w-[80ch] text-xs leading-relaxed text-ink-2">
-            {COPY.imperfections.caption} {MODE_LABELS[mode].hint}
-          </p>
-
-          {supported.length === 0 ? (
-            <p className="text-xs leading-relaxed text-ink-3">{COPY.imperfections.supportedNone}</p>
-          ) : (
-            <div
-              className="flex flex-wrap gap-2"
-              role="group"
-              aria-label={COPY.imperfections.supportedLabel}
-            >
-              {supported.map((key) => {
-                const active = masterOn && flags[key];
-                return (
-                  <button
-                    key={key}
-                    type="button"
-                    aria-pressed={active}
-                    title={IMPERFECTION_COPY[key].text}
-                    disabled={!masterOn}
-                    onClick={() => handleFlagToggle(key, !flags[key])}
-                    className={
-                      'inline-flex min-h-11 items-center gap-2 rounded-full border-[2.5px] px-3.5 py-1.5 font-display text-xs font-semibold leading-none transition-all duration-100 disabled:cursor-not-allowed disabled:opacity-50 ' +
-                      (active
-                        ? 'border-rim bg-accent text-[color:var(--accent-on)] shadow-[0_3px_0_var(--shadow-ink)]'
-                        : 'border-line-strong bg-card text-ink-2 hover:border-rim hover:bg-elevated hover:text-ink')
-                    }
-                  >
-                    <span
-                      aria-hidden="true"
-                      className={
-                        'h-2 w-2 shrink-0 rounded-full border-2 border-rim ' +
-                        (active ? 'bg-mango' : 'bg-subtle')
-                      }
-                    />
-                    {IMPERFECTION_COPY[key].label}
-                  </button>
-                );
-              })}
-            </div>
-          )}
-        </section>
-      ) : null}
-
       {/* Five standardized sections */}
       <div className="flex min-w-0 flex-col gap-4">
         <Tabs
@@ -534,7 +389,6 @@ export function LabWorkspace({ lab, catalog }: { lab: LabDefinition; catalog: Su
               lab={lab}
               mode={mode}
               seed={seed}
-              imperfections={effectiveFlags}
               sessionReadings={observations.rows}
               onRecordReading={handleRecordReading}
               onDeleteReading={observations.deleteReading}

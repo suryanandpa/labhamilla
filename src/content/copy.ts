@@ -1,4 +1,4 @@
-import type { ExamMode, GraphCurveType, ImperfectionKey, LabSection, LabStatus, SubjectId } from '@/types';
+import type { ExamMode, GraphCurveType, LabSection, LabStatus, SubjectId } from '@/types';
 
 /** Shared UI copy. English + Latin-script Manglish only (DESIGN.md v3.0). */
 export const COMMON_COPY = {
@@ -9,7 +9,6 @@ export const COMMON_COPY = {
   primaryNavLabel: 'Primary navigation',
   mobileNavLabel: 'Mobile navigation',
   home: 'Home',
-  about: 'About',
   backHome: 'Back to home',
   backToSubject: 'Back to subject',
   reloadApp: 'Reload app',
@@ -38,7 +37,7 @@ export const OFFLINE_COPY = {
 export const FOOTER_COPY = {
   license: 'Code: MIT. Content: CC BY-SA 4.0.',
   note: 'Free forever. No ads, no paywalls, no accounts.',
-  about: 'About, license & attribution',
+  about: 'About & Licenses',
   disclaimer:
     "An independent open-source project for Kerala's Higher Secondary science classrooms. Not affiliated with SCERT or DHSE.",
 } as const;
@@ -97,22 +96,11 @@ export const STATUS_TONES: Readonly<Record<LabStatus, 'ok' | 'accent' | 'neutral
   planned: 'neutral',
 };
 
-export const IMPERFECTION_COPY: Readonly<Record<ImperfectionKey, { label: string; text: string }>> = {
-  zeroError: { label: 'Zero error', text: 'Instrument jaws or scale start slightly off zero.' },
-  parallaxOffset: { label: 'Parallax', text: 'Reading shifts when the eye is not level with the meniscus or pointer.' },
-  reactionDelay: { label: 'Reaction delay', text: 'Colour or endpoint appears a moment after the true equivalence point.' },
-  buretteOvershoot: { label: 'Burette overshoot', text: 'The stopcock lets a little extra titre through past the endpoint.' },
-};
-
 export const HOME_COPY = {
   headline: 'Labhamilla',
   intro:
     'Practice your Kerala Higher Secondary science practicals one small step at a time — free, offline and zero stress.',
   startCta: 'Start Practicing',
-  aboutLink: 'About & licenses',
-  offlineReady: 'Works offline',
-  offlineOnline: 'Saved on this device. Install once and it keeps working offline.',
-  offlineOffline: "You're offline. Everything still works.",
   priorityTitle: 'Quick-Start Practicals',
   priorityNote: 'Four ready-to-explore practicals with full record sheets and What Went Wrong? notes.',
   open: 'Open',
@@ -129,8 +117,6 @@ export const HUB_COPY = {
   colComponent: 'Component',
   colMarks: 'Marks',
   colStatus: 'Status',
-  verified: 'Verified',
-  awaiting: 'Awaiting circular',
   pendingNote:
     'Internal sub-marks beyond the anchored marks are configurable and awaiting official circular verification.',
   totalLabel: 'Total',
@@ -194,10 +180,10 @@ export const ABOUT_COPY = {
     ],
   },
   roast: {
-    title: 'Roast Dial & teacher tip',
+    title: 'Lab Buddy voice',
     paragraphs: [
-      'Lab Buddy, the little mascot in the corner, speaks in one of three tones chosen from the Roast Dial in the header: Classroom (warm, teacher-safe English), Chayakada (cheeky Kerala tea-shop senior in Manglish and English, the default) and Unfiltered (deadpan bro-roast). The choice is saved on this device only.',
-      'Teachers projecting in class: switch the Roast Dial to Classroom for plain, encouraging English. Exam Test always hides hints and answers, whatever the dial says.',
+      'Lab Buddy, the little mascot in the corner, speaks in Chayakada: a cheeky Kerala tea-shop senior in Manglish and English. That voice is fixed across the whole app.',
+      'Exam Test always hides hints and answers, whatever Lab Buddy says.',
     ],
   },
   logo: {
@@ -235,7 +221,7 @@ export const MODE_LABELS: Readonly<Record<ExamMode, { label: string; hint: strin
   },
   exam: {
     label: 'Exam Test',
-    hint: 'Quiet test conditions: hints hidden, timer running, Real Lab Mess-Ups optional.',
+    hint: 'Quiet test conditions: hints hidden, timer running.',
   },
 };
 
@@ -267,17 +253,6 @@ export const WORKSPACE_COPY = {
     detailsStatus: 'Bench status',
   },
   modeLabel: 'How do you want to practise?',
-  imperfections: {
-    label: 'Real Lab Mess-Ups',
-    infoLabel: 'About Real Lab Mess-Ups',
-    caption:
-      'Simulates realistic bench mistakes such as zero error, parallax, reaction delay and burette overshoot so readings behave like a real lab.',
-    examNote: 'Paused during Exam Test so every attempt starts from a clean bench.',
-    supportedLabel: 'Supported by this experiment',
-    supportedNone: 'No Real Lab Mess-Ups are planned for this experiment yet.',
-    activeCount: (count: number) => count + ' on',
-    off: 'Off',
-  },
   exam: {
     stripLabel: 'Exam Test',
     elapsed: 'Time',
@@ -286,7 +261,6 @@ export const WORKSPACE_COPY = {
     hintsHidden: 'Hints are off',
     hintsHiddenText: 'Viva answers and What Went Wrong? notes stay locked until you leave Exam Test.',
     seedNote: 'Every random unknown comes from this attempt seed, so you can review the attempt later.',
-    imperfectionsPaused: 'Real Lab Mess-Ups are paused in Exam Test.',
     preGateLabel: '5-minute Principle & Procedure gate',
     preGateMarks: 'marks',
     preGateText:
@@ -321,10 +295,6 @@ export const WORKSPACE_COPY = {
     modeLabel: 'Mode',
     seedLabel: 'Attempt seed',
     seedClean: 'Not used in this mode',
-    supportedTitle: 'Real Lab Mess-Ups this apparatus will simulate',
-    supportedNone: 'No Real Lab Mess-Ups are planned for this experiment yet.',
-    imperfectionActive: 'On',
-    imperfectionInactive: 'Off',
     jumpLabel: 'Keep exploring',
     jumpObservations: 'See observation format',
     jumpRecord: 'Open record sheet',

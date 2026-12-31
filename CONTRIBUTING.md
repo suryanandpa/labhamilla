@@ -24,7 +24,6 @@ Use these exact user-facing names in UI, copy, tests and docs — never legacy n
 | **Guided Practice** | Step-by-step coached bench work with hints and instant feedback |
 | **Watch How** | Controlled frame-by-frame apparatus walkthrough driven by a single step index |
 | **Exam Test** | Timed mock practical with seeded attempt, rubric scoring and a clean-DOM guard |
-| **Real Lab Mess-Ups** | Optional realistic bench mistakes; default **OFF** in Exam Test and recorded on the score card when enabled |
 | **What Went Wrong?** | Post-attempt review of scoring losses and bench mistakes; hidden while Exam Test is active |
 
 ### Exam Test DOM Guard

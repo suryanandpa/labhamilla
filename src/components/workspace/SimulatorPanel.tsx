@@ -11,7 +11,6 @@ import {
   NotebookPen,
   RotateCcw,
   Ruler,
-  SlidersHorizontal,
   Table2,
   TestTube,
   TestTubes,
@@ -25,22 +24,18 @@ import { getApparatusLabel, getLazyApparatus } from '@/apparatus/registry';
 import { LabBuddy } from '@/components/mascot/LabBuddy';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
-import {
-  IMPERFECTION_COPY,
-  MODE_LABELS,
-  WORKSPACE_COPY,
-} from '@/content/copy';
+import { MODE_LABELS, WORKSPACE_COPY } from '@/content/copy';
 import type {
   ApparatusActionEvent,
   AttemptSubmission,
   AutoDemoState,
   CoachEvent,
   ExamMode,
-  ImperfectionFlags,
   LabDefinition,
   ObservationRecord,
 } from '@/types';
 import { cn } from '@/utils/cn';
+import { NO_IMPERFECTIONS } from '@/utils/imperfections';
 import { formatAttemptId } from '@/utils/seededRandom';
 import { ExamSummaryCard } from './ExamSummaryCard';
 import type { WorkspaceTabId } from './types';
@@ -138,7 +133,6 @@ export interface SimulatorPanelProps {
   lab: LabDefinition;
   mode: ExamMode;
   seed: number;
-  imperfections: ImperfectionFlags;
   sessionReadings?: readonly ObservationRecord[];
   onRecordReading?: (reading: ObservationRecord) => void;
   onDeleteReading?: (readingId: string) => void;
@@ -162,7 +156,6 @@ export function SimulatorPanel({
   lab,
   mode,
   seed,
-  imperfections,
   sessionReadings = [],
   onRecordReading = noop,
   onDeleteReading,
@@ -224,7 +217,7 @@ export function SimulatorPanel({
                   labId: lab.id,
                   mode,
                   seed: mode === 'exam' ? seed : 0,
-                  imperfections,
+                  imperfections: NO_IMPERFECTIONS,
                   roastTier: tier,
                   sessionReadings,
                   onRecordReading,
@@ -293,53 +286,14 @@ export function SimulatorPanel({
               </dl>
             </div>
 
-            <div className="border-t-[2.5px] border-rim bg-subtle px-4 py-4 sm:px-5">
-              {mode === 'exam' ? (
+            {mode === 'exam' ? (
+              <div className="border-t-[2.5px] border-rim bg-subtle px-4 py-4 sm:px-5">
                 <p className="flex items-start gap-2 text-xs font-semibold leading-relaxed text-ink-2">
                   <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ink-3" aria-hidden="true" />
                   <span>{COPY.examNotice}</span>
                 </p>
-              ) : (
-                <>
-                  <h3 className="flex items-center gap-2 font-display text-base font-bold text-ink">
-                    <SlidersHorizontal
-                      className="h-4 w-4 shrink-0 text-accent-text"
-                      aria-hidden="true"
-                    />
-                    {COPY.supportedTitle}
-                  </h3>
-                  {lab.imperfectionsSupported.length === 0 ? (
-                    <p className="mt-2 text-sm font-semibold leading-relaxed text-ink-2">
-                      {COPY.supportedNone}
-                    </p>
-                  ) : (
-                    <ul className="mt-3 grid gap-2 sm:grid-cols-2">
-                      {lab.imperfectionsSupported.map((key) => {
-                        const active = imperfections[key];
-                        return (
-                          <li
-                            key={key}
-                            className="flex items-start justify-between gap-3 rounded-btn border-2 border-line-strong bg-card px-3 py-2.5"
-                          >
-                            <div className="min-w-0">
-                              <p className="font-display text-sm font-semibold text-ink">
-                                {IMPERFECTION_COPY[key].label}
-                              </p>
-                              <p className="mt-0.5 text-xs font-semibold leading-relaxed text-ink-2">
-                                {IMPERFECTION_COPY[key].text}
-                              </p>
-                            </div>
-                            <Badge tone={active ? 'ok' : 'neutral'} mono className="shrink-0">
-                              {active ? COPY.imperfectionActive : COPY.imperfectionInactive}
-                            </Badge>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  )}
-                </>
-              )}
-            </div>
+              </div>
+            ) : null}
           </>
         )}
 

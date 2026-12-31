@@ -60,6 +60,26 @@ const BOT_04_IDS = [
   'spotter-pinus-cones',
 ] as const;
 
+const BOT_05_IDS = [
+  'spotter-lichen-parmelia',
+  'spotter-cuscuta',
+  'spotter-loranthus',
+  'spotter-orchid-velamen-ts',
+  'spotter-bt-cotton',
+  'spotter-bioreactor',
+] as const;
+
+const ZOO_03_IDS = [
+  'specimen-cockroach',
+  'specimen-sycon',
+  'specimen-obelia',
+  'specimen-taenia',
+  'specimen-fasciola',
+  'specimen-prawn',
+  'specimen-starfish',
+  'specimen-ascaris',
+] as const;
+
 const VALID_FULL_GRADE = {
   labId: LAB_ID,
   correctIdentifications: 5,
@@ -171,7 +191,8 @@ describe('timed spotter deterministic deck (mulberry32 only)', () => {
   it('falls back to the bot-04 deck for unknown labs and non-finite seeds', () => {
     expect(getSpotterSlideIds()).toEqual([...BOT_04_IDS]);
     expect(getSpotterSlideIds(LAB_ID)).toEqual([...BOT_04_IDS]);
-    expect(getSpotterSlideIds('bot-05-ecology-biotech-spotters')).toEqual([...BOT_04_IDS]);
+    expect(getSpotterSlideIds('bot-05-ecology-biotech-spotters')).toEqual([...BOT_05_IDS]);
+    expect(getSpotterSlideIds('zoo-03-specimen-spotters')).toEqual([...ZOO_03_IDS]);
     expect(getSpotterSlideIds('does-not-exist')).toEqual([...BOT_04_IDS]);
     expect(buildSpotterDeck(Number.NaN, LAB_ID)).toEqual(buildSpotterDeck(0, LAB_ID));
     expect(buildSpotterDeck(Number.POSITIVE_INFINITY, LAB_ID)).toEqual(buildSpotterDeck(0, LAB_ID));
@@ -457,7 +478,7 @@ describe('bot-04 lab config and observation validation', () => {
 });
 
 describe('botany catalog honesty and practice readiness scoring (marks: null)', () => {
-  it('flips only bot-04 to live in the catalog and syllabus index', () => {
+  it('flips bot-04 and bot-05 to live in the catalog and syllabus index', () => {
     type CatalogLab = {
       id: string;
       status: string;
@@ -474,8 +495,12 @@ describe('botany catalog honesty and practice readiness scoring (marks: null)', 
     expect(bot04?.marks).toBeNull();
     expect(bot04?.apparatusId).toBe('app-timed-spotter');
     expect(bot04?.imperfectionsSupported).toEqual([]);
+    const bot05 = catalog.labs.find((entry) => entry.id === 'bot-05-ecology-biotech-spotters');
+    expect(bot05?.status).toBe('live');
+    expect(bot05?.marks).toBeNull();
+    expect(bot05?.apparatusId).toBe('app-timed-spotter');
+    expect(bot05?.imperfectionsSupported).toEqual([]);
     for (const id of [
-      'bot-05-ecology-biotech-spotters',
       'bot-06-solanaceae-taxonomy',
       'bot-07-pigment-chromatography',
       'bot-08-hydrilla-photosynthesis',
@@ -489,8 +514,10 @@ describe('botany catalog honesty and practice readiness scoring (marks: null)', 
     const index = syllabusIndex as { labs: Array<{ id: string; status: string }> };
     const indexBot04 = index.labs.find((entry) => entry.id === LAB_ID);
     expect(indexBot04?.status).toBe('live');
+    expect(
+      index.labs.find((entry) => entry.id === 'bot-05-ecology-biotech-spotters')?.status,
+    ).toBe('live');
     for (const id of [
-      'bot-05-ecology-biotech-spotters',
       'bot-06-solanaceae-taxonomy',
       'bot-07-pigment-chromatography',
       'bot-08-hydrilla-photosynthesis',
@@ -700,8 +727,8 @@ describe('watch how choreography and coach steps', () => {
     const main = sourceOf('timed-spotter/TimedSpotter.tsx');
     expect(main).toContain('demoStepIndex = 0');
     expect(main).toContain('onAutoDemoStateChange?.(');
-    expect(main).toContain('totalSteps: SPOTTER_DEMO_FRAMES.length');
-    expect(main).toContain('SPOTTER_DEMO_FRAMES.length - 1');
+    expect(main).toContain('totalSteps: demoFrames.length');
+    expect(main).toContain('demoFrames.length - 1');
     expect(main).not.toContain('catalog.json');
   });
 });
@@ -739,12 +766,24 @@ describe('biology-shared spotter manifest completeness', () => {
       expect(info?.note.length).toBeGreaterThan(10);
     }
 
-    expect(Object.keys(SPOTTER_INFO).sort()).toEqual([...BOT_04_IDS].sort());
-    expect(getSpotterInfo('spotter-lichen-parmelia')).toBeNull();
+    expect(Object.keys(SPOTTER_INFO).sort()).toEqual(
+      [...BOT_04_IDS, ...ZOO_03_IDS, ...BOT_05_IDS].sort(),
+    );
+    const lichen = getSpotterInfo('spotter-lichen-parmelia');
+    expect(lichen).not.toBeNull();
+    expect(lichen?.slideId).toBe('spotter-lichen-parmelia');
+    expect(lichen?.optionLabel).toBe('Lichen (Parmelia)');
+    expect(lichen?.species).toBe('Parmelia barrenoae (foliose lichen)');
+    expect(lichen?.group).toContain('symbiosis');
+    expect(lichen?.characters).toHaveLength(3);
+    expect(lichen?.significance).toContain('pollution indicator');
+    expect(lichen?.adaptation).toBeUndefined();
+    expect(lichen?.importance).toBeUndefined();
+    expect(lichen?.note.length).toBeGreaterThan(10);
     expect(getSpotterInfo('nope')).toBeNull();
     expect(getSpotterInfo(null)).toBeNull();
     expect(getSpotterInfo(undefined)).toBeNull();
-    expect(getSlidesForLab('bot-05-ecology-biotech-spotters')).toHaveLength(1);
+    expect(getSlidesForLab('bot-05-ecology-biotech-spotters')).toHaveLength(6);
   });
 
   it('lazy-loads the micrographs through biology-shared without external URLs', () => {
@@ -816,7 +855,7 @@ describe('static design and hygiene audits for the timed-spotter module', () => 
     expect(main).toContain("playSfx('coconut-bonk')");
     expect(main).toContain('TIMER_PHASE_CLASSES[phase]');
     expect(main).toContain('role="timer"');
-    expect(main).toContain('SPOTTER_PRACTICE_RUBRIC');
+    expect(main).toContain('practiceRubricFor(labId)');
     expect(main).toContain('onRecordReading(record)');
     expect(main).toContain('id="spotter-notebook"');
   });

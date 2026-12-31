@@ -203,6 +203,22 @@ export function SpotterCard({
             {info.characters.map((line) => (
               <li key={line}>{line}</li>
             ))}
+            {info.adaptation ? (
+              <li key="adaptation">
+                <span className="font-bold text-ink">Adaptation:</span> {info.adaptation}
+              </li>
+            ) : null}
+            {info.importance ? (
+              <li key="importance">
+                <span className="font-bold text-ink">Economic / ecological importance:</span>{' '}
+                {info.importance}
+              </li>
+            ) : null}
+            {info.significance ? (
+              <li key="significance">
+                <span className="font-bold text-ink">Significance:</span> {info.significance}
+              </li>
+            ) : null}
           </ul>
         </div>
       ) : null}

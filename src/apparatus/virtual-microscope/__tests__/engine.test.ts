@@ -341,7 +341,7 @@ describe('virtual microscope lab configs and observation validation', () => {
 });
 
 describe('botany catalog honesty (marks: null)', () => {
-  it('marks bot-01..04 live while bot-05..10 stay shell-ready', () => {
+  it('marks bot-01..05 live while bot-06..10 stay shell-ready', () => {
     type CatalogLab = {
       id: string;
       status: string;
@@ -363,13 +363,19 @@ describe('botany catalog honesty (marks: null)', () => {
     const others = catalog.labs.filter(
       (entry) =>
         !(LAB_IDS as readonly string[]).includes(entry.id) &&
-        entry.id !== 'bot-04-plant-spotters',
+        entry.id !== 'bot-04-plant-spotters' &&
+        entry.id !== 'bot-05-ecology-biotech-spotters',
     );
     expect(others.length).toBeGreaterThan(0);
     for (const lab of others) expect(lab.status).toBe('shell-ready');
     const spotterLab = catalog.labs.find((entry) => entry.id === 'bot-04-plant-spotters');
     expect(spotterLab?.status).toBe('live');
     expect(spotterLab?.marks).toBeNull();
+    const biotechSpotterLab = catalog.labs.find(
+      (entry) => entry.id === 'bot-05-ecology-biotech-spotters',
+    );
+    expect(biotechSpotterLab?.status).toBe('live');
+    expect(biotechSpotterLab?.marks).toBeNull();
     expect(catalog.rubric.internalSplitStatus).toBe('pending_official_circular_verification');
   });
 
@@ -534,10 +540,10 @@ describe('watch how choreography and coach steps', () => {
 });
 
 describe('biology-shared slide manifest', () => {
-  it('lists 16 unique, fully credited slides split 10 microscope + 6 spotter', () => {
-    expect(SLIDE_MANIFEST).toHaveLength(16);
-    expect(getSlidesForApparatus('app-virtual-microscope')).toHaveLength(10);
-    expect(getSlidesForApparatus('app-timed-spotter')).toHaveLength(6);
+  it('lists 35 unique, fully credited slides split 16 microscope + 19 spotter', () => {
+    expect(SLIDE_MANIFEST).toHaveLength(35);
+    expect(getSlidesForApparatus('app-virtual-microscope')).toHaveLength(16);
+    expect(getSlidesForApparatus('app-timed-spotter')).toHaveLength(19);
 
     const ids = new Set<string>();
     const files = new Set<string>();
@@ -607,7 +613,7 @@ describe('biology-shared slide manifest', () => {
     expect(manifestSource).toBeDefined();
     const text = manifestSource ?? '';
     const lazyImports = text.match(/loadImage:\s*\(\)\s*=>\s*import\('\.[^']+\.webp'\)/g) ?? [];
-    expect(lazyImports).toHaveLength(16);
+    expect(lazyImports).toHaveLength(35);
     expect(text).not.toMatch(/^\s*import\s+[^;]*\.webp/m);
     expect(text).not.toMatch(/import\s+\w+\s+from\s+'[^']*\.webp'/);
     for (const entry of SLIDE_MANIFEST) {

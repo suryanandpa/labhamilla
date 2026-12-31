@@ -5,9 +5,9 @@
  * - Objectives 10× / 40× / 100× with progressively tighter focus tolerance and heavier coarse/fine weights.
  * - Coarse (0–100), fine (−10..+10) and brightness (65–135 %) with seeded Real Lab Mess-Ups.
  * - Stage pan clamped to ±PAN_LIMIT.
- * - Honest Botany scoring: the catalog has `marks: null` and an unverified internal split,
- *   so the attempt is graded only against a 4-checkpoint PRACTICE READINESS rubric (1 pt each).
- *   Every output number is finite: no NaN%, no 0/0, and no invented DHSE sub-marks.
+ * - Honest scoring: the Botany and Zoology catalogs have `marks: null` and an unverified internal
+ *   split, so the attempt is graded only against a per-lab 4-checkpoint PRACTICE READINESS rubric
+ *   (1 pt each). Every output number is finite: no NaN%, no 0/0, and no invented DHSE sub-marks.
  */
 import type { ReadingValue } from '@/types';
 import type { RubricBreakdown, RubricItemSpec } from '@/types/rubric';
@@ -266,6 +266,8 @@ export interface MicroscopeHotspot {
 
 export interface MicroscopeLabConfig {
   labId: string;
+  /** Owning subject for subject-worded practice readiness notes (defaults to botany). */
+  subject?: 'botany' | 'zoology';
   /** Slide ids from the shared manifest (in bench picker order). */
   slides: readonly string[];
   defaultSlideId: string;
@@ -278,6 +280,8 @@ export interface MicroscopeLabConfig {
   hints: readonly string[];
   /** Shown after submission (Exam Test & Guided Practice) as model observation notes. */
   referenceNotes: readonly string[];
+  /** Optional anatomy-model ids rendered below the bench (zoo-04 only). */
+  models?: readonly string[];
 }
 
 const BOT_01_FIELDS: readonly FieldSpec[] = [
@@ -434,6 +438,76 @@ const BOT_03_FIELDS: readonly FieldSpec[] = [
   },
 ];
 
+const ZOO_04_FIELDS: readonly FieldSpec[] = [
+  {
+    key: 'slide_or_model',
+    label: 'Slide / model number',
+    kind: 'text',
+    placeholder: 'e.g. Slide 2 (or Model — Human heart)',
+    helper: 'Name the slide or anatomy model you are recording.',
+    required: true,
+    keywords: [
+      'slide',
+      'model',
+      'tissue',
+      'specimen',
+      'eye',
+      'ear',
+      'heart',
+      'brain',
+      'kidney',
+      'skeleton',
+    ],
+    minWords: 1,
+  },
+  {
+    key: 'tissue_organ',
+    label: 'Tissue / organ identified',
+    kind: 'text',
+    placeholder: 'e.g. Skeletal (striated) muscle',
+    helper: 'Name the tissue or the modelled organ.',
+    required: true,
+    keywords: [
+      'skeletal',
+      'striated',
+      'muscle',
+      'cardiac',
+      'squamous',
+      'epithelium',
+      'blood',
+      'smear',
+      'nerve',
+      'neuron',
+      'areolar',
+      'connective',
+      'eye',
+      'ear',
+      'heart',
+      'brain',
+      'kidney',
+      'skeleton',
+    ],
+    minWords: 1,
+  },
+  {
+    key: 'features',
+    label: 'Identifying features',
+    kind: 'text',
+    placeholder: 'e.g. cross-striations, perimysium, peripheral nuclei',
+    helper: 'Describe what you actually see — cell shape, arrangement, matrix.',
+    required: true,
+    minWords: 2,
+  },
+  {
+    key: 'sketch_note',
+    label: 'Labelled parts / sketch remarks',
+    kind: 'text',
+    placeholder: 'e.g. drew muscle fascicles, labelled striations and nuclei',
+    helper: 'Optional: note the labelled parts you drew and the magnification.',
+    required: false,
+  },
+];
+
 export const MICROSCOPE_LABS: Readonly<Record<string, MicroscopeLabConfig>> = {
   'bot-01-mitosis-onion-root': {
     labId: 'bot-01-mitosis-onion-root',
@@ -531,6 +605,57 @@ export const MICROSCOPE_LABS: Readonly<Record<string, MicroscopeLabConfig>> = {
       'Wall layers outside → inside: epidermis, endothecium, 1–3 middle layers, tapetum.',
       'Tapetum: nourishes developing pollen; provides sporopollenin and pollenkitt.',
       'Sporogenous tissue → microspore mother cells (2n) → meiosis → microspore tetrads (n).',
+    ],
+  },
+  'zoo-04-histology-models': {
+    labId: 'zoo-04-histology-models',
+    subject: 'zoology',
+    slides: [
+      'tissue-skeletal-muscle-ts',
+      'tissue-squamous-epithelium',
+      'tissue-blood-smear',
+      'tissue-cardiac-muscle',
+      'tissue-nerve-motor-neuron',
+      'tissue-areolar',
+    ],
+    defaultSlideId: 'tissue-skeletal-muscle-ts',
+    workingObjective: 40,
+    taskTitle: 'Identify stained animal tissue slides',
+    taskBrief:
+      'Pick a slide, scan at 10×, switch to 40× or 100×, lock focus, then study one tissue and log what you see — the anatomy models wait below the bench.',
+    fields: ZOO_04_FIELDS,
+    hotspots: [
+      { id: 'skeletal-muscle', label: 'Skeletal muscle', x: 104, y: 76, fill: { field: 'tissue_organ', value: 'Skeletal (striated) muscle' } },
+      { id: 'squamous-epithelium', label: 'Squamous epithelium', x: 178, y: 62, fill: { field: 'tissue_organ', value: 'Squamous epithelium (buccal smear)' } },
+      { id: 'blood-smear', label: 'Blood smear', x: 252, y: 76, fill: { field: 'tissue_organ', value: 'Blood smear' } },
+      { id: 'cardiac-muscle', label: 'Cardiac muscle', x: 104, y: 268, fill: { field: 'tissue_organ', value: 'Cardiac muscle' } },
+      { id: 'nerve-tissue', label: 'Nerve tissue', x: 252, y: 268, fill: { field: 'tissue_organ', value: 'Nerve tissue (motor neuron smear)' } },
+      { id: 'areolar-tissue', label: 'Areolar tissue', x: 178, y: 170, fill: { field: 'tissue_organ', value: 'Areolar (loose connective) tissue' } },
+    ],
+    hints: [
+      'Striations + long multinucleate fibres → skeletal (striated) muscle.',
+      'Flat, tile-like nucleated cells in a sheet → squamous epithelium.',
+      'Biconcave pink cells with scattered stained white cells → blood smear.',
+      'Branching striated fibres with intercalated discs → cardiac muscle.',
+      'Cell body with dendrites and an axon → nerve tissue (neuron smear).',
+      'Loose fibres and scattered cells in a gel-like matrix → areolar tissue.',
+    ],
+    referenceNotes: [
+      'Skeletal muscle: long parallel fibres, cross-striations, many peripheral nuclei; perimysium binds fascicles. Voluntary muscle attached to bone.',
+      'Squamous epithelium: flat, tile-like nucleated cells in a sheet (buccal smear). Protective covering of body surfaces.',
+      'Blood smear: biconcave non-nucleated RBCs, stained nucleated WBCs and platelets. Vascular connective tissue.',
+      'Cardiac muscle: branching striated fibres, single central nucleus, intercalated discs joining cells. Involuntary heart-wall muscle.',
+      'Nerve tissue: neuron with cell body, dendrites and axon; receives and transmits impulses.',
+      'Areolar tissue: loose gel matrix with collagen and elastic fibres, fibroblasts and mast cells. Packing and repair tissue.',
+      'Anatomy models: locate each labelled part and state its function — the model notes below list every part.',
+    ],
+    models: [
+      'model-human-eye',
+      'model-human-ear',
+      'model-human-heart',
+      'model-human-brain',
+      'model-human-kidney',
+      'model-human-skeleton',
     ],
   },
 };
@@ -641,6 +766,52 @@ export const BOTANY_PRACTICE_RUBRIC: readonly RubricItemSpec[] = [
 export const PRACTICE_RUBRIC_NOTE =
   'Practice readiness (4 checkpoints, 1 pt each). Not DHSE marks: Botany sub-marks remain pending official circular verification.';
 
+/**
+ * Zoology catalog: total 20 marks, every sub-mark `null` and awaiting the official circular.
+ * Same 4 stable checkpoint ids as the botany rubric, re-worded for the histology & models bench.
+ */
+export const ZOO_04_PRACTICE_RUBRIC: readonly RubricItemSpec[] = [
+  {
+    id: 'practice-slide-focus',
+    label: 'Practice: slide viewed at 40× or higher with focus locked',
+    maxMarks: 1,
+    hint: 'Working objective selected and the image is inside that objective\'s focus tolerance.',
+  },
+  {
+    id: 'practice-stage-scan',
+    label: 'Practice: scanned at 10× and moved the stage or lamp',
+    maxMarks: 1,
+    hint: 'Scan at low power, then adjust the stage pan or brightness like a real bench.',
+  },
+  {
+    id: 'practice-observation',
+    label: 'Practice: valid observation logged',
+    maxMarks: 1,
+    hint: 'At least one saved observation names a real tissue or organ with its features.',
+  },
+  {
+    id: 'practice-diagram-notes',
+    label: 'Practice: labelled sketch note and submission',
+    maxMarks: 1,
+    hint: 'Add a sketch remark describing your labelled diagram, then submit.',
+  },
+];
+
+export const ZOO_04_RUBRIC_NOTE =
+  'Practice readiness (4 checkpoints, 1 pt each). Not DHSE marks: Zoology sub-marks remain pending official circular verification.';
+
+const ZOO_04_LAB_ID = 'zoo-04-histology-models';
+
+/** 4-checkpoint practice readiness rubric for one microscope lab (bot labs keep the botany rubric). */
+export function practiceRubricFor(labId: string): readonly RubricItemSpec[] {
+  return labId === ZOO_04_LAB_ID ? ZOO_04_PRACTICE_RUBRIC : BOTANY_PRACTICE_RUBRIC;
+}
+
+/** Subject-worded practice readiness note for one microscope lab (bot labs keep the botany note). */
+export function practiceRubricNoteFor(labId: string): string {
+  return labId === ZOO_04_LAB_ID ? ZOO_04_RUBRIC_NOTE : PRACTICE_RUBRIC_NOTE;
+}
+
 export interface MicroscopeGradeInput {
   labId: string;
   /** True when the student reached the working objective (≥40×) with focus locked at any point. */
@@ -702,7 +873,7 @@ export function gradeMicroscopeAttempt(input: MicroscopeGradeInput): MicroscopeG
         : 'Add a sketch / remarks note describing your labelled diagram.',
   };
 
-  const breakdown = gradeAttempt({ rubric: BOTANY_PRACTICE_RUBRIC, earned, feedback });
+  const breakdown = gradeAttempt({ rubric: practiceRubricFor(input.labId), earned, feedback });
   const notes: string[] = [];
   if (!focusDone) notes.push('focus_not_locked');
   if (!scanDone) notes.push('scan_or_adjust_missing');

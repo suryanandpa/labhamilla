@@ -1,17 +1,18 @@
 /**
  * Timed Spotter (app-timed-spotter) — default export implementing ApparatusContract for
- * bot-04 (plant spotters: Oscillatoria, Rhizopus, Spirogyra, Agaricus, Pinus cones).
+ * `bot-04-plant-spotters` (5 plant spotters), `zoo-03-specimen-spotters` (8 animal specimen
+ * photographs) and `bot-05-ecology-biotech-spotters` (6 ecology & biotechnology spotters).
  *
- * - Deck: the 5 verified bot-04 cards lazy-load through biology-shared/slideManifest; card
- *   order and each station's answer-choice order are shuffled deterministically via mulberry32.
+ * - Deck: lab-scoped cards lazy-load through biology-shared/slideManifest; card order and each
+ *   station's answer-choice order are shuffled deterministically via mulberry32 (per-lab salts).
  * - Timer: optional 90 s practice timer, strict 120 s per station in Exam Test. Chip phases:
  *   Palm Green → Mango → Alert Red `#D6302C` with white text; `sizzle-warn` fires once under 20 s.
- * - Watch How: 5 deterministic frames synced through `demoStepIndex` + `onAutoDemoStateChange`.
+ * - Watch How: 5 deterministic frames per lab synced through `demoStepIndex` + `onAutoDemoStateChange`.
  * - Exam Test spoiler guard: while Exam Test is active the card is labelled "Spotter N", species/title/
  *   Wikimedia data are stripped, and model identifications, reference notes and credits unlock
  *   only after submission.
- * - Honest scoring: graded on a 4-checkpoint PRACTICE READINESS rubric (catalog `marks: null`).
- * - Real Lab Mess-Ups: bot-04 supports no imperfections, so `imperfectionsOn` is always false.
+ * - Honest scoring: graded on a per-lab 4-checkpoint PRACTICE READINESS rubric (catalog `marks: null`).
+ * - Real Lab Mess-Ups: the spotter labs support no imperfections, so `imperfectionsOn` is always false.
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -22,6 +23,7 @@ import {
   Circle,
   Leaf,
   Lightbulb,
+  PawPrint,
   Save,
   Send,
   Timer,
@@ -40,11 +42,9 @@ import { Button } from '@/components/ui/Button';
 import type { ApparatusContract, ObservationRecord, ReadingValue } from '@/types';
 import { playSfx } from '@/utils/sfx';
 import { SpotterCard, SPOTTER_COACH_RING_CLASS } from './SpotterCard';
-import { SPOTTER_COACH_STEPS, SPOTTER_DEMO_FRAMES } from './spotterCoachSteps';
+import { coachStepsFor, demoFramesFor } from './spotterCoachSteps';
 import {
   PRACTICE_STATION_SECONDS,
-  SPOTTER_PRACTICE_RUBRIC,
-  SPOTTER_PRACTICE_RUBRIC_NOTE,
   STATION_OUTCOME_LABEL,
   TIMER_PHASE_CLASSES,
   TIMER_PHASE_LABEL,
@@ -55,14 +55,15 @@ import {
   getSpotterInfo,
   getSpotterLab,
   gradeSpotterAttempt,
-  isValidCharactersText,
-  isValidGroupText,
   optionLabelFor,
+  practiceRubricFor,
+  practiceRubricNoteFor,
   redactSlideForExam,
   shouldPlaySizzleWarn,
   stationOutcome,
   stationSecondsForMode,
   timerPhase,
+  validatorsFor,
   type SpotterStation,
   type StationAnswer,
 } from './engine';
@@ -72,10 +73,7 @@ interface TrackedRow {
   stationSlideId: string;
 }
 
-interface NotebookDraft {
-  characters: string;
-  group: string;
-}
+type NotebookDraft = Record<string, string>;
 
 type Feedback = { tone: 'ok' | 'bad'; text: string };
 
@@ -100,10 +98,16 @@ function TimedSpotterInner({
   const isDemo = mode === 'auto-demo';
   const stationSeconds = stationSecondsForMode(mode);
   const lab = useMemo(() => getSpotterLab(labId), [labId]);
+  const coachSteps = useMemo(() => coachStepsFor(labId), [labId]);
+  const demoFrames = useMemo(() => demoFramesFor(labId), [labId]);
+  const validators = useMemo(() => validatorsFor(labId), [labId]);
+  const rubric = practiceRubricFor(labId);
+  const rubricNote = practiceRubricNoteFor(labId);
+  const subjectWord = lab.subject === 'zoology' ? 'Zoology' : 'Botany';
   const deck = useMemo(() => buildSpotterDeck(seed, labId), [seed, labId]);
 
   const coach = useCoachEngine({
-    steps: SPOTTER_COACH_STEPS,
+    steps: coachSteps,
     mode,
     playSound: !isExam,
   });
@@ -123,10 +127,10 @@ function TimedSpotterInner({
   const sizzleFiredRef = useRef(false);
 
   /* --------------------------- Watch How frames --------------------------- */
-  const clampedDemoIndex = Math.min(Math.max(0, demoStepIndex), SPOTTER_DEMO_FRAMES.length - 1);
+  const clampedDemoIndex = Math.min(Math.max(0, demoStepIndex), demoFrames.length - 1);
   const demoFrame =
-    SPOTTER_DEMO_FRAMES[clampedDemoIndex] ??
-    (SPOTTER_DEMO_FRAMES[0] as (typeof SPOTTER_DEMO_FRAMES)[number]);
+    demoFrames[clampedDemoIndex] ??
+    (demoFrames[0] as (typeof demoFrames)[number]);
 
   const demoStation = useMemo<SpotterStation>(() => {
     const found = deck.find((item) => item.slideId === demoFrame.slideId);
@@ -137,11 +141,11 @@ function TimedSpotterInner({
     if (!isDemo) return;
     onAutoDemoStateChange?.({
       stepIndex: clampedDemoIndex,
-      totalSteps: SPOTTER_DEMO_FRAMES.length,
+      totalSteps: demoFrames.length,
       caption: demoFrame.caption,
-      finished: clampedDemoIndex >= SPOTTER_DEMO_FRAMES.length - 1,
+      finished: clampedDemoIndex >= demoFrames.length - 1,
     });
-  }, [isDemo, clampedDemoIndex, demoFrame, onAutoDemoStateChange]);
+  }, [isDemo, clampedDemoIndex, demoFrame, demoFrames, onAutoDemoStateChange]);
 
   const prevDemoStepRef = useRef(clampedDemoIndex);
   useEffect(() => {
@@ -183,7 +187,7 @@ function TimedSpotterInner({
   const selectedLabel = selectedOptionId
     ? getSpotterInfo(selectedOptionId)?.species ?? optionLabelFor(selectedOptionId)
     : '';
-  const draft = drafts[currentSlideId] ?? { characters: '', group: '' };
+  const draft: NotebookDraft = drafts[currentSlideId] ?? {};
   const info = reveal ? getSpotterInfo(currentSlideId) : null;
   const outcome =
     reveal && !isDemo && slide
@@ -216,14 +220,22 @@ function TimedSpotterInner({
 
   const noteStats = useMemo(() => {
     let characterNotes = 0;
-    let groupNotes = 0;
+    let secondaryNotes = 0;
+    let importanceNotes = 0;
     for (const item of deck) {
-      const entry = drafts[item.slideId];
-      if (entry && isValidCharactersText(entry.characters)) characterNotes += 1;
-      if (entry && isValidGroupText(entry.group)) groupNotes += 1;
+      const entry = drafts[item.slideId] ?? {};
+      for (const field of lab.fields) {
+        if (field.validatorKey === 'characters' && validators.characters(entry[field.key])) {
+          characterNotes += 1;
+        } else if (field.validatorKey === 'secondary' && validators.secondary(entry[field.key])) {
+          secondaryNotes += 1;
+        } else if (field.validatorKey === 'importance' && validators.importance(entry[field.key])) {
+          importanceNotes += 1;
+        }
+      }
     }
-    return { characterNotes, groupNotes };
-  }, [deck, drafts]);
+    return { characterNotes, secondaryNotes, importanceNotes };
+  }, [deck, drafts, lab.fields, validators]);
 
   /* ------------------------------ Timer ------------------------------ */
   const timerActive =
@@ -302,10 +314,10 @@ function TimedSpotterInner({
     setFeedback(null);
   };
 
-  const handleChangeField = (key: 'characters' | 'group', value: string) => {
+  const handleChangeField = (key: string, value: string) => {
     if (isDemo) return;
     setDrafts((prev) => {
-      const existing = prev[currentSlideId] ?? { characters: '', group: '' };
+      const existing = prev[currentSlideId] ?? {};
       return { ...prev, [currentSlideId]: { ...existing, [key]: value } };
     });
     setFieldIssues((prev) => {
@@ -329,11 +341,11 @@ function TimedSpotterInner({
       setFeedback({ tone: 'bad', text: 'Time is up for this station — move to the next spotter.' });
       return;
     }
-    const values: Record<string, ReadingValue> = {
-      spotter: selectedLabel,
-      characters: draft.characters.trim(),
-      group: draft.group.trim(),
-    };
+    const values: Record<string, ReadingValue> = { spotter: selectedLabel };
+    for (const field of lab.fields) {
+      if (field.key === 'spotter') continue;
+      values[field.key] = (draft[field.key] ?? '').trim();
+    }
     const evaluation = evaluateSpotterObservation(labId, values);
     setFieldIssues(evaluation.issues);
     if (!evaluation.ok) {
@@ -422,7 +434,8 @@ function TimedSpotterInner({
       answeredStations: progress.answered,
       timedOutStations: progress.timedOut,
       characterNotes: noteStats.characterNotes,
-      groupNotes: noteStats.groupNotes,
+      groupNotes: noteStats.secondaryNotes,
+      importanceNotes: noteStats.importanceNotes,
       savedObservations: validSavedCount,
       submitted: true,
       totalStations: deck.length,
@@ -460,18 +473,21 @@ function TimedSpotterInner({
   const phase = timerPhase(displayedRemaining);
   const checklist = [
     { id: 'identify', label: 'Identification chosen', done: selectedOptionId !== null },
-    {
-      id: 'characters',
-      label: 'Diagnostic characters written',
-      done: isValidCharactersText(draft.characters),
-    },
-    {
-      id: 'group',
-      label: 'Group / systematic position written',
-      done: isValidGroupText(draft.group),
-    },
+    ...lab.fields
+      .filter((field) => field.key !== 'spotter')
+      .map((field) => ({
+        id: field.key,
+        label: field.label + ' written',
+        done: validators[field.validatorKey](draft[field.key] ?? ''),
+      })),
     { id: 'saved', label: 'Observation saved for this spotter', done: currentStationSaved },
   ];
+  const examNotebookHint =
+    lab.labId === 'zoo-03-specimen-spotters'
+      ? 'Record your identification, characters, adaptation and importance for this spotter. Rows appear in the Observations tab.'
+      : lab.labId === 'bot-05-ecology-biotech-spotters'
+        ? 'Record your identification, characters and significance for this spotter. Rows appear in the Observations tab.'
+        : 'Record your identification, characters and group for this spotter. Rows appear in the Observations tab.';
 
   return (
     <div className="flex flex-col gap-4" data-timed-spotter-apparatus="true">
@@ -543,7 +559,11 @@ function TimedSpotterInner({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
             <Badge tone="subject">
-              <Leaf className="h-3.5 w-3.5" aria-hidden="true" />
+              {lab.subject === 'zoology' ? (
+                <PawPrint className="h-3.5 w-3.5" aria-hidden="true" />
+              ) : (
+                <Leaf className="h-3.5 w-3.5" aria-hidden="true" />
+              )}
               {isExam ? 'Exam Test' : isDemo ? 'Watch How' : 'Guided Practice'}
             </Badge>
             <Badge tone="outline" mono>
@@ -582,7 +602,7 @@ function TimedSpotterInner({
         </div>
         <p className="mt-2 text-xs font-semibold leading-relaxed text-ink-2">
           {isExam
-            ? 'Exam Test: strict 120 s per station. Identify each spotter from its micrograph — names and full credits unlock after you submit.'
+            ? 'Exam Test: strict 120 s per station. Identify each spotter from its image — names and full credits unlock after you submit.'
             : isDemo
               ? 'Watch How: five deterministic spotter frames. The timer chip moves from Palm Green through Mango to Alert Red under 20 s.'
               : timerEnabled
@@ -625,7 +645,7 @@ function TimedSpotterInner({
         </p>
       )}
 
-      {/* Observation notebook: exact bot-04 catalog keys — spotter, characters, group */}
+      {/* Observation notebook: exact per-lab catalog keys in order */}
       <section
         id="spotter-notebook"
         aria-label="Observation notebook"
@@ -641,9 +661,7 @@ function TimedSpotterInner({
           </span>
         </div>
         <p className="mt-1 text-xs font-semibold leading-relaxed text-ink-2">
-          {isExam
-            ? 'Record your identification, characters and group for this spotter. Rows appear in the Observations tab.'
-            : lab.taskBrief}
+          {isExam ? examNotebookHint : lab.taskBrief}
         </p>
 
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
@@ -655,7 +673,7 @@ function TimedSpotterInner({
             const errorId = issue ? id + '-error' : undefined;
             const describedBy = [helperId, errorId].filter(Boolean).join(' ') || undefined;
             const isSpotterField = field.key === 'spotter';
-            const value = field.key === 'spotter' ? selectedLabel : draft[field.key];
+            const value = isSpotterField ? selectedLabel : draft[field.key] ?? '';
             const placeholder = isExam
               ? isSpotterField
                 ? 'Select an identification'
@@ -664,8 +682,6 @@ function TimedSpotterInner({
             const fieldDisabled = isSpotterField
               ? isDemo || submitted
               : isDemo || submitted || currentAnswer.timedOut;
-            const draftKey: 'characters' | 'group' =
-              field.key === 'group' ? 'group' : 'characters';
 
             return (
               <div key={field.key}>
@@ -690,7 +706,7 @@ function TimedSpotterInner({
                   onChange={
                     isSpotterField
                       ? undefined
-                      : (event) => handleChangeField(draftKey, event.target.value)
+                      : (event) => handleChangeField(field.key, event.target.value)
                   }
                   className={INPUT_CLASS + ' mt-1'}
                 />
@@ -785,7 +801,7 @@ function TimedSpotterInner({
           </Button>
           <span className="text-[11px] font-semibold leading-snug text-ink-3">
             {isExam
-              ? 'Practice readiness is scored on 4 checkpoints. Botany sub-marks await the official DHSE circular.'
+              ? 'Practice readiness is scored on 4 checkpoints. ' + subjectWord + ' sub-marks await the official DHSE circular.'
               : 'Ready when the 4 practice checkpoints are ticked.'}
           </span>
         </div>
@@ -798,10 +814,10 @@ function TimedSpotterInner({
       >
         <h3 className="font-display text-sm font-bold text-ink">How this bench is scored</h3>
         <p className="mt-1 text-xs font-semibold leading-relaxed text-ink-2">
-          {SPOTTER_PRACTICE_RUBRIC_NOTE}
+          {rubricNote}
         </p>
         <ul className="mt-2 flex flex-wrap gap-1.5">
-          {SPOTTER_PRACTICE_RUBRIC.map((item) => (
+          {rubric.map((item) => (
             <li
               key={item.id}
               className="rounded-full border-2 border-rim bg-card px-2.5 py-0.5 text-[11px] font-bold text-ink"

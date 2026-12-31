@@ -56,6 +56,7 @@ export function MicroscopeReadingForm({
   onSaveObservation,
   onSubmitAttempt,
 }: MicroscopeReadingFormProps) {
+  const subjectWord = lab.subject === 'zoology' ? 'Zoology' : 'Botany';
   const checklist = [
     {
       id: 'focus',
@@ -204,7 +205,9 @@ export function MicroscopeReadingForm({
         </Button>
         <span className="text-[11px] font-semibold leading-snug text-ink-3">
           {examMode
-            ? 'Practice readiness is scored on 4 checkpoints. Botany sub-marks await the official DHSE circular.'
+            ? 'Practice readiness is scored on 4 checkpoints. ' +
+              subjectWord +
+              ' sub-marks await the official DHSE circular.'
             : 'Ready when the 4 practice checkpoints are ticked.'}
         </span>
       </div>

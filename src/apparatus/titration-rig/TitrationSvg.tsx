@@ -62,6 +62,8 @@ const THERMO_TOP = 352;
 const THERMO_BULB_Y = 454;
 const THERMO_MAX_C = 100;
 const THERMO_BULB_C = 20;
+/** 5 mL graduation numerals that sit over the clamp jaws and need a cream backing chip. */
+const CLAMP_JAW_NUMERALS: ReadonlySet<string> = new Set(['20', '25', '40', '45']);
 
 /** Reading (hundredths) -> Y inside the burette liquid column. 0 mL at top, 50 mL at bottom. */
 function readingToY(readingHundredths: number): number {
@@ -222,17 +224,33 @@ export function TitrationSvg({
               strokeLinecap="round"
             />
             {tick.label ? (
-              <text
-                x={BURETTE_X - 6}
-                y={tick.y + 3}
-                textAnchor="end"
-                fill="var(--text-primary)"
-                fontSize="9.5"
-                fontWeight="700"
-                style={{ fontFamily: T.tickFont, fontVariantNumeric: 'tabular-nums' }}
-              >
-                {tick.label}
-              </text>
+              <g>
+                {/* Cream backing chip for numerals that cross the orange clamp jaws (y ~170 / ~268) */}
+                {CLAMP_JAW_NUMERALS.has(tick.label) ? (
+                  <rect
+                    x={BURETTE_X - 22}
+                    y={tick.y - 7}
+                    width={18}
+                    height={13}
+                    rx={5}
+                    fill={T.elevated}
+                    stroke={T.ink}
+                    strokeWidth={T.thinStroke}
+                    data-numeral-chip={tick.label}
+                  />
+                ) : null}
+                <text
+                  x={BURETTE_X - 6}
+                  y={tick.y + 3}
+                  textAnchor="end"
+                  fill={CLAMP_JAW_NUMERALS.has(tick.label) ? T.ink : 'var(--text-primary)'}
+                  fontSize="9.5"
+                  fontWeight="700"
+                  style={{ fontFamily: T.tickFont, fontVariantNumeric: 'tabular-nums' }}
+                >
+                  {tick.label}
+                </text>
+              </g>
             ) : null}
           </g>
         );

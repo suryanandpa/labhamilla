@@ -37,6 +37,8 @@ export interface CalculationFormProps {
   submitted: boolean;
   onSubmit: () => void;
   highlightSubmit?: boolean;
+  /** True on the Calculate stage: the form auto-expands (still manually openable before that). */
+  autoOpen?: boolean;
 }
 
 type CalcField = 'v1' | 'n2' | 'mass';
@@ -46,6 +48,13 @@ const FIELD_INPUT_IDS: Readonly<Record<CalcField, string>> = {
   v1: 'titration-v1-input',
   n2: 'titration-n2-input',
   mass: 'titration-mass-input',
+};
+
+/** Exam Test placeholders: neutral unit shapes only, never a worked benchmark example. */
+const EXAM_NEUTRAL_PLACEHOLDERS: Readonly<Record<CalcField, string>> = {
+  v1: 'mean V1 in mL',
+  n2: 'N2 in N',
+  mass: 'mass in g/L',
 };
 
 /**
@@ -70,8 +79,11 @@ export function CalculationForm({
   submitted,
   onSubmit,
   highlightSubmit = false,
+  autoOpen = false,
 }: CalculationFormProps) {
   const [fieldHints, setFieldHints] = useState<Partial<Record<CalcField, FieldHint>>>({});
+  const [manualOpen, setManualOpen] = useState(false);
+  const open = autoOpen || manualOpen;
   const equivalentWeight = preset.equivalentMass.value;
 
   const acceptedHundredths =
@@ -140,14 +152,58 @@ export function CalculationForm({
     onChange: (next: string) => void;
     placeholder: string;
   }> = [
-    { key: 'v1', label: 'Mean concordant V1 (mL)', value: v1Input, onChange: onV1InputChange, placeholder: 'e.g. 16.00 mL' },
-    { key: 'n2', label: preset.ui.calcN2Label, value: n2Input, onChange: onN2InputChange, placeholder: 'e.g. 0.0800 N' },
-    { key: 'mass', label: preset.ui.calcMassLabel, value: massInput, onChange: onMassInputChange, placeholder: preset.ui.calcMassPlaceholder },
+    {
+      key: 'v1',
+      label: 'Mean concordant V1 (mL)',
+      value: v1Input,
+      onChange: onV1InputChange,
+      placeholder: examMode ? EXAM_NEUTRAL_PLACEHOLDERS.v1 : 'e.g. 16.00 mL',
+    },
+    {
+      key: 'n2',
+      label: preset.ui.calcN2Label,
+      value: n2Input,
+      onChange: onN2InputChange,
+      placeholder: examMode ? EXAM_NEUTRAL_PLACEHOLDERS.n2 : 'e.g. 0.0800 N',
+    },
+    {
+      key: 'mass',
+      label: preset.ui.calcMassLabel,
+      value: massInput,
+      onChange: onMassInputChange,
+      placeholder: examMode ? EXAM_NEUTRAL_PLACEHOLDERS.mass : preset.ui.calcMassPlaceholder,
+    },
   ];
 
   return (
-    <div className="flex flex-col gap-4">
-      <div id="titration-calc" className="grid gap-4 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+    <div id="titration-calc" className="flex flex-col gap-4">
+      {!open ? (
+        <section
+          aria-label="Result calculator (collapsed)"
+          className="comic-card-soft flex flex-wrap items-center justify-between gap-2 p-4"
+        >
+          <div className="flex min-w-0 flex-col gap-0.5">
+            <h3 className="font-display text-base font-bold text-ink">
+              Result Calculator — Normality Only
+            </h3>
+            <p className="text-xs font-semibold text-ink-2">
+              Opens when your trials are concordant. You can open it any time.
+            </p>
+          </div>
+          <Button
+            id="titration-calc-open"
+            variant="secondary"
+            size="md"
+            sfx={false}
+            aria-expanded={false}
+            onClick={() => setManualOpen(true)}
+          >
+            Open Calculator
+          </Button>
+        </section>
+      ) : (
+        <>
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
         {/* Normality calculator */}
         <div className="comic-card-soft flex flex-col gap-3 p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -319,6 +375,8 @@ export function CalculationForm({
           </ul>
         </div>
       ) : null}
+        </>
+      )}
     </div>
   );
 }

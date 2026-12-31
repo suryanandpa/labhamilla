@@ -13,9 +13,11 @@ import { CalculationForm } from './CalculationForm';
 import { MeniscusLoupe } from './MeniscusLoupe';
 import { PreGateCard } from './PreGateCard';
 import { TitrationSvg } from './TitrationSvg';
+import { deriveBenchStage, nextSetupAction, type BenchStage } from './benchStage';
 import { coachStepsFor, demoFramesFor } from './titrationCoachSteps';
 import { getTitrationPreset } from './titrationPresets';
 import {
+  BURETTE_CAPACITY_HUNDREDTHS,
   COLD_MAX_C,
   PIPETTE_VOLUME_ML,
   PRE_GATE_SECONDS,
@@ -34,6 +36,7 @@ import {
   gradeTitrationAttempt,
   initialParallaxDeg,
   isPreGateComplete,
+  isWithinOneMlBelowEndpoint,
   massPerLitreFromNormality,
   normalityFromTitre,
   pickTitrationViva,
@@ -66,6 +69,14 @@ interface SetupSnapshot {
 }
 
 const INITIAL_TEMPERATURE_C = 27;
+
+/** Stage rail steps (labels only: exam-safe, zero endpoint names or targets). */
+const STAGE_STEPS: ReadonlyArray<{ key: BenchStage; label: string }> = [
+  { key: 'gate', label: 'Gate' },
+  { key: 'setup', label: 'Setup' },
+  { key: 'titrate', label: 'Titrate' },
+  { key: 'calculate', label: 'Calculate' },
+];
 
 function endpointQualityFromState(state: FlaskState): EndpointQuality {
   if (state === 'pale-pink') return 'pale-pink';
@@ -878,7 +889,9 @@ function TitrationRigInner({
       </div>
       {activeLoggedEntries.length === 0 ? (
         <p className="text-xs font-semibold text-ink-2">
-          No trials logged yet. Reach the {endpointLower} endpoint, then press Log Trial.
+          {isExam
+            ? 'No trials logged yet. Run the titrant to the endpoint, then press Log Trial.'
+            : 'No trials logged yet. Reach the ' + endpointLower + ' endpoint, then press Log Trial.'}
         </p>
       ) : (
         <ul className="flex flex-wrap gap-1.5">
@@ -946,11 +959,125 @@ function TitrationRigInner({
   /* ------------------------------ Live bench ----------------------------- */
   const readOnly = isDemo;
 
-  return (
-    <div className="flex flex-col gap-4" data-titration-apparatus="true">
-      {/* Inline micro-step coach strip (hidden strictly in Exam Test) */}
+  const warmOk =
+    !preset.requiresWarmth ||
+    (temperatureC >= WARM_IDEAL_MIN_C && temperatureC <= WARM_IDEAL_MAX_C);
+  const benchStage = deriveBenchStage({
+    preGateComplete,
+    buretteFilled,
+    bubbleRemoved,
+    titrandAdded: oxalicAdded,
+    mediumAdded: acidAdded,
+    warmOk,
+    concordantCount: concordance.concordantHundredths.length,
+  });
+  const stageIndex = STAGE_STEPS.findIndex((step) => step.key === benchStage);
+
+  const nextSetupKey = nextSetupAction({
+    buretteFilled,
+    bubbleRemoved,
+    titrandAdded: oxalicAdded,
+    mediumAdded: acidAdded,
+    warmOk,
+    requiresWarmth: preset.requiresWarmth,
+  });
+  const setupStepDefs = [
+    {
+      key: 'fill',
+      id: 'titration-fill-burette',
+      label: 'Fill & Zero Burette (Remove Bubble)',
+      done: buretteFilled && bubbleRemoved,
+    },
+    {
+      key: 'pipette',
+      id: 'titration-pipette-oxalic',
+      label: preset.titrand.pipetteButtonLabel,
+      done: oxalicAdded,
+    },
+    {
+      key: 'medium',
+      id: 'titration-add-acid',
+      label: preset.requiresWarmth
+        ? 'Add 10 mL dil. H2SO4'
+        : (preset.indicator.dropsButtonLabel ?? 'Add Indicator'),
+      done: acidAdded,
+    },
+    ...(preset.requiresWarmth
+      ? [
+          {
+            key: 'warm',
+            id: 'titration-warm-flask',
+            label: 'Warm Flask (60-70 °C)',
+            done: warmOk,
+          },
+        ]
+      : []),
+  ];
+  const nextSetupStep = setupStepDefs.find((step) => step.key === nextSetupKey) ?? null;
+  const otherSetupSteps = setupStepDefs.filter((step) => !step.done && step.key !== nextSetupKey);
+  const runSetupStep = (key: string) => {
+    if (key === 'fill') handleFillAndZero();
+    else if (key === 'pipette') handlePipetteOxalic();
+    else if (key === 'medium') handleAddAcid();
+    else if (key === 'warm') handleWarmFlask();
+  };
+
+  // Guided-only near-endpoint cue: derived from the secret true titre, so NEVER rendered in Exam Test.
+  const nearEndpoint =
+    !isExam && isWithinOneMlBelowEndpoint(deliveredHundredths, spec.vTrueHundredths);
+  const streamVariant = nearEndpoint ? 'secondary' : 'primary';
+  const dropVariant = !isExam && !nearEndpoint ? 'secondary' : 'mango';
+  const refillEmphasis =
+    effectiveBuretteHundredths >= BURETTE_CAPACITY_HUNDREDTHS - 200 ||
+    (benchFeedback?.text.startsWith('Burette is empty') ?? false);
+
+  const feedbackPill = benchFeedback ? (
+    <p
+      role="status"
+      aria-live="polite"
+      className={
+        'flex items-center gap-2 rounded-btn border-2 border-rim px-3 py-2 text-xs font-bold ' +
+        (benchFeedback.tone === 'ok' ? 'bg-palm text-[#1A1412]' : 'bg-accent-soft text-accent-text')
+      }
+    >
+      <span>{benchFeedback.text}</span>
+    </p>
+  ) : null;
+
+  // Stage rail + merged coach guidance line (coach stays guided-only; Exam Test sees the rail only).
+  const stageRail = (
+    <section
+      aria-label="Bench stages"
+      className="rounded-card border-[2.5px] border-rim bg-elevated px-3.5 py-3 shadow-[0_3px_0_var(--shadow-ink)]"
+    >
+      <ol className="flex flex-wrap items-center gap-1.5">
+        {STAGE_STEPS.map((step, index) => {
+          const done = index < stageIndex;
+          const current = index === stageIndex;
+          return (
+            <li key={step.key}>
+              <span
+                aria-current={current ? 'step' : undefined}
+                className={
+                  'inline-flex items-center gap-1.5 rounded-full border-2 px-2.5 py-1 font-display text-xs font-semibold leading-5 ' +
+                  (current
+                    ? 'border-rim bg-mango text-[#1A1412]'
+                    : done
+                      ? 'border-rim bg-palm text-[#1A1412]'
+                      : 'border-line bg-card text-ink-2')
+                }
+              >
+                <span className="mono-num font-bold" aria-hidden="true">
+                  {done ? '✓' : index + 1}
+                </span>
+                {step.label}
+              </span>
+            </li>
+          );
+        })}
+      </ol>
       {!isExam ? (
-        <div className="rounded-card border-[2.5px] border-rim bg-elevated px-3.5 py-3 shadow-[0_3px_0_var(--shadow-ink)]">
+        <div className="mt-2.5 flex flex-col gap-2 border-t-2 border-line pt-2.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2">
               <Badge tone="mango">{coach.view.badge}</Badge>
@@ -1000,186 +1127,181 @@ function TitrationRigInner({
               ) : null}
             </div>
           </div>
-          <p className="mt-2 text-sm font-bold leading-relaxed text-ink">
+          <p className="text-sm font-bold leading-relaxed text-ink">
             <PunchText text={coach.view.text} />
           </p>
         </div>
       ) : null}
+    </section>
+  );
 
-      {/* 5-minute Principle & Procedure pre-gate */}
-      <PreGateCard
-        checks={preGateChecks}
-        onChecksChange={handleChecksChange}
-        allTicked={allTicked}
-        complete={preGateComplete}
-        locked={gateLocked}
-        examMode={isExam}
-        timeRemainingSeconds={preGateSeconds}
-        feedback={preGateFeedback}
-        items={preset.preGateItems}
-        titrantName={preset.titrant.name}
-        disabled={readOnly}
-        onStart={handleStartTitration}
-      />
-
-      {/* Bench label: examiner-supplied standard titrant (known N1, never weighed here) */}
-      <div className="flex flex-wrap items-center gap-1.5">
-        <Badge tone="accent" mono>
-          Examiner standard {preset.titrant.name}: {spec.n1.toFixed(2)} N
-        </Badge>
-        <Badge tone="neutral" mono>
-          {preset.titrand.flaskLabel} V2 = {PIPETTE_VOLUME_ML.toFixed(1)} mL
-        </Badge>
-        {!isExam ? (
+  // One unified status strip: examiner standard + V2 + flask state + reading & meniscus direction.
+  const statusStrip = (
+    <div
+      aria-label="Bench status"
+      className="flex flex-wrap items-center gap-1.5 rounded-btn border-2 border-rim bg-elevated px-3 py-2 shadow-[0_2px_0_var(--shadow-ink)]"
+    >
+      <Badge tone="accent" mono>
+        Examiner standard {preset.titrant.name}: {spec.n1.toFixed(2)} N
+      </Badge>
+      <Badge tone="neutral" mono>
+        {preset.titrand.flaskLabel} V2 = {PIPETTE_VOLUME_ML.toFixed(1)} mL
+      </Badge>
+      {!isExam ? (
+        <>
           <Badge tone="outline" mono>
             Flask: {preset.flaskLabels[flaskState]}
           </Badge>
+          <span className="mono-num text-xs font-bold text-ink-2">
+            Reading {formatBuretteReading(effectiveBuretteHundredths)} mL ·{' '}
+            {preset.titrant.meniscusRead === 'upper' ? 'UPPER' : 'LOWER'} meniscus
+          </span>
+        </>
+      ) : null}
+    </div>
+  );
+
+  const setupSection = (
+    <section
+      id="titration-setup"
+      aria-label="Bench setup controls"
+      className={
+        'comic-card-soft flex flex-col gap-2.5 p-3.5 ' +
+        (coachTargetId === 'titration-setup' && !isExam ? 'ring-4 ring-mango' : '')
+      }
+    >
+      <h3 className="font-display text-sm font-bold text-ink">Bench Setup</h3>
+      {nextSetupStep ? (
+        <div className="flex flex-col gap-2">
+          {!isExam ? (
+            <p className="text-sm font-bold leading-snug text-ink">
+              Next: <span className="text-accent-text">{nextSetupStep.label}</span> — apparatus-ile
+              keezhe button adikku.
+            </p>
+          ) : null}
+          <Button
+            id={nextSetupStep.id}
+            variant="primary"
+            size="lg"
+            sfx={false}
+            disabled={readOnly}
+            onClick={() => runSetupStep(nextSetupStep.key)}
+            className="w-full sm:w-auto"
+          >
+            {nextSetupStep.label}
+          </Button>
+        </div>
+      ) : null}
+      {otherSetupSteps.length > 0 ? (
+        <div className="flex flex-col gap-1.5 border-t-2 border-line pt-2.5">
+          <span className="micro-label">Other setup steps</span>
+          <div className="flex flex-wrap gap-2">
+            {otherSetupSteps.map((step) => (
+              <Button
+                key={step.key}
+                id={step.id}
+                variant="secondary"
+                size="sm"
+                sfx={false}
+                disabled={readOnly}
+                onClick={() => runSetupStep(step.key)}
+              >
+                {step.label}
+              </Button>
+            ))}
+          </div>
+        </div>
+      ) : null}
+      <ul className="flex flex-wrap gap-1.5" aria-label="Setup checklist">
+        {[
+          { label: 'Burette filled & zeroed', done: buretteFilled && bubbleRemoved },
+          { label: PIPETTE_VOLUME_ML + ' mL ' + preset.ui.sentenceName, done: oxalicAdded },
+          {
+            label: preset.requiresWarmth ? '~10 mL dil. H2SO4' : preset.ui.indicatorChecklist,
+            done: acidAdded,
+          },
+          ...(preset.requiresWarmth
+            ? [
+                {
+                  label: 'Warm 60-70 °C',
+                  done: warmOk,
+                },
+              ]
+            : []),
+        ].map((item) => (
+          <li
+            key={item.label}
+            className={
+              'mono-num rounded-full border-2 px-2.5 py-0.5 text-xs font-bold ' +
+              (item.done ? 'border-rim bg-palm text-[#1A1412]' : 'border-line bg-card text-ink-2')
+            }
+          >
+            {item.done ? '✓ ' : '○ '}
+            {item.label}
+          </li>
+        ))}
+      </ul>
+      {feedbackPill}
+    </section>
+  );
+
+  const stopcockPad = (
+    <section
+      id="titration-controls"
+      aria-label="Titration controls"
+      className={
+        'comic-card-soft flex flex-col gap-2.5 p-3.5 ' +
+        (coachTargetId === 'titration-controls' && !isExam ? 'ring-4 ring-mango' : '')
+      }
+    >
+      <div className="flex flex-col gap-1">
+        <h3 className="font-display text-sm font-bold text-ink">
+          Stopcock — Run {preset.titrant.name}
+        </h3>
+        {!isExam ? (
+          <p className="text-xs font-semibold leading-snug text-ink-2">
+            {preset.titrant.name} pathukke ozhukku, idaykku swirl — {preset.ui.flashWord} flash
+            vannal drop-ilekku maaru.
+          </p>
         ) : null}
       </div>
 
-      {/* Main 2D SVG Titration bench + upper-meniscus loupe */}
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
-        {svgBlock}
-        <div className="flex justify-center">{loupeBlock}</div>
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="micro-label w-full sm:w-auto">Stream</span>
+        <Button
+          id="titration-stream-half"
+          variant={streamVariant}
+          size="md"
+          sfx={false}
+          disabled={readOnly || gateLocked}
+          onClick={() => handleDispense(50)}
+        >
+          +0.5 mL
+        </Button>
+        <Button
+          id="titration-stream-full"
+          variant={streamVariant}
+          size="md"
+          sfx={false}
+          disabled={readOnly || gateLocked}
+          onClick={() => handleDispense(100)}
+        >
+          +1.0 mL
+        </Button>
       </div>
 
-      {/* Bench setup controls */}
-      <section
-        id="titration-setup"
-        aria-label="Bench setup controls"
-        className={
-          'comic-card-soft flex flex-col gap-2.5 p-3.5 ' +
-          (coachTargetId === 'titration-setup' && !isExam ? 'ring-4 ring-mango' : '')
-        }
-      >
-        <h3 className="font-display text-sm font-bold text-ink">1. Bench Setup</h3>
-        <div className="flex flex-wrap gap-2">
-          <Button
-            id="titration-fill-burette"
-            variant="secondary"
-            size="sm"
-            sfx={false}
-            disabled={readOnly}
-            onClick={handleFillAndZero}
-          >
-            Fill &amp; Zero Burette (Remove Bubble)
-          </Button>
-          <Button
-            id="titration-pipette-oxalic"
-            variant="secondary"
-            size="sm"
-            sfx={false}
-            disabled={readOnly}
-            onClick={handlePipetteOxalic}
-          >
-            {preset.titrand.pipetteButtonLabel}
-          </Button>
-          <Button
-            id="titration-add-acid"
-            variant="secondary"
-            size="sm"
-            sfx={false}
-            disabled={readOnly}
-            onClick={handleAddAcid}
-          >
-            {preset.requiresWarmth ? 'Add 10 mL dil. H2SO4' : (preset.indicator.dropsButtonLabel ?? 'Add Indicator')}
-          </Button>
-          {preset.requiresWarmth ? (
-            <Button
-              id="titration-warm-flask"
-              variant="mango"
-              size="sm"
-              sfx={false}
-              disabled={readOnly}
-              onClick={handleWarmFlask}
-            >
-              Warm Flask (60-70 °C)
-            </Button>
-          ) : null}
-        </div>
-        <ul className="flex flex-wrap gap-1.5" aria-label="Setup checklist">
-          {[
-            { label: 'Burette filled & zeroed', done: buretteFilled && bubbleRemoved },
-            { label: PIPETTE_VOLUME_ML + ' mL ' + preset.ui.sentenceName, done: oxalicAdded },
-            {
-              label: preset.requiresWarmth ? '~10 mL dil. H2SO4' : preset.ui.indicatorChecklist,
-              done: acidAdded,
-            },
-            ...(preset.requiresWarmth
-              ? [
-                  {
-                    label: 'Warm 60-70 °C',
-                    done: temperatureC >= WARM_IDEAL_MIN_C && temperatureC <= WARM_IDEAL_MAX_C,
-                  },
-                ]
-              : []),
-          ].map((item) => (
-            <li
-              key={item.label}
-              className={
-                'mono-num rounded-full border-2 px-2.5 py-0.5 text-xs font-bold ' +
-                (item.done ? 'border-rim bg-palm text-[#1A1412]' : 'border-line bg-card text-ink-2')
-              }
-            >
-              {item.done ? '✓ ' : '○ '}
-              {item.label}
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      {/* Titration controls: Stream / Drop / Swirl / Discard / Log */}
-      <section
-        id="titration-controls"
-        aria-label="Titration controls"
-        className={
-          'comic-card-soft flex flex-col gap-2.5 p-3.5 ' +
-          (coachTargetId === 'titration-controls' && !isExam ? 'ring-4 ring-mango' : '')
-        }
-      >
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="font-display text-sm font-bold text-ink">2. Run {preset.titrant.name}</h3>
-          {gateLocked ? (
-            <Badge tone="warn" mono>
-              Locked — clear the gate
-            </Badge>
-          ) : !isExam ? (
-            <span className="mono-num text-xs font-bold text-ink-2">
-              Reading: {formatBuretteReading(effectiveBuretteHundredths)} mL ({preset.titrant.meniscusRead} meniscus)
-            </span>
-          ) : null}
-        </div>
-
+      <div className="flex flex-col gap-1.5 border-t-2 border-line pt-2.5">
+        {nearEndpoint ? (
+          <p className="text-xs font-bold text-accent-text">
+            Endpoint is close — swirl and go dropwise.
+          </p>
+        ) : null}
         <div className="flex flex-wrap items-center gap-2">
-          <span className="micro-label w-full sm:w-auto">Stream</span>
-          <Button
-            id="titration-stream-half"
-            variant="primary"
-            size="sm"
-            sfx={false}
-            disabled={readOnly || gateLocked}
-            onClick={() => handleDispense(50)}
-          >
-            +0.5 mL
-          </Button>
-          <Button
-            id="titration-stream-full"
-            variant="primary"
-            size="sm"
-            sfx={false}
-            disabled={readOnly || gateLocked}
-            onClick={() => handleDispense(100)}
-          >
-            +1.0 mL
-          </Button>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2 border-t-2 border-line pt-2.5">
           <span className="micro-label w-full sm:w-auto">Drop</span>
           <Button
             id="titration-drop-fine"
-            variant="mango"
-            size="sm"
+            variant={dropVariant}
+            size="md"
             sfx={false}
             disabled={readOnly || gateLocked}
             onClick={() => handleDispense(5)}
@@ -1188,160 +1310,233 @@ function TitrationRigInner({
           </Button>
           <Button
             id="titration-drop-standard"
-            variant="mango"
-            size="sm"
+            variant={dropVariant}
+            size="md"
             sfx={false}
             disabled={readOnly || gateLocked}
             onClick={() => handleDispense(10)}
           >
             +0.10 mL
           </Button>
-          <Button
-            id="titration-swirl"
-            variant="secondary"
-            size="sm"
-            sfx={false}
-            disabled={readOnly}
-            onClick={handleSwirl}
-          >
-            Swirl Flask
-          </Button>
         </div>
+      </div>
 
-        <div className="flex flex-wrap items-center gap-2 border-t-2 border-line pt-2.5">
-          <Button
-            id="titration-log-btn"
-            variant="secondary"
-            size="sm"
-            sfx={false}
-            disabled={readOnly}
-            onClick={handleLogTrial}
-          >
-            Log Trial (IBR / FBR / V1)
-          </Button>
-          <Button
-            id="titration-discard-btn"
-            variant="outline"
-            size="sm"
-            sfx={false}
-            disabled={readOnly}
-            onClick={handleDiscardNextTrial}
-          >
-            Discard &amp; Next Trial
-          </Button>
-        </div>
+      <Button
+        id="titration-swirl"
+        variant="secondary"
+        size="md"
+        sfx={false}
+        disabled={readOnly}
+        onClick={handleSwirl}
+        className="w-full"
+      >
+        Swirl Flask
+      </Button>
 
-        {benchFeedback ? (
-          <p
-            role="status"
-            aria-live="polite"
-            className={
-              'flex items-center gap-2 rounded-btn border-2 border-rim px-3 py-2 text-xs font-bold ' +
-              (benchFeedback.tone === 'ok' ? 'bg-palm text-[#1A1412]' : 'bg-accent-soft text-accent-text')
-            }
-          >
-            <span>{benchFeedback.text}</span>
-          </p>
-        ) : null}
-      </section>
+      <div className="flex flex-wrap items-center gap-2 border-t-2 border-line pt-2.5">
+        <Button
+          id="titration-log-btn"
+          variant="secondary"
+          size="md"
+          sfx={false}
+          disabled={readOnly}
+          onClick={handleLogTrial}
+        >
+          Log Trial (IBR / FBR / V1)
+        </Button>
+        <Button
+          id="titration-discard-btn"
+          variant="outline"
+          size="md"
+          sfx={false}
+          disabled={readOnly}
+          onClick={handleDiscardNextTrial}
+        >
+          Discard &amp; Next Trial
+        </Button>
+      </div>
 
-      {/* Logged trials + concordance */}
-      {trialPanel}
+      {feedbackPill}
 
-      {/* Normality calculator, viva, readiness checklist & submit */}
-      <CalculationForm
-        examMode={isExam}
-        concordance={concordance}
-        spec={spec}
-        preset={preset}
-        v1Input={v1Input}
-        onV1InputChange={setV1Input}
-        n2Input={n2Input}
-        onN2InputChange={setN2Input}
-        massInput={massInput}
-        onMassInputChange={setMassInput}
-        readiness={buildReadinessChecklist(
-          {
-            acidAdded,
-            warmedIdeally,
-            concordantCount: concordance.concordantHundredths.length,
-            normalityOk: checkMeasurement(n2Input, {
-              value: normalityFromTitre(
+      {/* Collapsed setup strip: same Fill & Zero handler (full bench reset shared with the Fill id). */}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t-2 border-line pt-2.5">
+        <span className="text-xs font-bold text-ink-2">Setup complete</span>
+        <Button
+          id="titration-fill-burette"
+          variant={refillEmphasis ? 'mango' : 'secondary'}
+          size="sm"
+          sfx={false}
+          disabled={readOnly}
+          onClick={handleFillAndZero}
+        >
+          Burette empty? Fill &amp; Zero (fresh setup)
+        </Button>
+      </div>
+    </section>
+  );
+
+  const calculationBlock = (
+    <CalculationForm
+      examMode={isExam}
+      concordance={concordance}
+      spec={spec}
+      preset={preset}
+      v1Input={v1Input}
+      onV1InputChange={setV1Input}
+      n2Input={n2Input}
+      onN2InputChange={setN2Input}
+      massInput={massInput}
+      onMassInputChange={setMassInput}
+      readiness={buildReadinessChecklist(
+        {
+          acidAdded,
+          warmedIdeally,
+          concordantCount: concordance.concordantHundredths.length,
+          normalityOk: checkMeasurement(n2Input, {
+            value: normalityFromTitre(
+              spec.n1,
+              concordance.hasTwoConcordant && concordance.meanHundredths !== null
+                ? concordance.meanHundredths
+                : spec.vTrueHundredths,
+              spec.v2Ml,
+            ),
+            unit: 'N',
+            tolerance: 0.0006,
+          }).ok,
+          massOk: checkMeasurement(massInput, {
+            value: massPerLitreFromNormality(
+              normalityFromTitre(
                 spec.n1,
                 concordance.hasTwoConcordant && concordance.meanHundredths !== null
                   ? concordance.meanHundredths
                   : spec.vTrueHundredths,
                 spec.v2Ml,
               ),
-              unit: 'N',
-              tolerance: 0.0006,
-            }).ok,
-            massOk: checkMeasurement(massInput, {
-              value: massPerLitreFromNormality(
-                normalityFromTitre(
-                  spec.n1,
-                  concordance.hasTwoConcordant && concordance.meanHundredths !== null
-                    ? concordance.meanHundredths
-                    : spec.vTrueHundredths,
-                  spec.v2Ml,
-                ),
-                preset.equivalentMass.value,
-              ),
-              unit: 'g/L',
-              tolerance: 0.011,
-            }).ok,
-            endpointQuality:
-              activeLoggedEntries.length === 0
-                ? 'none'
-                : activeLoggedEntries.some((entry) => entry.endpointQuality === 'pale-pink')
-                  ? 'pale-pink'
-                  : activeLoggedEntries.some((entry) => entry.endpointQuality === 'overshoot')
-                    ? 'overshoot'
-                    : activeLoggedEntries.some((entry) => entry.endpointQuality === 'muddy')
-                      ? 'muddy'
-                      : 'none',
-          },
-          preset,
-        )}
-        vivaPrompt={vivaPrompt}
-        vivaSelectedIndex={vivaSelectedIndex}
-        onVivaSelect={setVivaSelectedIndex}
-        submitted={submittedResult !== null}
-        onSubmit={handleSubmitAttempt}
-        highlightSubmit={!isExam && concordance.hasTwoConcordant}
-      />
+              preset.equivalentMass.value,
+            ),
+            unit: 'g/L',
+            tolerance: 0.011,
+          }).ok,
+          endpointQuality:
+            activeLoggedEntries.length === 0
+              ? 'none'
+              : activeLoggedEntries.some((entry) => entry.endpointQuality === 'pale-pink')
+                ? 'pale-pink'
+                : activeLoggedEntries.some((entry) => entry.endpointQuality === 'overshoot')
+                  ? 'overshoot'
+                  : activeLoggedEntries.some((entry) => entry.endpointQuality === 'muddy')
+                    ? 'muddy'
+                    : 'none',
+        },
+        preset,
+      )}
+      vivaPrompt={vivaPrompt}
+      vivaSelectedIndex={vivaSelectedIndex}
+      onVivaSelect={setVivaSelectedIndex}
+      submitted={submittedResult !== null}
+      onSubmit={handleSubmitAttempt}
+      highlightSubmit={!isExam && concordance.hasTwoConcordant}
+      autoOpen={benchStage === 'calculate'}
+    />
+  );
 
-      {/* Post-submit true answer reveal (strictly hidden until Submit Attempt!) */}
-      {submittedResult ? (
-        <section
-          aria-label="Reference values and viva explanation"
-          className="rounded-card border-[2.5px] border-rim bg-elevated p-4 shadow-[0_3px_0_var(--shadow-ink)]"
-        >
-          <h3 className="font-display text-base font-bold text-ink">
-            Reference Values &amp; Viva Explanation
-          </h3>
-          <p className="mt-1 text-xs font-semibold text-ink-2">
-            Standard {preset.titrant.name} N1 ={' '}
-            <strong className="mono-num text-ink">{submittedResult.spec.n1.toFixed(2)} N</strong>
-            {' · '}
-            True endpoint V1 ={' '}
-            <strong className="mono-num text-ink">
-              {formatBuretteReading(submittedResult.spec.vTrueHundredths)} mL
-            </strong>
-            {' · '}
-            {preset.titrand.flaskLabel} N2 ={' '}
-            <strong className="mono-num text-ink">{submittedResult.spec.n2True.toFixed(4)} N</strong>
-            {' · '}
-            Mass per litre ={' '}
-            <strong className="mono-num text-ink">
-              {submittedResult.spec.massPerLitreTrue.toFixed(2)} g/L
-            </strong>
-          </p>
-          <p className="mt-2.5 border-t border-line pt-2 text-xs font-semibold text-ink-2">
-            <strong className="text-ink">Viva:</strong> {submittedResult.vivaPrompt.explanation}
-          </p>
-        </section>
-      ) : null}
+  // Post-submit true answer reveal (strictly hidden until Submit Attempt!)
+  const submittedReveal = submittedResult ? (
+    <section
+      aria-label="Reference values and viva explanation"
+      className="rounded-card border-[2.5px] border-rim bg-elevated p-4 shadow-[0_3px_0_var(--shadow-ink)]"
+    >
+      <h3 className="font-display text-base font-bold text-ink">
+        Reference Values &amp; Viva Explanation
+      </h3>
+      <p className="mt-1 text-xs font-semibold text-ink-2">
+        Standard {preset.titrant.name} N1 ={' '}
+        <strong className="mono-num text-ink">{submittedResult.spec.n1.toFixed(2)} N</strong>
+        {' · '}
+        True endpoint V1 ={' '}
+        <strong className="mono-num text-ink">
+          {formatBuretteReading(submittedResult.spec.vTrueHundredths)} mL
+        </strong>
+        {' · '}
+        {preset.titrand.flaskLabel} N2 ={' '}
+        <strong className="mono-num text-ink">{submittedResult.spec.n2True.toFixed(4)} N</strong>
+        {' · '}
+        Mass per litre ={' '}
+        <strong className="mono-num text-ink">
+          {submittedResult.spec.massPerLitreTrue.toFixed(2)} g/L
+        </strong>
+      </p>
+      <p className="mt-2.5 border-t border-line pt-2 text-xs font-semibold text-ink-2">
+        <strong className="text-ink">Viva:</strong> {submittedResult.vivaPrompt.explanation}
+      </p>
+    </section>
+  ) : null;
+
+  const preGateProps = {
+    checks: preGateChecks,
+    onChecksChange: handleChecksChange,
+    allTicked,
+    complete: preGateComplete,
+    locked: gateLocked,
+    examMode: isExam,
+    timeRemainingSeconds: preGateSeconds,
+    feedback: preGateFeedback,
+    items: preset.preGateItems,
+    titrantName: preset.titrant.name,
+    disabled: readOnly,
+    onStart: handleStartTitration,
+  };
+
+  return (
+    <div
+      className="flex flex-col gap-4"
+      data-titration-apparatus="true"
+      data-bench-stage={benchStage}
+    >
+      {stageRail}
+
+      {benchStage === 'gate' ? (
+        <>
+          {/* Gate stage hero: the 5-minute Principle & Procedure gate; apparatus stays as context. */}
+          <PreGateCard {...preGateProps} />
+          {svgBlock}
+        </>
+      ) : (
+        <>
+          {/* Compact "gate cleared" marker keeps the pre-gate unlock status visible. */}
+          <PreGateCard {...preGateProps} collapsed />
+
+          {benchStage === 'calculate' ? (
+            <>
+              {calculationBlock}
+              {submittedReveal}
+            </>
+          ) : null}
+
+          {/* Main 2D SVG Titration bench + meniscus loupe (loupe hidden on the Gate stage) */}
+          <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
+            {svgBlock}
+            <div className="flex justify-center">{loupeBlock}</div>
+          </div>
+
+          {statusStrip}
+
+          {benchStage === 'setup' ? (
+            setupSection
+          ) : (
+            <>
+              {stopcockPad}
+              {trialPanel}
+              {benchStage === 'titrate' ? (
+                <>
+                  {calculationBlock}
+                  {submittedReveal}
+                </>
+              ) : null}
+            </>
+          )}
+        </>
+      )}
     </div>
   );
 }

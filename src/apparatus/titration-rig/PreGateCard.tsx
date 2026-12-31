@@ -21,6 +21,8 @@ export interface PreGateCardProps {
   /** Titrant name used in the gate description (defaults to che-01 KMnO4). */
   titrantName?: string;
   disabled?: boolean;
+  /** True once the bench has moved past the Gate stage: renders a compact "gate cleared" strip. */
+  collapsed?: boolean;
   onStart: () => void;
 }
 
@@ -48,20 +50,42 @@ export function PreGateCard({
   items = PRE_GATE_ITEMS,
   titrantName = 'KMnO4',
   disabled = false,
+  collapsed = false,
   onStart,
 }: PreGateCardProps) {
   const expired = timeRemainingSeconds <= 0;
   const buttonDisabled = disabled || !allTicked || complete;
 
+  // Gate stage is done: the desk keeps a one-line "gate cleared" marker (same status contract).
+  if (collapsed && complete) {
+    return (
+      <section
+        id="titration-pregate"
+        aria-label="Principle and procedure gate"
+        className="flex flex-wrap items-center justify-between gap-2 rounded-btn border-2 border-rim bg-card px-3 py-2 shadow-[0_2px_0_var(--shadow-ink)]"
+      >
+        <span className="font-display text-xs font-bold text-ink">Principle &amp; Procedure Gate</span>
+        <p
+          role="status"
+          data-pregate-lock="unlocked"
+          className="flex items-center gap-2 rounded-btn border-2 border-rim bg-palm px-3 py-1.5 text-xs font-bold text-[#1A1412]"
+        >
+          <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <span>Gate cleared — the 3 verified gate marks are banked. Nice one!</span>
+        </p>
+      </section>
+    );
+  }
+
   return (
     <section
       id="titration-pregate"
       aria-labelledby="titration-pregate-heading"
-      className="comic-card-soft flex flex-col gap-3 p-4"
+      className="comic-card flex flex-col gap-3 p-4 sm:p-5"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-col gap-1">
-          <h3 id="titration-pregate-heading" className="font-display text-base font-bold text-ink">
+          <h3 id="titration-pregate-heading" className="font-display text-lg font-bold text-ink sm:text-xl">
             Principle &amp; Procedure Gate
           </h3>
           <p className="text-xs font-semibold text-ink-2">
@@ -149,10 +173,11 @@ export function PreGateCard({
         <Button
           id="titration-gate-start"
           variant={allTicked && !complete ? 'primary' : 'secondary'}
-          size="md"
+          size="lg"
           sfx={false}
           disabled={buttonDisabled}
           onClick={onStart}
+          className="w-full sm:w-auto"
         >
           <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
           {complete ? 'Gate Cleared' : 'Start Titration'}

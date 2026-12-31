@@ -84,7 +84,7 @@ export function getLabSummariesBySubject(subject: SubjectId): readonly LabSummar
   return LAB_SUMMARIES.filter((lab) => lab.subject === subject);
 }
 
-/** The four practicals that carry a complete authored workspace from TASK-001. */
+/** The four practicals that carry a complete authored workspace. */
 export const FLAGSHIP_LAB_IDS = [
   'phy-a-01-vernier-callipers',
   'che-01-kmno4-oxalic-titration',

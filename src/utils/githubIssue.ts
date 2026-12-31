@@ -11,7 +11,7 @@ export interface ExamErrorReport {
 
 const MAX_DETAIL_LENGTH = 1200;
 
-/** Builds a pre-filled "Spot an Exam Error" GitHub Issue URL from one central repo slug (DEC-018). */
+/** Builds a pre-filled "Spot an Exam Error" GitHub Issue URL from one central repo slug. */
 export function buildExamErrorIssueUrl(report: ExamErrorReport): string {
   const base = APP_CONFIG.githubRepoUrl.replace(/\/+$/, '') + '/issues/new';
   const title = ('[Exam Error] ' + report.labId + ': ' + report.labTitle).slice(0, 140);

@@ -1,8 +1,8 @@
 /**
  * Slide Info popover (MIT License) — author, license deed and Wikimedia source for every slide,
- * shared by the Virtual Microscope (bot-01/02/03) and the Timed Spotter (TASK-004B).
+ * shared by the Virtual Microscope (bot-01/02/03) and the Timed Spotter (app-timed-spotter).
  *
- * DEC-030 Exam Test guard: while an Exam Test is active the specimen title, species name,
+ * Exam Test spoiler guard: while an Exam Test is active the specimen title, species name,
  * Wikimedia file name and source URL are stripped from the DOM. Author, license and deed stay
  * visible (license attribution is always required); full credits unlock right after submission.
  */

@@ -185,7 +185,7 @@ describe('virtual microscope optical engine', () => {
   });
 });
 
-describe('virtual microscope seeded imperfections (DEC-020)', () => {
+describe('virtual microscope seeded imperfections (Real Lab Mess-Ups)', () => {
   it('produces the same deterministic stream for the same seed', () => {
     const a = seededMicroscopeRng(2026);
     const b = seededMicroscopeRng(2026);
@@ -340,8 +340,8 @@ describe('virtual microscope lab configs and observation validation', () => {
   });
 });
 
-describe('botany catalog honesty (DEC-011)', () => {
-  it('marks only bot-01..03 live while bot-04..10 stay shell-ready', () => {
+describe('botany catalog honesty (marks: null)', () => {
+  it('marks bot-01..04 live while bot-05..10 stay shell-ready', () => {
     type CatalogLab = {
       id: string;
       status: string;
@@ -360,9 +360,16 @@ describe('botany catalog honesty (DEC-011)', () => {
       expect(lab?.apparatusId).toBe('app-virtual-microscope');
       expect(lab?.imperfectionsSupported).toContain('parallaxOffset');
     }
-    const others = catalog.labs.filter((entry) => !(LAB_IDS as readonly string[]).includes(entry.id));
+    const others = catalog.labs.filter(
+      (entry) =>
+        !(LAB_IDS as readonly string[]).includes(entry.id) &&
+        entry.id !== 'bot-04-plant-spotters',
+    );
     expect(others.length).toBeGreaterThan(0);
     for (const lab of others) expect(lab.status).toBe('shell-ready');
+    const spotterLab = catalog.labs.find((entry) => entry.id === 'bot-04-plant-spotters');
+    expect(spotterLab?.status).toBe('live');
+    expect(spotterLab?.marks).toBeNull();
     expect(catalog.rubric.internalSplitStatus).toBe('pending_official_circular_verification');
   });
 

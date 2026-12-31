@@ -1,5 +1,5 @@
 /**
- * Reusable DHSE rubric score engine (TASK-002A shared plumbing).
+ * Reusable DHSE rubric score engine (shared plumbing).
  * Turns raw per-criterion marks into a deterministic, itemised and NaN-free RubricBreakdown
  * that ExamSummaryCard can render directly as chunky score bars.
  */

@@ -1,5 +1,5 @@
 /**
- * Deterministic PRNG helpers (DEC-012).
+ * Deterministic PRNG helpers.
  * Exam Mode unknowns are rolled ONCE per attempt from these helpers — never `Math.random()`
  * inside render bodies — so grading, replay and bug reports are reproducible from the seed.
  */

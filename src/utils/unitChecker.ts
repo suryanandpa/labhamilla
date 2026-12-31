@@ -1,5 +1,5 @@
 /**
- * SI & lab unit checker (TASK-002A shared plumbing).
+ * SI & lab unit checker (shared plumbing).
  * Pure, deterministic helpers used by every apparatus and the Observations panel:
  *   - parses "2.45 cm", "24.5mm", "1.2e-3 m³", "0.05 N", "10 g/L"
  *   - converts within compatible dimensions (length, volume, force, concentration)

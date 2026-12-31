@@ -178,7 +178,7 @@ export function SimulatorPanel({
   onJump,
 }: SimulatorPanelProps) {
   const { tier } = useRoast();
-  // Registry is intentionally empty in TASK-002A; TASK-002B+ registers lazy apparatus modules.
+  // Apparatus modules register themselves lazily via the apparatus registry.
   const lazyApparatus = getLazyApparatus(lab.apparatusId);
   const isLive = Boolean(lazyApparatus);
   const apparatusLabel = getApparatusLabel(lab.apparatusId, COPY.apparatusNone);

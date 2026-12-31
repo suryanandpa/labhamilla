@@ -5,7 +5,7 @@ import { LabBuddy } from '@/components/mascot/LabBuddy';
 import HomePage from '@/pages/HomePage';
 import NotFoundPage from '@/pages/NotFoundPage';
 
-// Subject, Lab and About screens are split into lazy chunks (TASK-001 Section F).
+// Subject, Lab and About screens are split into lazy chunks.
 const SubjectPage = lazy(() => import('@/pages/SubjectPage'));
 const LabPage = lazy(() => import('@/pages/LabPage'));
 const AboutPage = lazy(() => import('@/pages/AboutPage'));

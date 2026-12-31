@@ -225,7 +225,7 @@
       "subject": "chemistry",
       "section": "quantitative",
       "marks": null,
-      "status": "shell-ready",
+      "status": "live",
       "apparatusId": "app-titration-rig",
       "title": "Acidimetry: Strong Acid vs Standard NaOH",
       "shortDescription": "Estimate the Normality and mass per litre of a given strong acid by titrating a pipetted volume against an examiner-supplied standard NaOH solution.",
@@ -289,32 +289,89 @@
       ],
       "graphSchema": null,
       "recordBlueprint": {
+        "aim": "To estimate the Normality and the mass per litre of the given strong acid solution using an examiner-supplied standard sodium hydroxide solution of known Normality.",
         "apparatus": [
           "Burette (50 mL) with stand and clamp",
           "Pipette (20 mL), conical flask, funnel and wash bottle",
           "Examiner-supplied standard NaOH solution (Normality N₂ known)",
           "Given strong acid solution and phenolphthalein indicator"
         ],
+        "principle": "Acidimetry is the titration of an acid solution against a standard alkali solution. A strong acid and a strong base neutralise in equivalent amounts: one equivalent of acid reacts with one equivalent of base, so N₁V₁ = N₂V₂ (acid) = N₃V₃ (base). Phenolphthalein is colourless in acidic solution and turns pale pink in alkaline solution, marking the endpoint. The given acid is pipetted into the conical flask and standard NaOH is run from the burette, so the Normality of the acid is calculated as N_acid = N_NaOH × V_NaOH / V_acid.",
+        "formulas": [
+          "N₁V₁ (acid) = N₂V₂ (NaOH)",
+          "N_acid = N_NaOH × V_NaOH / V_acid",
+          "Mass of acid per litre = N_acid × equivalent mass of the acid (g L⁻¹)"
+        ],
+        "diagramNote": "Sketch the titration assembly: burette clamped vertically above the conical flask on a white tile, pipette and funnel shown separately; label the lower meniscus, stopcock and tile.",
         "procedure": [
           "Rinse and fill the burette with the given standard NaOH solution, remove the air bubble and set the lower meniscus at zero.",
           "Pipette out exactly 20 mL of the given acid into a clean conical flask, add 1–2 drops of phenolphthalein and swirl.",
           "Run NaOH from the burette dropwise with constant swirling until a permanent pale pink colour appears and persists for 30 seconds; note the final reading.",
           "Repeat for at least three concordant readings, find the mean volume of NaOH and calculate the Normality of the acid and its mass per litre."
-        ]
-      }
+        ],
+        "tabularNote": "Tabulate trial number, volume pipetted (mL), initial and final burette readings (mL) and volume of titrant used (mL). Report the mean of concordant values only.",
+        "calculation": "N_acid = N_NaOH × V_NaOH / V_acid (V_acid = 20 mL); mass of HCl per litre = N_acid × 36.5 g L⁻¹.",
+        "result": "Normality of the given solution = ______ N; mass per litre = ______ g L⁻¹."
+      },
+      "vivaBank": [
+        {
+          "id": "che-02-v1",
+          "difficulty": "easy",
+          "question": "Which solution is taken in the burette in this acidimetry titration, and why?",
+          "answer": "Standard NaOH is taken in the burette because it is the examiner-supplied standard of known Normality; the given acid is pipetted into the conical flask. Acidimetry is the titration of an acid against a standard alkali."
+        },
+        {
+          "id": "che-02-v2",
+          "difficulty": "easy",
+          "question": "Why is phenolphthalein a suitable indicator here?",
+          "answer": "Both the acid and NaOH are colourless; phenolphthalein is colourless in acidic medium and turns pale pink in alkaline medium, so the first permanent pale pink marks the endpoint."
+        },
+        {
+          "id": "che-02-v3",
+          "difficulty": "medium",
+          "question": "Why is the burette read at the lower meniscus in this titration?",
+          "answer": "Both solutions are colourless and transparent, so the bottom of the meniscus is seen sharply against the graduation; dark, opaque solutions like KMnO₄ are read at the upper meniscus."
+        },
+        {
+          "id": "che-02-v4",
+          "difficulty": "hard",
+          "question": "20.0 mL of the given acid requires 16.0 mL of 0.1 N NaOH. Find the Normality of the acid and the mass of HCl per litre.",
+          "answer": "N_acid = (0.1 × 16.0) / 20 = 0.08 N; mass per litre = 0.08 × 36.5 = 2.92 g/L."
+        }
+      ],
+      "faultDebugger": [
+        {
+          "id": "che-02-f1",
+          "symptom": "A pink tinge appears but vanishes on swirling — no stable endpoint.",
+          "cause": "A drop adhering to the flask wall, or adding too fast near the endpoint.",
+          "fix": "Wash the flask wall with distilled water, add half-drops, swirl 20–30 s and stop at the first pink that lasts 30 s."
+        },
+        {
+          "id": "che-02-f2",
+          "symptom": "The titre is far larger than expected and the endpoint never comes.",
+          "cause": "Burette not rinsed with the NaOH it holds (diluted by residual water) or an air bubble in the tip.",
+          "fix": "Rinse the burette and pipette with the solutions they will hold, remove the bubble and re-zero at the lower meniscus."
+        },
+        {
+          "id": "che-02-f3",
+          "symptom": "The calculated mass of HCl per litre is wrong by a simple factor.",
+          "cause": "Formula inverted (V_acid / V_NaOH swapped) or the wrong equivalent mass (e.g. 63) used.",
+          "fix": "Use N_acid = N_NaOH × V_NaOH / 20.0 mL and mass/L = N_acid × 36.5 g/eq."
+        }
+      ]
     },
     {
       "id": "che-03-alkalimetry-titration",
       "subject": "chemistry",
       "section": "quantitative",
       "marks": null,
-      "status": "shell-ready",
+      "status": "live",
       "apparatusId": "app-titration-rig",
       "title": "Alkalimetry: Standard HCl vs Given NaOH",
       "shortDescription": "Estimate the Normality and mass per litre of a given sodium hydroxide solution by titrating it against an examiner-supplied standard HCl solution.",
       "aim": "To estimate the Normality and the mass per litre of the given sodium hydroxide solution using an examiner-supplied standard hydrochloric acid solution of known Normality.",
       "principleAndFormula": {
-        "summary": "Alkalimetry is the titration of a base solution against a standard acid solution. In this experiment the given NaOH is pipetted into the conical flask with phenolphthalein and standard HCl is run from the burette. The pink colour disappears completely at the equivalence point because the solution becomes neutral. Since acid and base react in equivalent amounts, N_acid × V_acid = N_base × V_base, and the Normality of NaOH is N_base = N_acid × V_acid / V_base.",
+        "summary": "Alkalimetry is the titration of a base solution against a standard acid solution. In this experiment the given NaOH is pipetted into the conical flask and standard HCl is run from the burette. Methyl orange is added to the NaOH in the flask; it is yellow in alkaline medium and the first permanent orange marks the endpoint (excess acid turns it pink-red); phenolphthalein (pink → colourless) is an accepted alternative. Since acid and base react in equivalent amounts, N_acid × V_acid = N_base × V_base, and the Normality of NaOH is N_base = N_acid × V_acid / V_base.",
         "formulas": [
           "N₁V₁ (HCl) = N₂V₂ (NaOH)",
           "N_NaOH = N_HCl × V_HCl / V_NaOH",
@@ -372,19 +429,76 @@
       ],
       "graphSchema": null,
       "recordBlueprint": {
+        "aim": "To estimate the Normality and the mass per litre of the given sodium hydroxide solution using an examiner-supplied standard hydrochloric acid solution of known Normality.",
         "apparatus": [
           "Burette (50 mL) with stand and clamp",
           "Pipette (20 mL), conical flask, funnel and wash bottle",
           "Examiner-supplied standard HCl solution (Normality N₁ known)",
-          "Given NaOH solution and phenolphthalein indicator"
+          "Given NaOH solution and methyl orange indicator"
         ],
+        "principle": "Alkalimetry is the titration of a base solution against a standard acid solution. In this experiment the given NaOH is pipetted into the conical flask and standard HCl is run from the burette. Methyl orange is added to the NaOH in the flask; it is yellow in alkaline medium and the first permanent orange marks the endpoint (excess acid turns it pink-red); phenolphthalein (pink → colourless) is an accepted alternative. Since acid and base react in equivalent amounts, N_acid × V_acid = N_base × V_base, and the Normality of NaOH is N_base = N_acid × V_acid / V_base.",
+        "formulas": [
+          "N₁V₁ (HCl) = N₂V₂ (NaOH)",
+          "N_NaOH = N_HCl × V_HCl / V_NaOH",
+          "Mass of NaOH per litre = N_NaOH × 40 g L⁻¹"
+        ],
+        "diagramNote": "Sketch the titration assembly: burette clamped vertically above the conical flask on a white tile, pipette and funnel shown separately; label the lower meniscus, stopcock and tile.",
         "procedure": [
           "Rinse and fill the burette with the given standard HCl solution, remove the air bubble and set the lower meniscus at zero.",
-          "Pipette out exactly 20 mL of the given NaOH into a clean conical flask and add 1–2 drops of phenolphthalein; the solution turns pink.",
-          "Run HCl from the burette dropwise with constant swirling until the pink colour just disappears completely; note the final reading.",
+          "Pipette out exactly 20 mL of the given NaOH into a clean conical flask and add 1–2 drops of methyl orange; the solution turns yellow.",
+          "Run HCl from the burette dropwise with constant swirling until the yellow colour just turns permanent orange; note the final reading (lower meniscus).",
           "Repeat for at least three concordant readings, find the mean volume of HCl and calculate the Normality of NaOH and its mass per litre."
-        ]
-      }
+        ],
+        "tabularNote": "Tabulate trial number, volume pipetted (mL), initial and final burette readings (mL) and volume of titrant used (mL). Report the mean of concordant values only.",
+        "calculation": "N_NaOH = N_HCl × V_HCl / V_NaOH (V_NaOH = 20 mL); mass of NaOH per litre = N_NaOH × 40 g L⁻¹.",
+        "result": "Normality of the given solution = ______ N; mass per litre = ______ g L⁻¹."
+      },
+      "vivaBank": [
+        {
+          "id": "che-03-v1",
+          "difficulty": "easy",
+          "question": "What is alkalimetry?",
+          "answer": "The titration of a base solution against a standard acid solution; here standard HCl is run from the burette and the given NaOH is pipetted into the conical flask."
+        },
+        {
+          "id": "che-03-v2",
+          "difficulty": "easy",
+          "question": "Why is methyl orange a suitable indicator for this titration?",
+          "answer": "Methyl orange is yellow in alkaline medium and changes to orange in acidic medium; the sharp yellow → orange change lies within the pH jump of the HCl–NaOH titration, so the first permanent orange marks the endpoint. (Phenolphthalein is also acceptable: pink → colourless.)"
+        },
+        {
+          "id": "che-03-v3",
+          "difficulty": "medium",
+          "question": "The burette contains standard HCl and the flask contains NaOH with methyl orange. What colour change marks the endpoint?",
+          "answer": "The yellow colour of methyl orange in the alkaline flask turns permanent orange at the endpoint; further excess acid turns it pink-red, showing an overshoot."
+        },
+        {
+          "id": "che-03-v4",
+          "difficulty": "hard",
+          "question": "20.0 mL of the given NaOH requires 16.0 mL of 0.1 N HCl. Find the Normality of the NaOH and its mass per litre.",
+          "answer": "N_NaOH = (0.1 × 16.0) / 20 = 0.08 N; mass per litre = 0.08 × 40 = 3.20 g/L."
+        }
+      ],
+      "faultDebugger": [
+        {
+          "id": "che-03-f1",
+          "symptom": "The yellow turns red directly, skipping orange.",
+          "cause": "A stream was used right up to the endpoint (overshoot).",
+          "fix": "Switch to dropwise addition near the endpoint, wash down the wall and take the first permanent orange."
+        },
+        {
+          "id": "che-03-f2",
+          "symptom": "Endpoints differ between trials by more than 0.10 mL.",
+          "cause": "Indicator quantity differs per trial, or the colour is judged without the white tile.",
+          "fix": "Add exactly 1–2 drops each trial, keep the flask on the white tile and repeat for concordant readings."
+        },
+        {
+          "id": "che-03-f3",
+          "symptom": "The Normality of NaOH comes out larger than the standard HCl although volumes say otherwise.",
+          "cause": "Formula inverted, or the upper meniscus was read by mistake.",
+          "fix": "Use N_NaOH = N_HCl × V_HCl / 20.0 mL and read colourless solutions at the LOWER meniscus."
+        }
+      ]
     },
     {
       "id": "che-04-salt-analysis",

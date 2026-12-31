@@ -3,9 +3,9 @@
  * the UI, the baby-steps coach and the Vitest suite.
  *
  * - Objectives 10× / 40× / 100× with progressively tighter focus tolerance and heavier coarse/fine weights.
- * - Coarse (0–100), fine (−10..+10) and brightness (65–135 %) with seeded Real Lab Mess-Ups (DEC-020).
+ * - Coarse (0–100), fine (−10..+10) and brightness (65–135 %) with seeded Real Lab Mess-Ups.
  * - Stage pan clamped to ±PAN_LIMIT.
- * - Honest Botany scoring (DEC-011): the catalog has `marks: null` and an unverified internal split,
+ * - Honest Botany scoring: the catalog has `marks: null` and an unverified internal split,
  *   so the attempt is graded only against a 4-checkpoint PRACTICE READINESS rubric (1 pt each).
  *   Every output number is finite: no NaN%, no 0/0, and no invented DHSE sub-marks.
  */
@@ -201,7 +201,7 @@ export function bubbleSpec(seed: number): BubbleSpec {
 /**
  * Starting bench state. Clean (ideal focus + brightness 100 %) unless Real Lab Mess-Ups is ON,
  * in which case coarse/fine focus, brightness and stage pan start drifted and a coverslip air
- * bubble sits in the field (DEC-020). Purely seed-deterministic via mulberry32 only.
+ * bubble sits in the field. Purely seed-deterministic via mulberry32 only.
  */
 export function initialMicroscopeState(
   seed: number,
@@ -604,7 +604,7 @@ export function hasAnyObservationValue(values: Readonly<Record<string, ReadingVa
   return Object.values(values).some((value) => asText(value).length > 0);
 }
 
-/* --------------------- Practice readiness rubric (DEC-011) --------------------- */
+/* --------------------- Practice readiness rubric (marks: null) --------------------- */
 
 /**
  * Botany catalog has `marks: null` on every criterion and `internalSplitStatus:

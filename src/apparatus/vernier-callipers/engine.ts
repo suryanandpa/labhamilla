@@ -1,5 +1,5 @@
 /**
- * Pure Vernier Callipers physics & grading engine (TASK-002B, MIT License).
+ * Pure Vernier Callipers physics & grading engine (MIT License).
  *
  * Zero React imports, zero Math.random(), zero float drift:
  *   - 1 MSD = 0.1 cm, 10 VSD = 9 MSD -> LC = 0.01 cm

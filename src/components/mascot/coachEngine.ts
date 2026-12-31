@@ -1,5 +1,5 @@
 /**
- * Pure baby-steps coach engine (TASK-002A shared plumbing).
+ * Pure baby-steps coach engine (shared plumbing).
  *
  * Any apparatus declares a linear list of micro-steps (English + Latin-script Manglish,
  * 3-tier Roast Dial copy), an optional targetId to highlight, clue escalation, common-mistake

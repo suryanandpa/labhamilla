@@ -1,8 +1,8 @@
 # Attribution & Third-Party Licenses
 
 Labhamilla follows a dual-license model:
-- **Source code (`src/` and tooling):** MIT License
-- **Educational content (`data/syllabus/`, `docs/`, original diagrams, viva banks):** CC BY-SA 4.0
+- **Source code (`src/` and tooling):** MIT License — see [LICENSE](./LICENSE)
+- **Educational content (`data/syllabus/`, `docs/`, original diagrams, viva banks):** CC BY-SA 4.0 — see [LICENSE-CONTENT](./LICENSE-CONTENT)
 
 Every external library, font, icon pack, SVG, micrograph, or 3D model bundled in or copied into `project/` is recorded below.
 
@@ -15,7 +15,7 @@ Every external library, font, icon pack, SVG, micrograph, or 3D model bundled in
 | `react-router-dom` | 7.18.8 | MIT | npm | Client-side HashRouter | 2026-12-29 |
 | `lucide-react` | 1.96.0 | ISC | npm | Stroke UI icon set | 2026-12-29 |
 
-*(Removed in `TASK-001B` / `TASK-001C`: `i18next`, `react-i18next`, `@fontsource/inter`, `@fontsource/noto-sans-malayalam`, `@fontsource/ibm-plex-sans`.)*
+*(Earlier foundation builds removed `i18next`, `react-i18next`, `@fontsource/inter`, `@fontsource/noto-sans-malayalam` and `@fontsource/ibm-plex-sans`; the app ships English + Latin-script Manglish only.)*
 
 ## Build & Development Tooling (Not Shipped in App Bundle)
 
@@ -40,28 +40,45 @@ Every external library, font, icon pack, SVG, micrograph, or 3D model bundled in
 
 ## Visual & Audio Assets (Original & Verified Open-Licensed)
 
+### Original Assets
+
 | Asset Path | Title | Author / Source | License | Verified Date |
 | --- | --- | --- | --- | --- |
 | `public/favicon.svg`, `public/icon-192.png`, `public/icon-512.png`, `public/icon-maskable-512.png`, `public/apple-touch-icon.png` | Labhamilla warm cartoon flask icons | Original mark generated locally | MIT | 2026-12-30 |
 | `src/components/mascot/LabBuddy.tsx` | Lab Buddy inline SVG mascot | Original procedural 2D vector puppet | MIT / CC BY-SA 4.0 | 2026-12-30 |
 | `src/utils/sfx.ts` | Procedural Web Audio comic SFX | Synthesized locally (0 KB downloaded audio) | MIT | 2026-12-30 |
-| `assets/micrographs/mitosis-onion-stages-overview.webp` | Onion root tip mitosis stages | Doc. RNDr. Josef Reischig, CSc. (Wikimedia Commons) | CC BY-SA 3.0 | 2026-12-30 |
-| `assets/micrographs/mitosis-onion-metaphase.webp` | Onion root tip metaphase | Doc. RNDr. Josef Reischig, CSc. (Wikimedia Commons) | CC BY-SA 3.0 | 2026-12-30 |
-| `assets/micrographs/mitosis-onion-root-tip-ls.webp` | Onion root tip L.S. mitosis | Norbert Nagel (Wikimedia Commons) | CC BY-SA 4.0 | 2026-12-30 |
-| `assets/micrographs/mitosis-onion-telophase.webp` | Onion root tip telophase | Dr. phil.nat Thomas Geier (Wikimedia Commons) | CC BY-SA 3.0 | 2026-12-30 |
-| `assets/micrographs/dicot-stem-helianthus-ts.webp` | Young *Helianthus* dicot stem T.S. | Berkshire Community College Bioscience Image Library | CC0 | 2026-12-30 |
-| `assets/micrographs/monocot-stem-zea-ts.webp` | *Zea* monocot stem T.S. | Berkshire Community College Bioscience Image Library | CC0 | 2026-12-30 |
-| `assets/micrographs/monocot-stem-vascular-bundle.webp` | *Zea* monocot vascular bundle | Berkshire Community College Bioscience Image Library | CC0 | 2026-12-30 |
-| `assets/micrographs/dicot-root-ranunculus-ts.webp` | Mature *Ranunculus* dicot root T.S. | Berkshire Community College Bioscience Image Library | CC0 | 2026-12-30 |
-| `assets/micrographs/monocot-root-zea-ts.webp` | *Zea* monocot prop root T.S. | Berkshire Community College Bioscience Image Library | CC0 | 2026-12-30 |
-| `assets/micrographs/anther-cs-lilium-40x.webp` | *Lilium* anther C.S. (40×) | John Alan Elson (Wikimedia Commons) | CC BY-SA 4.0 | 2026-12-30 |
-| `assets/micrographs/spotter-oscillatoria.webp` | *Oscillatoria* micrograph | Nbnidhi (Wikimedia Commons) | CC BY 4.0 | 2026-12-30 |
-| `assets/micrographs/spotter-rhizopus.webp` | *Rhizopus* sporangium (400×) | Arpitoon (Wikimedia Commons) | CC0 | 2026-12-30 |
-| `assets/micrographs/spotter-spirogyra.webp` | *Spirogyra* micrograph | Wiedehopf20 (Wikimedia Commons) | CC BY-SA 4.0 | 2026-12-30 |
-| `assets/micrographs/spotter-agaricus.webp` | *Agaricus campestris* | Accuruss (Wikimedia Commons) | CC BY-SA 4.0 | 2026-12-30 |
-| `assets/micrographs/spotter-lichen-parmelia.webp` | Foliose lichen (*Parmelia*) | Jason Hollinger (Wikimedia Commons) | CC BY-SA 3.0 | 2026-12-30 |
-| `assets/micrographs/spotter-pinus-cones.webp` | *Pinus* male & female cones | Menchi (Wikimedia Commons) | CC BY-SA 3.0 | 2026-12-30 |
-| `assets/svgs/prop-conical-flask.svg`, `prop-reagent-bottle.svg`, `prop-pipette.svg`, `prop-microscope.svg` | Static lab glassware & microscope icons | DataBase Center for Life Science (DBCLS) (Wikimedia Commons) | CC BY 4.0 | 2026-12-30 |
+
+### Micrographs (`assets/micrographs/`)
+
+| Asset Path | Title | Author | License | License Deed | Source URL | Verified Date |
+| --- | --- | --- | --- | --- | --- | --- |
+| `assets/micrographs/mitosis-onion-stages-overview.webp` | Onion root tip mitosis stages | Doc. RNDr. Josef Reischig, CSc. | CC BY-SA 3.0 | https://creativecommons.org/licenses/by-sa/3.0/ | https://commons.wikimedia.org/wiki/File:Mitosis_(261_13)_Pressed;_root_meristem_of_onion_(cells_in_prophase,_metaphase,_anaphase,_telophase).jpg | 2026-12-30 |
+| `assets/micrographs/mitosis-onion-metaphase.webp` | Onion root tip metaphase | Doc. RNDr. Josef Reischig, CSc. | CC BY-SA 3.0 | https://creativecommons.org/licenses/by-sa/3.0/ | https://commons.wikimedia.org/wiki/File:Metaphase_(261_04)_Pressed;_meristem_of_root;_onion.jpg | 2026-12-30 |
+| `assets/micrographs/mitosis-onion-root-tip-ls.webp` | Onion root tip L.S. mitosis | Norbert Nagel | CC BY-SA 4.0 | https://creativecommons.org/licenses/by-sa/4.0/ | https://commons.wikimedia.org/wiki/File:Mitosis_in_a_longitudinal_section_of_an_onion_root_tip_(Allium_cepa).jpg | 2026-12-30 |
+| `assets/micrographs/mitosis-onion-telophase.webp` | Onion root tip telophase | Dr. phil.nat Thomas Geier | CC BY-SA 3.0 | https://creativecommons.org/licenses/by-sa/3.0/ | https://commons.wikimedia.org/wiki/File:Allium-Mitose10-DM100x_BL28.jpg | 2026-12-30 |
+| `assets/micrographs/dicot-stem-helianthus-ts.webp` | Young *Helianthus* dicot stem T.S. | Berkshire Community College Bioscience Image Library | CC0 | https://creativecommons.org/publicdomain/zero/1.0/ | https://commons.wikimedia.org/wiki/File:Herbaceous_Dicot_Stem_Young_Helianthus_(34731656652).jpg | 2026-12-30 |
+| `assets/micrographs/monocot-stem-zea-ts.webp` | *Zea* monocot stem T.S. | Berkshire Community College Bioscience Image Library | CC0 | https://creativecommons.org/publicdomain/zero/1.0/ | https://commons.wikimedia.org/wiki/File:Monocot_Stem_Zea_(34877702935).jpg | 2026-12-30 |
+| `assets/micrographs/monocot-stem-vascular-bundle.webp` | *Zea* monocot vascular bundle | Berkshire Community College Bioscience Image Library | CC0 | https://creativecommons.org/publicdomain/zero/1.0/ | https://commons.wikimedia.org/wiki/File:Monocot_Stem_Vascular_Bundle_in_Zea_(35716061792).jpg | 2026-12-30 |
+| `assets/micrographs/dicot-root-ranunculus-ts.webp` | Mature *Ranunculus* dicot root T.S. | Berkshire Community College Bioscience Image Library | CC0 | https://creativecommons.org/publicdomain/zero/1.0/ | https://commons.wikimedia.org/wiki/File:Herbaceous_Dicot_Root_Mature_Ranunculus_(35613584240).jpg | 2026-12-30 |
+| `assets/micrographs/monocot-root-zea-ts.webp` | *Zea* monocot prop root T.S. | Berkshire Community College Bioscience Image Library | CC0 | https://creativecommons.org/publicdomain/zero/1.0/ | https://commons.wikimedia.org/wiki/File:Monocot_Root_Zea_Prop_Root_(36008663116).jpg | 2026-12-30 |
+| `assets/micrographs/anther-cs-lilium-40x.webp` | *Lilium* anther C.S. (40×) | John Alan Elson | CC BY-SA 4.0 | https://creativecommons.org/licenses/by-sa/4.0/ | https://commons.wikimedia.org/wiki/File:LilliumAnthercs40x1.jpg | 2026-12-30 |
+| `assets/micrographs/spotter-oscillatoria.webp` | *Oscillatoria* micrograph | Nbnidhi | CC BY 4.0 | https://creativecommons.org/licenses/by/4.0/ | https://commons.wikimedia.org/wiki/File:Oscillatoria_under_a_microscope.jpg | 2026-12-30 |
+| `assets/micrographs/spotter-rhizopus.webp` | *Rhizopus* sporangium (400×) | Arpitoon | CC0 | https://creativecommons.org/publicdomain/zero/1.0/ | https://commons.wikimedia.org/wiki/File:Sporangium_and_sporangiophore_of_Rhizopus_%E2%80%93_400x.jpg | 2026-12-30 |
+| `assets/micrographs/spotter-spirogyra.webp` | *Spirogyra* micrograph | Wiedehopf20 | CC BY-SA 4.0 | https://creativecommons.org/licenses/by-sa/4.0/ | https://commons.wikimedia.org/wiki/File:The_freshwater_alga_Spirogyra.jpg | 2026-12-30 |
+| `assets/micrographs/spotter-agaricus.webp` | *Agaricus campestris* | Accuruss | CC BY-SA 4.0 | https://creativecommons.org/licenses/by-sa/4.0/ | https://commons.wikimedia.org/wiki/File:Agaricus_campestris_IMG_20200907_132426.jpg | 2026-12-30 |
+| `assets/micrographs/spotter-lichen-parmelia.webp` | Foliose lichen (*Parmelia*) | Jason Hollinger | CC BY-SA 3.0 | https://creativecommons.org/licenses/by-sa/3.0/ | https://commons.wikimedia.org/wiki/File:Parmelia_barrenoae_94062.jpg | 2026-12-30 |
+| `assets/micrographs/spotter-pinus-cones.webp` | *Pinus* male & female cones | Menchi | CC BY-SA 3.0 | https://creativecommons.org/licenses/by-sa/3.0/ | https://commons.wikimedia.org/wiki/File:Pine_cones,_male_and_female.jpg | 2026-12-30 |
+
+### Static Lab Glassware Icons (`assets/svgs/`)
+
+| Asset Path | Title | Author | License | License Deed | Source URL | Verified Date |
+| --- | --- | --- | --- | --- | --- | --- |
+| `assets/svgs/prop-conical-flask.svg` | Erlenmeyer (conical) flask icon | DataBase Center for Life Science (DBCLS) | CC BY 4.0 | https://creativecommons.org/licenses/by/4.0/ | https://commons.wikimedia.org/wiki/File:202002_Laboratory_instrument_erlenmeyer_flask.svg | 2026-12-30 |
+| `assets/svgs/prop-reagent-bottle.svg` | Reagent bottle icon | DataBase Center for Life Science (DBCLS) | CC BY 4.0 | https://creativecommons.org/licenses/by/4.0/ | https://commons.wikimedia.org/wiki/File:202003_Laboratory_instrument_reagent_bottle.svg | 2026-12-30 |
+| `assets/svgs/prop-pipette.svg` | Pipette icon | DataBase Center for Life Science (DBCLS) | CC BY 4.0 | https://creativecommons.org/licenses/by/4.0/ | https://commons.wikimedia.org/wiki/File:202208_komagome-pipette-1.svg | 2026-12-30 |
+| `assets/svgs/prop-microscope.svg` | Compound microscope icon | DataBase Center for Life Science (DBCLS) | CC BY 4.0 | https://creativecommons.org/licenses/by/4.0/ | https://commons.wikimedia.org/wiki/File:202002_Laboratory_instrument_microscope.svg | 2026-12-30 |
+
+> **Attribution in app:** Author, license deed link and source URL for each micrograph are stored in `src/apparatus/biology-shared/slideManifest.ts` and shown in the Slide Info panel. Micrographs are real stained specimens and are the only assets that may naturally contain blue/violet dyes; all UI chrome remains warm and zero-blue.
 
 ## Architectural References (Code NOT Copied)
 

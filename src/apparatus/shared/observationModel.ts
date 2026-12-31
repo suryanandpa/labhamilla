@@ -1,5 +1,5 @@
 /**
- * Typed live observation record-sheet state model (TASK-002A shared plumbing).
+ * Typed live observation record-sheet state model (shared plumbing).
  * Pure, deterministic helpers that let any apparatus push live readings into structured rows,
  * flag out-of-range values, compute derived columns, calculate per-column numeric stats, and reset.
  */

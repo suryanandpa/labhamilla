@@ -106,7 +106,7 @@ export function LabWorkspace({ lab, catalog }: { lab: LabDefinition; catalog: Su
   const [demoStep, setDemoStep] = useState(0);
   // Watch How state reported by the live apparatus (frame count, captions, current frame).
   const [autoDemoState, setAutoDemoState] = useState<AutoDemoState | null>(null);
-  // DEC-020: Exam Test defaults clean (false) unless the student explicitly opts in.
+  // Exam Test defaults clean (false) unless the student explicitly opts in.
   const [examMessUpsOn, setExamMessUpsOn] = useState(false);
   const [resetSignal, setResetSignal] = useState(0);
   const [submission, setSubmission] = useState<AttemptSubmission | null>(null);
@@ -404,9 +404,11 @@ export function LabWorkspace({ lab, catalog }: { lab: LabDefinition; catalog: Su
           <h1 className="max-w-[28ch] font-display text-[clamp(1.75rem,3.4vw,2.5rem)] font-bold leading-[1.05] text-ink">
             {lab.title}
           </h1>
-          <p className="mt-2 max-w-[68ch] text-[15px] font-semibold leading-relaxed text-ink-2 sm:text-base">
-            {lab.shortDescription}
-          </p>
+          {isExam && submission === null ? null : (
+            <p className="mt-2 max-w-[68ch] text-[15px] font-semibold leading-relaxed text-ink-2 sm:text-base">
+              {lab.shortDescription}
+            </p>
+          )}
         </div>
 
         {lab.status !== 'live' ? (

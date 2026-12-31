@@ -38,7 +38,7 @@ export function registerApparatus(registration: ApparatusRegistration): void {
   lazyCache.delete(registration.id);
 }
 
-/** Removes a registration (used by tests to restore the empty TASK-002A state). */
+/** Removes a registration (used by tests to restore the empty registry state). */
 export function unregisterApparatus(id: string): void {
   registrations.delete(id);
   lazyCache.delete(id);
@@ -103,4 +103,12 @@ registerApparatus({
   description:
     'Interactive 2D SVG compound microscope with real open-licensed micrographs, 10x/40x/100x objectives, seeded focus drift and a 4-checkpoint Botany practice readiness rubric.',
   loader: () => import('./virtual-microscope/VirtualMicroscope'),
+});
+
+registerApparatus({
+  id: 'app-timed-spotter',
+  name: 'Timed Spotter Stage',
+  description:
+    'Timed plant spotter deck with real open-licensed micrographs, seeded card and option shuffles, 90s practice / 120s exam station timers and a 4-checkpoint Botany practice readiness rubric.',
+  loader: () => import('./timed-spotter/TimedSpotter'),
 });

@@ -13,11 +13,10 @@ import { CalculationForm } from './CalculationForm';
 import { MeniscusLoupe } from './MeniscusLoupe';
 import { PreGateCard } from './PreGateCard';
 import { TitrationSvg } from './TitrationSvg';
-import { TITRATION_COACH_STEPS, TITRATION_DEMO_FRAMES } from './titrationCoachSteps';
+import { coachStepsFor, demoFramesFor } from './titrationCoachSteps';
+import { getTitrationPreset } from './titrationPresets';
 import {
   COLD_MAX_C,
-  EMPTY_PRE_GATE_CHECKS,
-  FLASK_STATE_LABELS,
   PIPETTE_VOLUME_ML,
   PRE_GATE_SECONDS,
   WARM_IDEAL_MAX_C,
@@ -29,6 +28,7 @@ import {
   buildReadinessChecklist,
   clampBurette,
   deriveFlaskState,
+  emptyPreGateChecksFor,
   formatBuretteReading,
   generateTitrationSpec,
   gradeTitrationAttempt,
@@ -103,18 +103,23 @@ function TitrationRigInner({
 }: ApparatusContract) {
   const isExam = mode === 'exam';
   const isDemo = mode === 'auto-demo';
+  const preset = useMemo(() => getTitrationPreset(labId), [labId]);
+  const coachSteps = useMemo(() => coachStepsFor(preset), [preset]);
+  const demoFrames = useMemo(() => demoFramesFor(preset), [preset]);
 
-  const spec = useMemo(() => generateTitrationSpec(seed, mode), [seed, mode]);
-  const vivaPrompt = useMemo(() => pickTitrationViva(seed, mode), [seed, mode]);
+  const spec = useMemo(() => generateTitrationSpec(seed, mode, preset), [seed, mode, preset]);
+  const vivaPrompt = useMemo(() => pickTitrationViva(seed, mode, preset), [seed, mode, preset]);
 
   const coach = useCoachEngine({
-    steps: TITRATION_COACH_STEPS,
+    steps: coachSteps,
     mode,
     playSound: !isExam,
   });
 
   /* ------------------------------ Pre-gate ------------------------------ */
-  const [preGateChecks, setPreGateChecks] = useState<PreGateChecks>(EMPTY_PRE_GATE_CHECKS);
+  const [preGateChecks, setPreGateChecks] = useState<PreGateChecks>(() =>
+    emptyPreGateChecksFor(preset),
+  );
   const [preGateComplete, setPreGateComplete] = useState(false);
   const [preGateFeedback, setPreGateFeedback] = useState<Feedback>(null);
   const [preGateSeconds, setPreGateSeconds] = useState(PRE_GATE_SECONDS);
@@ -127,7 +132,7 @@ function TitrationRigInner({
   const [oxalicAdded, setOxalicAdded] = useState(false);
   const [acidAdded, setAcidAdded] = useState(false);
   const [temperatureC, setTemperatureC] = useState(INITIAL_TEMPERATURE_C);
-  const [warmedIdeally, setWarmedIdeally] = useState(false);
+  const [warmedIdeally, setWarmedIdeally] = useState(!preset.requiresWarmth);
   const [swirled, setSwirled] = useState(true);
   const [slowSwirlPending, setSlowSwirlPending] = useState(false);
   const [dispense, setDispense] = useState<{ kind: 'none' | 'drop' | 'stream'; nonce: number }>({
@@ -156,8 +161,13 @@ function TitrationRigInner({
   const setupAnnouncedRef = useRef(false);
 
   /* ------------------------ Watch How (controlled) ---------------------- */
-  const clampedDemoIndex = Math.min(Math.max(0, demoStepIndex), TITRATION_DEMO_FRAMES.length - 1);
-  const demoFrame = TITRATION_DEMO_FRAMES[clampedDemoIndex] ?? TITRATION_DEMO_FRAMES[0];
+  const clampedDemoIndex = Math.min(Math.max(0, demoStepIndex), demoFrames.length - 1);
+  const demoFrame = demoFrames[clampedDemoIndex] ?? demoFrames[0];
+
+  const flashTitle = preset.ui.flashTitle;
+  const endpointShort = preset.ui.endpointShort;
+  const endpointLower = preset.indicator.endpointLabel.toLowerCase();
+  const overshootLower = preset.indicator.overshootLabel.toLowerCase();
 
   const effectiveBuretteFilled = isDemo ? demoFrame.buretteFilled : buretteFilled;
   const effectiveBubbleRemoved = isDemo ? demoFrame.bubbleRemoved : bubbleRemoved;
@@ -174,20 +184,26 @@ function TitrationRigInner({
 
   const flaskState: FlaskState = isDemo
     ? (demoFrame.flaskStateOverride ??
-      deriveFlaskState({
-        deliveredHundredths: demoFrame.deliveredHundredths,
-        vTrueHundredths: spec.vTrueHundredths,
-        acidAdded: demoFrame.acidAdded,
-        temperatureC: demoFrame.temperatureC,
-        swirled: demoFrame.swirled,
-      }))
-    : deriveFlaskState({
-        deliveredHundredths,
-        vTrueHundredths: spec.vTrueHundredths,
-        acidAdded,
-        temperatureC,
-        swirled,
-      });
+      deriveFlaskState(
+        {
+          deliveredHundredths: demoFrame.deliveredHundredths,
+          vTrueHundredths: spec.vTrueHundredths,
+          acidAdded: demoFrame.acidAdded,
+          temperatureC: demoFrame.temperatureC,
+          swirled: demoFrame.swirled,
+        },
+        preset,
+      ))
+    : deriveFlaskState(
+        {
+          deliveredHundredths,
+          vTrueHundredths: spec.vTrueHundredths,
+          acidAdded,
+          temperatureC,
+          swirled,
+        },
+        preset,
+      );
 
   const parallaxEnabled = imperfections.parallaxOffset && !isDemo;
   const effectiveEyeAngleDeg = parallaxEnabled ? eyeAngleDeg : 0;
@@ -208,11 +224,11 @@ function TitrationRigInner({
     if (!isDemo) return;
     onAutoDemoStateChange?.({
       stepIndex: clampedDemoIndex,
-      totalSteps: TITRATION_DEMO_FRAMES.length,
+      totalSteps: demoFrames.length,
       caption: demoFrame.caption,
-      finished: clampedDemoIndex >= TITRATION_DEMO_FRAMES.length - 1,
+      finished: clampedDemoIndex >= demoFrames.length - 1,
     });
-  }, [isDemo, clampedDemoIndex, demoFrame, onAutoDemoStateChange]);
+  }, [isDemo, clampedDemoIndex, demoFrame, demoFrames, onAutoDemoStateChange]);
 
   // Frame-change feedback only; bench values already come from demoStepIndex during render.
   const prevDemoStepRef = useRef(clampedDemoIndex);
@@ -253,26 +269,28 @@ function TitrationRigInner({
     [activeLoggedEntries],
   );
 
-  const allTicked = isPreGateComplete(preGateChecks);
+  const allTicked = isPreGateComplete(preGateChecks, preset);
   const gateLocked = isExam && !preGateComplete;
 
   const announceSetupIfReady = useCallback(
     (snapshot: SetupSnapshot) => {
       if (isDemo || setupAnnouncedRef.current) return;
+      const warmReady = !preset.requiresWarmth
+        ? true
+        : snapshot.temperatureC >= WARM_IDEAL_MIN_C && snapshot.temperatureC <= WARM_IDEAL_MAX_C;
       const ready =
         snapshot.buretteFilled &&
         snapshot.bubbleRemoved &&
         snapshot.oxalicAdded &&
         snapshot.acidAdded &&
-        snapshot.temperatureC >= WARM_IDEAL_MIN_C &&
-        snapshot.temperatureC <= WARM_IDEAL_MAX_C;
+        warmReady;
       if (!ready) return;
       setupAnnouncedRef.current = true;
       onActionEvent('setup_complete');
       onCoachEvent('setup_complete');
       if (!isExam) coach.reportAction('setup_complete');
     },
-    [isDemo, isExam, onActionEvent, onCoachEvent, coach],
+    [isDemo, isExam, onActionEvent, onCoachEvent, coach, preset],
   );
 
   const announceEndpointOnce = useCallback(() => {
@@ -319,7 +337,7 @@ function TitrationRigInner({
     setOxalicAdded(false);
     setAcidAdded(false);
     setTemperatureC(INITIAL_TEMPERATURE_C);
-    setWarmedIdeally(false);
+    setWarmedIdeally(!preset.requiresWarmth);
     setSwirled(true);
     setSlowSwirlPending(false);
     setDispense({ kind: 'none', nonce: 0 });
@@ -345,7 +363,7 @@ function TitrationRigInner({
     setSwirled(true);
     setSlowSwirlPending(false);
     setBenchFeedback(
-      isExam ? null : { tone: 'ok', text: '20.0 mL of oxalic acid pipetted into the clean flask.' },
+      isExam ? null : { tone: 'ok', text: preset.ui.pipetteFeedback },
     );
     playSfx('water-plop');
     announceSetupIfReady({
@@ -361,7 +379,7 @@ function TitrationRigInner({
     if (isDemo) return;
     setAcidAdded(true);
     setBenchFeedback(
-      isExam ? null : { tone: 'ok', text: '~10 mL dilute H2SO4 added — acidic medium ready.' },
+      isExam ? null : { tone: 'ok', text: preset.ui.mediumFeedback },
     );
     playSfx('water-plop');
     announceSetupIfReady({
@@ -374,7 +392,7 @@ function TitrationRigInner({
   };
 
   const handleWarmFlask = () => {
-    if (isDemo) return;
+    if (isDemo || !preset.requiresWarmth) return;
     const nextTemp = WARM_TARGET_C;
     setTemperatureC(nextTemp);
     const idealNow = oxalicAdded && acidAdded;
@@ -407,7 +425,7 @@ function TitrationRigInner({
     if (!oxalicAdded) {
       playSfx('alla-thud');
       if (!isExam) {
-        setBenchFeedback({ tone: 'bad', text: 'Nothing to swirl yet — pipette 20 mL oxalic acid first.' });
+        setBenchFeedback({ tone: 'bad', text: preset.ui.swirlEmptyFeedback });
       }
       return;
     }
@@ -415,13 +433,13 @@ function TitrationRigInner({
       setSlowSwirlPending(false);
       setSwirled(true);
     } else if (imperfections.reactionDelay && temperatureC < WARM_IDEAL_MIN_C && !swirled) {
-      // DEC-020 reactionDelay: lukewarm drops fade slowly, so one swirl is not enough yet.
+      // Real Lab Mess-Ups reactionDelay: slow equilibration, so one swirl is not enough yet.
       setSlowSwirlPending(true);
       playSfx('pop-bubble');
       if (!isExam) {
         setBenchFeedback({
           tone: 'bad',
-          text: 'Reaction is slow in a lukewarm flask — swirl again (warm to 60-70 C).',
+          text: preset.ui.slowSwirlFeedback,
         });
       }
       return;
@@ -430,18 +448,24 @@ function TitrationRigInner({
       setSwirled(true);
     }
 
-    const nextState = deriveFlaskState({
-      deliveredHundredths,
-      vTrueHundredths: spec.vTrueHundredths,
-      acidAdded,
-      temperatureC,
-      swirled: true,
-    });
+    const nextState = deriveFlaskState(
+      {
+        deliveredHundredths,
+        vTrueHundredths: spec.vTrueHundredths,
+        acidAdded,
+        temperatureC,
+        swirled: true,
+      },
+      preset,
+    );
 
     if (nextState === 'pale-pink') {
       playSfx('ding-sparkle');
       if (!isExam) {
-        setBenchFeedback({ tone: 'ok', text: 'Permanent pale pink! That is the endpoint — log this trial.' });
+        setBenchFeedback({
+          tone: 'ok',
+          text: preset.indicator.endpointLabel + '! That is the endpoint — log this trial.',
+        });
       }
       announceEndpointOnce();
     } else {
@@ -449,12 +473,35 @@ function TitrationRigInner({
       if (!isExam) {
         setBenchFeedback(
           nextState === 'colourless'
-            ? { tone: 'ok', text: 'Swirled. The transient pink vanished — keep adding KMnO4 slowly.' }
+            ? {
+                tone: 'ok',
+                text:
+                  'Swirled. The transient ' +
+                  preset.ui.flashWord +
+                  ' vanished — keep adding ' +
+                  preset.titrant.name +
+                  ' slowly.',
+              }
             : nextState === 'muddy-brown'
-              ? { tone: 'bad', text: 'Muddy brown MnO2! Check dilute H2SO4 and temperature, then discard & repeat.' }
+              ? {
+                  tone: 'bad',
+                  text: preset.requiresWarmth
+                    ? 'Muddy brown MnO2! Check dilute H2SO4 and temperature, then discard & repeat.'
+                    : 'Muddy brown! Discard this trial and repeat.',
+                }
               : nextState === 'overshoot-magenta'
-                ? { tone: 'bad', text: 'Deep magenta — overshot! Discard this trial and repeat.' }
-                : { tone: 'bad', text: 'Pink flash is still there — swirl until it fades or stays pale pink.' },
+                ? {
+                    tone: 'bad',
+                    text: preset.indicator.overshootLabel + ' — overshot! Discard this trial and repeat.',
+                  }
+                : {
+                    tone: 'bad',
+                    text:
+                      flashTitle +
+                      ' is still there — swirl until it fades or stays ' +
+                      endpointShort +
+                      '.',
+                  },
         );
       }
     }
@@ -508,13 +555,16 @@ function TitrationRigInner({
     setSlowSwirlPending(false);
     playSfx('water-plop');
 
-    const nextState = deriveFlaskState({
-      deliveredHundredths: nextDelivered,
-      vTrueHundredths: spec.vTrueHundredths,
-      acidAdded,
-      temperatureC,
-      swirled: false,
-    });
+    const nextState = deriveFlaskState(
+      {
+        deliveredHundredths: nextDelivered,
+        vTrueHundredths: spec.vTrueHundredths,
+        acidAdded,
+        temperatureC,
+        swirled: false,
+      },
+      preset,
+    );
 
     if (nextState === 'muddy-brown') {
       playSfx('coconut-bonk');
@@ -536,7 +586,12 @@ function TitrationRigInner({
         coach.reportMistake('overshot');
         setBenchFeedback({
           tone: 'bad',
-          text: 'Overshot to deep magenta! The endpoint was the first permanent pale pink. Discard & repeat.',
+          text:
+            'Overshot to ' +
+            overshootLower +
+            '! The endpoint was the first ' +
+            endpointLower +
+            '. Discard & repeat.',
         });
       }
     } else if (!isExam) {
@@ -544,7 +599,7 @@ function TitrationRigInner({
         sticky.stickyFired
           ? { tone: 'bad', text: 'Sticky stopcock! An extra drop slipped out — swirl and watch the colour.' }
           : nextState === 'transient-pink'
-            ? { tone: 'ok', text: 'Pink flash near the endpoint — swirl the flask to check if it fades.' }
+            ? { tone: 'ok', text: flashTitle + ' near the endpoint — swirl the flask to check if it fades.' }
             : null,
       );
     }
@@ -556,7 +611,7 @@ function TitrationRigInner({
     setOxalicAdded(false);
     setAcidAdded(false);
     setTemperatureC(INITIAL_TEMPERATURE_C);
-    setWarmedIdeally(false);
+    setWarmedIdeally(!preset.requiresWarmth);
     setSwirled(true);
     setSlowSwirlPending(false);
     setDispense({ kind: 'none', nonce: 0 });
@@ -564,7 +619,13 @@ function TitrationRigInner({
     setBenchFeedback(
       isExam
         ? null
-        : { tone: 'ok', text: 'Flask discarded. Pipette fresh 20 mL oxalic acid for the next trial.' },
+        : {
+            tone: 'ok',
+            text:
+              'Flask discarded. Pipette fresh 20 mL ' +
+              preset.ui.sentenceName +
+              ' for the next trial.',
+          },
     );
     playSfx('pop-bubble');
   };
@@ -574,7 +635,10 @@ function TitrationRigInner({
     if (deliveredHundredths <= 0) {
       playSfx('alla-thud');
       if (!isExam) {
-        setBenchFeedback({ tone: 'bad', text: 'Run some KMnO4 from the burette before logging a trial.' });
+        setBenchFeedback({
+          tone: 'bad',
+          text: 'Run some ' + preset.titrant.name + ' from the burette before logging a trial.',
+        });
       }
       return;
     }
@@ -595,12 +659,15 @@ function TitrationRigInner({
     const record = buildTitrationRecord(
       labId,
       trial,
-      trialObservationValues({
-        trial,
-        oxalicVolumeMl: PIPETTE_VOLUME_ML,
-        initialHundredths: initialLogged,
-        finalHundredths: finalLogged,
-      }),
+      trialObservationValues(
+        {
+          trial,
+          oxalicVolumeMl: PIPETTE_VOLUME_ML,
+          initialHundredths: initialLogged,
+          finalHundredths: finalLogged,
+        },
+        preset,
+      ),
     );
     onRecordReading(record);
     onActionEvent('reading_recorded');
@@ -662,8 +729,8 @@ function TitrationRigInner({
           quality === 'muddy'
             ? 'Logged, but this trial went muddy brown — it cannot be concordant. Discard & repeat.'
             : quality === 'overshoot'
-              ? 'Logged, but this trial overshot to deep magenta — repeat for a concordant pair.'
-              : 'Logged, but the permanent pale pink endpoint was not reached yet — repeat this trial.',
+              ? 'Logged, but this trial overshot to ' + overshootLower + ' — repeat for a concordant pair.'
+              : 'Logged, but the ' + endpointLower + ' endpoint was not reached yet — repeat this trial.',
       });
     }
   };
@@ -675,7 +742,7 @@ function TitrationRigInner({
         : null;
     const calcHundredths = acceptedHundredths ?? spec.vTrueHundredths;
     const expectedN2 = normalityFromTitre(spec.n1, calcHundredths, spec.v2Ml);
-    const expectedMass = massPerLitreFromNormality(expectedN2);
+    const expectedMass = massPerLitreFromNormality(expectedN2, preset.equivalentMass.value);
 
     const vivaCorrect =
       vivaSelectedIndex !== null && vivaSelectedIndex === vivaPrompt.correctIndex;
@@ -704,14 +771,17 @@ function TitrationRigInner({
               ? 'muddy'
               : 'none';
 
-    const readiness = buildReadinessChecklist({
-      acidAdded,
-      warmedIdeally,
-      concordantCount: concordance.concordantHundredths.length,
-      normalityOk,
-      massOk,
-      endpointQuality,
-    });
+    const readiness = buildReadinessChecklist(
+      {
+        acidAdded,
+        warmedIdeally,
+        concordantCount: concordance.concordantHundredths.length,
+        normalityOk,
+        massOk,
+        endpointQuality,
+      },
+      preset,
+    );
 
     const notes: string[] = ['practice-readiness-items:' + readiness.filter((item) => item.passed).length + '/' + readiness.length];
     if (!concordance.hasTwoConcordant) notes.push('no-concordant-pair');
@@ -761,6 +831,7 @@ function TitrationRigInner({
         swirled={effectiveSwirled}
         examMode={isExam}
         highlightTarget={highlightTarget}
+        preset={preset}
         className={isDemo ? 'pointer-events-none select-none' : undefined}
       />
     </div>
@@ -774,6 +845,7 @@ function TitrationRigInner({
       parallaxEnabled={parallaxEnabled}
       examMode={isExam}
       disabled={isDemo}
+      preset={preset}
       onEyeAngleChange={(deg) => {
         if (isDemo) return;
         setEyeAngleDeg(deg);
@@ -806,7 +878,7 @@ function TitrationRigInner({
       </div>
       {activeLoggedEntries.length === 0 ? (
         <p className="text-xs font-semibold text-ink-2">
-          No trials logged yet. Reach the permanent pale pink endpoint, then press Log Trial.
+          No trials logged yet. Reach the {endpointLower} endpoint, then press Log Trial.
         </p>
       ) : (
         <ul className="flex flex-wrap gap-1.5">
@@ -856,10 +928,14 @@ function TitrationRigInner({
           >
             <h3 className="font-display text-base font-bold text-ink">Worked Calculation</h3>
             <p className="mono-num text-xs font-bold text-ink">
-              N1 = 0.10 N, V1 = 16.00 mL, V2 = 20.0 mL → N2 = (0.10 x 16.00) / 20.0 = 0.08 N
+              N1 = {spec.n1.toFixed(2)} N, V1 = {formatBuretteReading(spec.vTrueHundredths)} mL, V2 ={' '}
+              {spec.v2Ml.toFixed(1)} mL → N2 = ({spec.n1.toFixed(2)} x{' '}
+              {formatBuretteReading(spec.vTrueHundredths)}) / {spec.v2Ml.toFixed(1)} ={' '}
+              {spec.n2True.toFixed(2)} N
             </p>
             <p className="mono-num text-xs font-bold text-ink">
-              Mass per litre = N2 x 63 = 0.08 x 63 = 5.04 g/L
+              Mass per litre = N2 x {spec.equivalentWeight} = {spec.n2True.toFixed(2)} x{' '}
+              {spec.equivalentWeight} = {spec.massPerLitreTrue.toFixed(2)} g/L
             </p>
           </section>
         ) : null}
@@ -940,21 +1016,23 @@ function TitrationRigInner({
         examMode={isExam}
         timeRemainingSeconds={preGateSeconds}
         feedback={preGateFeedback}
+        items={preset.preGateItems}
+        titrantName={preset.titrant.name}
         disabled={readOnly}
         onStart={handleStartTitration}
       />
 
-      {/* Bench label: examiner-supplied standard KMnO4 (known N1, never weighed here) */}
+      {/* Bench label: examiner-supplied standard titrant (known N1, never weighed here) */}
       <div className="flex flex-wrap items-center gap-1.5">
         <Badge tone="accent" mono>
-          Examiner standard KMnO4: {spec.n1.toFixed(2)} N
+          Examiner standard {preset.titrant.name}: {spec.n1.toFixed(2)} N
         </Badge>
         <Badge tone="neutral" mono>
-          Oxalic acid V2 = {PIPETTE_VOLUME_ML.toFixed(1)} mL
+          {preset.titrand.flaskLabel} V2 = {PIPETTE_VOLUME_ML.toFixed(1)} mL
         </Badge>
         {!isExam ? (
           <Badge tone="outline" mono>
-            Flask: {FLASK_STATE_LABELS[flaskState]}
+            Flask: {preset.flaskLabels[flaskState]}
           </Badge>
         ) : null}
       </div>
@@ -994,7 +1072,7 @@ function TitrationRigInner({
             disabled={readOnly}
             onClick={handlePipetteOxalic}
           >
-            Pipette 20 mL Oxalic Acid
+            {preset.titrand.pipetteButtonLabel}
           </Button>
           <Button
             id="titration-add-acid"
@@ -1004,25 +1082,37 @@ function TitrationRigInner({
             disabled={readOnly}
             onClick={handleAddAcid}
           >
-            Add 10 mL dil. H2SO4
+            {preset.requiresWarmth ? 'Add 10 mL dil. H2SO4' : (preset.indicator.dropsButtonLabel ?? 'Add Indicator')}
           </Button>
-          <Button
-            id="titration-warm-flask"
-            variant="mango"
-            size="sm"
-            sfx={false}
-            disabled={readOnly}
-            onClick={handleWarmFlask}
-          >
-            Warm Flask (60-70 °C)
-          </Button>
+          {preset.requiresWarmth ? (
+            <Button
+              id="titration-warm-flask"
+              variant="mango"
+              size="sm"
+              sfx={false}
+              disabled={readOnly}
+              onClick={handleWarmFlask}
+            >
+              Warm Flask (60-70 °C)
+            </Button>
+          ) : null}
         </div>
         <ul className="flex flex-wrap gap-1.5" aria-label="Setup checklist">
           {[
             { label: 'Burette filled & zeroed', done: buretteFilled && bubbleRemoved },
-            { label: '20 mL oxalic acid', done: oxalicAdded },
-            { label: '~10 mL dil. H2SO4', done: acidAdded },
-            { label: 'Warm 60-70 °C', done: temperatureC >= WARM_IDEAL_MIN_C && temperatureC <= WARM_IDEAL_MAX_C },
+            { label: PIPETTE_VOLUME_ML + ' mL ' + preset.ui.sentenceName, done: oxalicAdded },
+            {
+              label: preset.requiresWarmth ? '~10 mL dil. H2SO4' : preset.ui.indicatorChecklist,
+              done: acidAdded,
+            },
+            ...(preset.requiresWarmth
+              ? [
+                  {
+                    label: 'Warm 60-70 °C',
+                    done: temperatureC >= WARM_IDEAL_MIN_C && temperatureC <= WARM_IDEAL_MAX_C,
+                  },
+                ]
+              : []),
           ].map((item) => (
             <li
               key={item.label}
@@ -1048,14 +1138,14 @@ function TitrationRigInner({
         }
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="font-display text-sm font-bold text-ink">2. Run KMnO4</h3>
+          <h3 className="font-display text-sm font-bold text-ink">2. Run {preset.titrant.name}</h3>
           {gateLocked ? (
             <Badge tone="warn" mono>
               Locked — clear the gate
             </Badge>
           ) : !isExam ? (
             <span className="mono-num text-xs font-bold text-ink-2">
-              Reading: {formatBuretteReading(effectiveBuretteHundredths)} mL (upper meniscus)
+              Reading: {formatBuretteReading(effectiveBuretteHundredths)} mL ({preset.titrant.meniscusRead} meniscus)
             </span>
           ) : null}
         </div>
@@ -1163,51 +1253,56 @@ function TitrationRigInner({
         examMode={isExam}
         concordance={concordance}
         spec={spec}
+        preset={preset}
         v1Input={v1Input}
         onV1InputChange={setV1Input}
         n2Input={n2Input}
         onN2InputChange={setN2Input}
         massInput={massInput}
         onMassInputChange={setMassInput}
-        readiness={buildReadinessChecklist({
-          acidAdded,
-          warmedIdeally,
-          concordantCount: concordance.concordantHundredths.length,
-          normalityOk: checkMeasurement(n2Input, {
-            value: normalityFromTitre(
-              spec.n1,
-              concordance.hasTwoConcordant && concordance.meanHundredths !== null
-                ? concordance.meanHundredths
-                : spec.vTrueHundredths,
-              spec.v2Ml,
-            ),
-            unit: 'N',
-            tolerance: 0.0006,
-          }).ok,
-          massOk: checkMeasurement(massInput, {
-            value: massPerLitreFromNormality(
-              normalityFromTitre(
+        readiness={buildReadinessChecklist(
+          {
+            acidAdded,
+            warmedIdeally,
+            concordantCount: concordance.concordantHundredths.length,
+            normalityOk: checkMeasurement(n2Input, {
+              value: normalityFromTitre(
                 spec.n1,
                 concordance.hasTwoConcordant && concordance.meanHundredths !== null
                   ? concordance.meanHundredths
                   : spec.vTrueHundredths,
                 spec.v2Ml,
               ),
-            ),
-            unit: 'g/L',
-            tolerance: 0.011,
-          }).ok,
-          endpointQuality:
-            activeLoggedEntries.length === 0
-              ? 'none'
-              : activeLoggedEntries.some((entry) => entry.endpointQuality === 'pale-pink')
-                ? 'pale-pink'
-                : activeLoggedEntries.some((entry) => entry.endpointQuality === 'overshoot')
-                  ? 'overshoot'
-                  : activeLoggedEntries.some((entry) => entry.endpointQuality === 'muddy')
-                    ? 'muddy'
-                    : 'none',
-        })}
+              unit: 'N',
+              tolerance: 0.0006,
+            }).ok,
+            massOk: checkMeasurement(massInput, {
+              value: massPerLitreFromNormality(
+                normalityFromTitre(
+                  spec.n1,
+                  concordance.hasTwoConcordant && concordance.meanHundredths !== null
+                    ? concordance.meanHundredths
+                    : spec.vTrueHundredths,
+                  spec.v2Ml,
+                ),
+                preset.equivalentMass.value,
+              ),
+              unit: 'g/L',
+              tolerance: 0.011,
+            }).ok,
+            endpointQuality:
+              activeLoggedEntries.length === 0
+                ? 'none'
+                : activeLoggedEntries.some((entry) => entry.endpointQuality === 'pale-pink')
+                  ? 'pale-pink'
+                  : activeLoggedEntries.some((entry) => entry.endpointQuality === 'overshoot')
+                    ? 'overshoot'
+                    : activeLoggedEntries.some((entry) => entry.endpointQuality === 'muddy')
+                      ? 'muddy'
+                      : 'none',
+          },
+          preset,
+        )}
         vivaPrompt={vivaPrompt}
         vivaSelectedIndex={vivaSelectedIndex}
         onVivaSelect={setVivaSelectedIndex}
@@ -1226,7 +1321,7 @@ function TitrationRigInner({
             Reference Values &amp; Viva Explanation
           </h3>
           <p className="mt-1 text-xs font-semibold text-ink-2">
-            Standard KMnO4 N1 ={' '}
+            Standard {preset.titrant.name} N1 ={' '}
             <strong className="mono-num text-ink">{submittedResult.spec.n1.toFixed(2)} N</strong>
             {' · '}
             True endpoint V1 ={' '}
@@ -1234,7 +1329,7 @@ function TitrationRigInner({
               {formatBuretteReading(submittedResult.spec.vTrueHundredths)} mL
             </strong>
             {' · '}
-            Oxalic acid N2 ={' '}
+            {preset.titrand.flaskLabel} N2 ={' '}
             <strong className="mono-num text-ink">{submittedResult.spec.n2True.toFixed(4)} N</strong>
             {' · '}
             Mass per litre ={' '}
@@ -1257,7 +1352,7 @@ function TitrationRigInner({
 export default function TitrationRig(props: ApparatusContract) {
   return (
     <TitrationRigInner
-      key={props.mode + ':' + props.seed + ':' + props.resetSignal}
+      key={props.labId + ':' + props.mode + ':' + props.seed + ':' + props.resetSignal}
       {...props}
     />
   );

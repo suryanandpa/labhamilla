@@ -31,13 +31,20 @@
   --color-alert-fill: var(--alert-fill);
   --color-alert-text: var(--alert-text);
   --color-alert-on: var(--alert-on);
-  --color-subject: var(--subject);
-  --color-subject-text: var(--subject-text);
-  --color-subject-soft: var(--subject-soft);
   --color-focus: var(--focus-ring);
 
   --radius-card: 16px;
   --radius-btn: 12px;
+}
+
+/* Subject accent utilities (bg-subject, text-subject-text, bg-subject-soft, ...) must resolve
+   their runtime variable at the element that carries [data-subject] (each lab workspace scopes
+   its own subject). `@theme inline` makes Tailwind emit `var(--subject)` directly in the utility
+   instead of copying `var(--subject)` into a `:root`-resolved `--color-subject` token. */
+@theme inline {
+  --color-subject: var(--subject);
+  --color-subject-text: var(--subject-text);
+  --color-subject-soft: var(--subject-soft);
 }
 
 @layer base {

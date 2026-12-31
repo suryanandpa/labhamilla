@@ -5,10 +5,7 @@ import { APPARATUS_TOKENS as T } from '@/apparatus/shared/tokens';
 import {
   BURETTE_CAPACITY_HUNDREDTHS,
   COLD_MAX_C,
-  FLASK_FILL,
-  FLASK_STATE_LABELS,
   PIPETTE_VOLUME_ML,
-  TITRATION_PALETTE,
   WARM_IDEAL_MAX_C,
   WARM_IDEAL_MIN_C,
   clampBurette,
@@ -16,6 +13,7 @@ import {
   remainingLiquidHundredths,
   type FlaskState,
 } from './engine';
+import { CHE_01_PRESET, type TitrationPreset } from './titrationPresets';
 
 export interface TitrationSvgProps {
   /** Current burette reading (initial + delivered) in integer hundredths, 0..5000. */
@@ -40,6 +38,8 @@ export interface TitrationSvgProps {
   examMode: boolean;
   /** Guided Practice coach highlight around the active bench step. */
   highlightTarget?: 'burette' | 'flask' | null;
+  /** Reagent / meniscus / midpoint preset (defaults to che-01 KMnO4). */
+  preset?: TitrationPreset;
   className?: string;
 }
 
@@ -79,8 +79,9 @@ function tempToY(temperatureC: number): number {
 
 /**
  * Procedural 2D SVG titration bench (DESIGN.md v3.0 Cartoon-Roast, ZERO BLUE):
- * retort stand with two clamps, 50 mL burette with upper-meniscus KMnO4 column, stopcock,
- * falling drop / stream, 250 mL conical flask on a white tile, and a warm thermometer.
+ * retort stand with two clamps, 50 mL burette with preset liquid column (upper meniscus for
+ * dark KMnO4, lower meniscus for colourless acidimetry/alkalimetry), stopcock, falling drop /
+ * stream, 250 mL conical flask on a white tile, and a warm thermometer.
  * Every moving part is pure SVG; no raster assets.
  */
 export function TitrationSvg({
@@ -95,6 +96,7 @@ export function TitrationSvg({
   swirled,
   examMode,
   highlightTarget = null,
+  preset = CHE_01_PRESET,
   className,
 }: TitrationSvgProps) {
   const uid = useId().replace(/:/g, '');
@@ -107,15 +109,18 @@ export function TitrationSvg({
   const liquidBottomY = LIQUID_BOTTOM;
 
   const hasFlaskLiquid = oxalicAdded || acidAdded || reading > 0;
-  const flaskFill = FLASK_FILL[flaskState];
+  const flaskFill = preset.flaskFills[flaskState];
   const liquidSurfaceY = oxalicAdded ? 434 : 442;
-  const liquidIsOpaque = flaskState !== 'colourless';
+  const liquidIsOpaque = flaskState !== 'colourless' || preset.indicator.kind === 'methyl-orange';
+  const meniscusTitle = preset.titrant.meniscusRead === 'upper' ? 'UPPER MENISCUS' : 'LOWER MENISCUS';
 
   const flaskHintText = oxalicAdded
-    ? FLASK_STATE_LABELS[flaskState]
+    ? preset.flaskLabels[flaskState]
     : acidAdded
-      ? 'Acid added: pipette ' + PIPETTE_VOLUME_ML + ' mL oxalic acid'
-      : 'Flask empty: pipette oxalic acid next';
+      ? (preset.requiresWarmth
+          ? 'Acid added: pipette ' + PIPETTE_VOLUME_ML + ' mL oxalic acid'
+          : 'Indicator added: pipette ' + PIPETTE_VOLUME_ML + ' mL ' + preset.ui.sentenceName)
+      : 'Flask empty: pipette ' + preset.ui.sentenceName + ' next';
 
   const tempY = tempToY(temperatureC);
   const idealTopY = tempToY(WARM_IDEAL_MAX_C);
@@ -184,7 +189,7 @@ export function TitrationSvg({
       {/* Top lip */}
       <rect x={BURETTE_X - 9} y={BURETTE_TOP - 12} width={BURETTE_W + 18} height="14" rx="7" fill={T.metalChampagne} stroke={T.ink} strokeWidth={T.outerStroke} />
 
-      {/* KMnO4 liquid column with upper meniscus (only when filled and not empty) */}
+      {/* Preset titrant liquid column with preset meniscus direction (filled and not empty) */}
       {buretteFilled && liquidLevel > 0 ? (
         <MeniscusFill
           x={LIQUID_X}
@@ -192,19 +197,19 @@ export function TitrationSvg({
           width={LIQUID_W}
           height={LIQUID_H}
           level={liquidLevel}
-          meniscus="upper"
+          meniscus={preset.titrant.meniscusRead}
           curveDepth={3.5}
-          fillColor={TITRATION_PALETTE.kmno4Liquid}
-          surfaceColor={TITRATION_PALETTE.meniscusRim}
+          fillColor={preset.titrant.liquidHex}
+          surfaceColor={preset.titrant.meniscusRimHex}
           showGuideLine={false}
           bottomRadius={3}
         />
       ) : null}
 
-      {/* Graduation ticks inside the left glass edge: cream over the dark liquid, ink over empty glass */}
+      {/* Graduation ticks inside the left glass edge: cream over dark liquid, ink over light/empty */}
       {buretteTicks.map((tick) => {
         const overLiquid = buretteFilled && tick.y >= liquidTopY && tick.y <= liquidBottomY;
-        const stroke = overLiquid ? T.cream : T.ink;
+        const stroke = overLiquid && preset.titrant.meniscusRead === 'upper' ? T.cream : T.ink;
         return (
           <g key={'bt-' + tick.h}>
             <line
@@ -246,7 +251,7 @@ export function TitrationSvg({
             fontWeight="700"
             style={{ fontFamily: T.displayFont }}
           >
-            UPPER MENISCUS
+            {meniscusTitle}
           </text>
           <text
             x="340"
@@ -289,7 +294,7 @@ export function TitrationSvg({
         />
       ) : null}
 
-      {/* Falling stream / drop */}
+      {/* Falling stream / drop (preset warm deep tone, visible for colourless titrants too) */}
       {dispenseKind === 'stream' && buretteFilled ? (
         <rect
           x="228"
@@ -297,7 +302,7 @@ export function TitrationSvg({
           width="4.5"
           height="34"
           rx="2.2"
-          fill={TITRATION_PALETTE.kmno4Deep}
+          fill={preset.titrant.deepHex}
           stroke={T.ink}
           strokeWidth="1.4"
           data-dispense="stream"
@@ -307,7 +312,7 @@ export function TitrationSvg({
         <g className="motion-safe:animate-bounce" data-dispense="drop">
           <path
             d="M 230 380 Q 238 392 230 398 Q 222 392 230 380 Z"
-            fill={TITRATION_PALETTE.kmno4Deep}
+            fill={preset.titrant.deepHex}
             stroke={T.ink}
             strokeWidth="2.4"
             strokeLinejoin="round"
@@ -352,7 +357,7 @@ export function TitrationSvg({
             y1={liquidSurfaceY}
             x2="288"
             y2={liquidSurfaceY}
-            stroke={liquidIsOpaque ? TITRATION_PALETTE.meniscusRim : T.glassEdge}
+            stroke={liquidIsOpaque ? preset.titrant.meniscusRimHex : T.glassEdge}
             strokeWidth="2.5"
             strokeLinecap="round"
           />
@@ -438,8 +443,8 @@ export function TitrationSvg({
         </text>
       </g>
 
-      {/* Ideal 60-70 C bracket: guided/demo only */}
-      {!examMode ? (
+      {/* Ideal 60-70 C bracket: guided/demo only, and only when the preset needs warming */}
+      {!examMode && preset.requiresWarmth ? (
         <g data-temp-band="true">
           <rect
             x={THERMO_X + 27}
@@ -468,7 +473,7 @@ export function TitrationSvg({
       {/* Cold warning pill: guided/demo only, shows when acid is present but the flask is below 55 C.
           Sits in the free right column above the thermometer readout so it never touches the
           flask-hint pill (x 20..224), white tile, thermometer bulb or the burette highlight halo. */}
-      {!examMode && acidAdded && temperatureC < COLD_MAX_C ? (
+      {!examMode && preset.requiresWarmth && acidAdded && temperatureC < COLD_MAX_C ? (
         <g data-temp-warning="true">
           <rect x="290" y="280" width="146" height="24" rx="12" fill={T.elevated} stroke={T.ink} strokeWidth={T.innerStroke} />
           <text
@@ -491,7 +496,7 @@ export function TitrationSvg({
       <CalloutTag
         x={112}
         y={46}
-        label="Upper meniscus"
+        label={preset.titrant.meniscusLabel}
         targetX={230}
         targetY={Math.max(LIQUID_TOP, liquidTopY)}
         tone="mango"

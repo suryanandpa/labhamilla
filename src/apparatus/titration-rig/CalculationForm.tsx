@@ -15,12 +15,15 @@ import {
   type TitrationSpec,
   type TitrationVivaPrompt,
 } from './engine';
+import { CHE_01_PRESET, type TitrationPreset } from './titrationPresets';
 
 export interface CalculationFormProps {
   examMode: boolean;
   /** Accepted mean titre from logged concordant trials (hundredths), or null when not yet concordant. */
   concordance: ConcordanceResult;
   spec: TitrationSpec;
+  /** Reagent / equivalent mass / label preset (defaults to che-01 oxalic acid). */
+  preset?: TitrationPreset;
   v1Input: string;
   onV1InputChange: (next: string) => void;
   n2Input: string;
@@ -53,6 +56,7 @@ export function CalculationForm({
   examMode,
   concordance,
   spec,
+  preset = CHE_01_PRESET,
   v1Input,
   onV1InputChange,
   n2Input,
@@ -68,6 +72,7 @@ export function CalculationForm({
   highlightSubmit = false,
 }: CalculationFormProps) {
   const [fieldHints, setFieldHints] = useState<Partial<Record<CalcField, FieldHint>>>({});
+  const equivalentWeight = preset.equivalentMass.value;
 
   const acceptedHundredths =
     concordance.hasTwoConcordant && concordance.meanHundredths !== null
@@ -76,7 +81,7 @@ export function CalculationForm({
   // Guided checks only ever run when !examMode; in Exam Test these expectations are never rendered.
   const checkHundredths = acceptedHundredths ?? spec.vTrueHundredths;
   const expectedN2 = normalityFromTitre(spec.n1, checkHundredths, spec.v2Ml);
-  const expectedMass = massPerLitreFromNormality(expectedN2);
+  const expectedMass = massPerLitreFromNormality(expectedN2, equivalentWeight);
 
   const handleCheck = (field: CalcField) => {
     if (examMode) return;
@@ -136,8 +141,8 @@ export function CalculationForm({
     placeholder: string;
   }> = [
     { key: 'v1', label: 'Mean concordant V1 (mL)', value: v1Input, onChange: onV1InputChange, placeholder: 'e.g. 16.00 mL' },
-    { key: 'n2', label: 'Normality of oxalic acid N2 (N)', value: n2Input, onChange: onN2InputChange, placeholder: 'e.g. 0.0800 N' },
-    { key: 'mass', label: 'Mass of H2C2O4.2H2O per litre (g/L)', value: massInput, onChange: onMassInputChange, placeholder: 'e.g. 5.04 g/L' },
+    { key: 'n2', label: preset.ui.calcN2Label, value: n2Input, onChange: onN2InputChange, placeholder: 'e.g. 0.0800 N' },
+    { key: 'mass', label: preset.ui.calcMassLabel, value: massInput, onChange: onMassInputChange, placeholder: preset.ui.calcMassPlaceholder },
   ];
 
   return (
@@ -156,7 +161,7 @@ export function CalculationForm({
 
           <div className="flex flex-wrap gap-1.5">
             <span className="mono-num rounded-full border-2 border-rim bg-card px-2.5 py-0.5 text-xs font-bold text-ink">
-              Standard KMnO4: {spec.n1.toFixed(2)} N
+              Standard {preset.titrant.name}: {spec.n1.toFixed(2)} N
             </span>
             <span className="mono-num rounded-full border-2 border-rim bg-card px-2.5 py-0.5 text-xs font-bold text-ink">
               V2 = {spec.v2Ml.toFixed(1)} mL
@@ -167,7 +172,7 @@ export function CalculationForm({
           </div>
 
           <p className="text-xs font-semibold leading-relaxed text-ink-2">
-            N2 = (N1 x V1) / V2 and mass per litre = N2 x 63 g/L. Use only the mean of concordant trials.
+            N2 = (N1 x V1) / V2 and mass per litre = N2 x {equivalentWeight} g/L. Use only the mean of concordant trials.
           </p>
 
           {!examMode ? (

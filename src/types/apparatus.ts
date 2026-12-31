@@ -41,7 +41,7 @@ export interface AutoDemoState {
 export interface AttemptSubmission {
   /** Itemised, NaN-free rubric breakdown from `gradeAttempt` (`src/utils/rubricGrader.ts`). */
   breakdown: RubricBreakdown;
-  /** True when Real Lab Mess-Ups were switched on for this attempt (DEC-020). */
+  /** True when Real Lab Mess-Ups were switched on for this attempt. */
   imperfectionsOn: boolean;
   /** Optional short flags surfaced on the summary card, e.g. 'missing_unit'. */
   notes?: string[];

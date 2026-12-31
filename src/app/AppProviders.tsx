@@ -90,7 +90,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
   }, [tier]);
 
   // Reaching a mounted app means the chunk graph loaded cleanly, so re-arm the
-  // one-shot stale-chunk reload guard for the next deploy (DEC-021).
+  // one-shot stale-chunk reload guard for the next deploy.
   useEffect(() => {
     try {
       window.sessionStorage.removeItem(APP_CONFIG.storageKeys.chunkReloaded);

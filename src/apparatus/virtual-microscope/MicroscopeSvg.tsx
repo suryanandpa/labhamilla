@@ -2,7 +2,7 @@
  * Procedural 2D SVG compound microscope + circular eyepiece field (MIT License).
  * Chunky #1A1412 ink outlines, warm metal palette, mango-gold lamp cone, zero blue.
  * The real stained micrograph is drawn lazily inside a clipped circular field; the coverslip
- * air-bubble ring only renders when Real Lab Mess-Ups produced one (DEC-020).
+ * air-bubble ring only renders when Real Lab Mess-Ups produced one.
  */
 import { useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { LabBuddy } from '@/components/mascot/LabBuddy';
@@ -482,13 +482,13 @@ export function MicroscopeSvg({
           {/* Nosepiece objective numbers (hidden in Exam Test like every other label) */}
           {!examMode ? (
             <g>
-              <text x={606} y={380} textAnchor="middle" fill={INK} fontSize="13" fontWeight="700" style={{ fontFamily: T.displayFont }}>
+              <text x={606} y={380} textAnchor="middle" fill="var(--text-primary)" fontSize="13" fontWeight="700" style={{ fontFamily: T.displayFont }}>
                 10×
               </text>
-              <text x={618} y={264} textAnchor="middle" fill={INK} fontSize="13" fontWeight="700" style={{ fontFamily: T.displayFont }}>
+              <text x={618} y={264} textAnchor="middle" fill="var(--text-primary)" fontSize="13" fontWeight="700" style={{ fontFamily: T.displayFont }}>
                 40×
               </text>
-              <text x={490} y={256} textAnchor="middle" fill={INK} fontSize="13" fontWeight="700" style={{ fontFamily: T.displayFont }}>
+              <text x={490} y={256} textAnchor="middle" fill="var(--text-primary)" fontSize="13" fontWeight="700" style={{ fontFamily: T.displayFont }}>
                 100×
               </text>
             </g>
@@ -565,7 +565,7 @@ export function MicroscopeSvg({
           </g>
         </g>
 
-        {/* Hotspot tags: completely stripped from the DOM during Exam Test (DEC-030) */}
+        {/* Hotspot tags: completely stripped from the DOM during Exam Test */}
         {!examMode
           ? hotspots.map((hotspot) => {
               const active = hotspot.id === activeHotspotId;

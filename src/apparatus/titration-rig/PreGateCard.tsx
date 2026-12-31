@@ -1,7 +1,7 @@
 import { CheckCircle2, CircleAlert, Lock, Timer } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
-import { PRE_GATE_ITEMS, type PreGateChecks } from './engine';
+import { PRE_GATE_ITEMS, type PreGateChecks, type PreGateItemSpec } from './engine';
 
 export interface PreGateCardProps {
   checks: PreGateChecks;
@@ -16,6 +16,10 @@ export interface PreGateCardProps {
   /** Advisory countdown in seconds (never bricks the student at 0:00). */
   timeRemainingSeconds: number;
   feedback: { tone: 'ok' | 'bad'; text: string } | null;
+  /** Preset confirmation items (defaults to the four che-01 checks). */
+  items?: readonly PreGateItemSpec[];
+  /** Titrant name used in the gate description (defaults to che-01 KMnO4). */
+  titrantName?: string;
   disabled?: boolean;
   onStart: () => void;
 }
@@ -28,7 +32,7 @@ function formatClock(totalSeconds: number): string {
 }
 
 /**
- * 5-minute Principle & Procedure pre-gate (3 verified marks, DEC-011).
+ * 5-minute Principle & Procedure pre-gate (3 verified marks).
  * Exam Test locks the burette controls until all four confirmations are ticked and Start is pressed.
  * Guided Practice keeps the card quick and interactive; the timer is advisory in every mode.
  */
@@ -41,6 +45,8 @@ export function PreGateCard({
   examMode,
   timeRemainingSeconds,
   feedback,
+  items = PRE_GATE_ITEMS,
+  titrantName = 'KMnO4',
   disabled = false,
   onStart,
 }: PreGateCardProps) {
@@ -59,7 +65,7 @@ export function PreGateCard({
             Principle &amp; Procedure Gate
           </h3>
           <p className="text-xs font-semibold text-ink-2">
-            Clear all four checks before running KMnO4 from the burette.
+            Clear all four checks before running {titrantName} from the burette.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
@@ -107,7 +113,7 @@ export function PreGateCard({
       ) : null}
 
       <ul className="flex flex-col gap-1.5">
-        {PRE_GATE_ITEMS.map((item) => (
+        {items.map((item) => (
           <li key={item.key}>
             <label
               className={

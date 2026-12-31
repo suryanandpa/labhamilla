@@ -60,7 +60,7 @@ function FlaskFallback({ className }: { className?: string }) {
 }
 
 /**
- * Single-source brand mark. If the Director drops public/logo.svg (or logo.png), the build
+ * Single-source brand mark. If a public/logo.svg (or logo.png) file is present, the build
  * injects its path and it renders here everywhere; otherwise the cartoon flask fallback shows.
  */
 export function BrandLogo({ className }: { className?: string }) {

@@ -22,11 +22,12 @@ afterEach(() => {
 
 describe('apparatus registry and ApparatusContract', () => {
   it('registers live apparatus lazily and returns undefined for unregistered IDs', () => {
-    expect(REGISTERED_APPARATUS.size).toBe(3);
+    expect(REGISTERED_APPARATUS.size).toBe(4);
     expect(listApparatusIds()).toEqual([
       'app-vernier-callipers',
       'app-titration-rig',
       'app-virtual-microscope',
+      'app-timed-spotter',
     ]);
     expect(hasApparatus('app-vernier-callipers')).toBe(true);
     expect(getApparatusRegistration('app-vernier-callipers')?.name).toBe('Vernier Callipers');
@@ -40,8 +41,11 @@ describe('apparatus registry and ApparatusContract', () => {
     expect(getApparatusRegistration('app-virtual-microscope')?.name).toBe('Virtual Compound Microscope');
     expect(getApparatusLoader('app-virtual-microscope')).toBeTypeOf('function');
     expect(getLazyApparatus('app-virtual-microscope')).toBeDefined();
-    expect(hasApparatus('app-timed-spotter')).toBe(false);
-    expect(getLazyApparatus('app-timed-spotter')).toBeUndefined();
+    expect(hasApparatus('app-timed-spotter')).toBe(true);
+    expect(getApparatusRegistration('app-timed-spotter')?.name).toBe('Timed Spotter Stage');
+    expect(getApparatusLoader('app-timed-spotter')).toBeTypeOf('function');
+    expect(getLazyApparatus('app-timed-spotter')).toBeDefined();
+    expect(hasApparatus('app-unknown')).toBe(false);
     expect(getLazyApparatus(null)).toBeUndefined();
   });
 

@@ -21,7 +21,7 @@ import { APP_CONFIG } from '@/app/config';
 import { AppProviders } from '@/app/AppProviders';
 import App from '@/app/App';
 
-// DEC-021: after a new deploy an old tab can ask for a hashed chunk that no longer exists.
+// Stale-chunk guard: after a new deploy an old tab can ask for a hashed chunk that no longer exists.
 // Reload once so the service worker serves the fresh index.html; never loop.
 window.addEventListener('vite:preloadError', (event) => {
   let storage: Storage;

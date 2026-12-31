@@ -4,10 +4,10 @@
  *
  * - Real open-licensed micrographs load lazily per slide via biology-shared/slideManifest.
  * - Controlled Watch How: bench state is derived from demoStepIndex during render (no timer).
- * - DEC-020: imperfections.parallaxOffset adds a coverslip air bubble, drifted focus/brightness
+ * - Real Lab Mess-Ups: imperfections.parallaxOffset adds a coverslip air bubble, drifted focus/brightness
  *   and off-centre stage, and is recorded in imperfectionsOn.
- * - DEC-030: hotspot tags, hints and specimen credits are stripped from the DOM in Exam Test.
- * - DEC-011: graded on a 4-checkpoint PRACTICE READINESS rubric (marks: null in the catalog).
+ * - Exam Test spoiler guard: hotspot tags, hints and specimen credits are stripped from the DOM.
+ * - Honest scoring: graded on a 4-checkpoint PRACTICE READINESS rubric (marks: null in the catalog).
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Lightbulb, Microscope as MicroscopeIcon, RotateCcw } from 'lucide-react';

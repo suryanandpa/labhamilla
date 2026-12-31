@@ -434,7 +434,7 @@ describe('Observation logging keys (chemistry catalog)', () => {
 
 /* -------------------------------------------------------------------------- */
 
-describe('Pre-gate, viva and honest DEC-011 rubric', () => {
+describe('Pre-gate, viva and honest rubric', () => {
   it('requires all four principle & procedure confirmations to unlock the gate', () => {
     expect(PRE_GATE_SECONDS).toBe(300);
     expect(PRE_GATE_ITEMS).toHaveLength(4);
@@ -496,7 +496,7 @@ describe('Pre-gate, viva and honest DEC-011 rubric', () => {
   it('keeps context marks and the pending-split note out of the graded breakdown', () => {
     expect(CHEMISTRY_PAPER_TOTAL_MARKS).toBe(40);
     expect(CHEMISTRY_RECORD_BOOK_MARKS).toBe(4);
-    expect(INTERNAL_SPLIT_NOTE).toContain('DEC-011');
+    expect(INTERNAL_SPLIT_NOTE.toLowerCase()).toContain('internal titration sub-mark split');
     expect(INTERNAL_SPLIT_NOTE).toContain('pending official DHSE circular verification');
   });
 

@@ -1,7 +1,7 @@
 /**
  * Virtual Microscope observation form (MIT License): catalog-aligned observation fields,
  * Save observation (pushes a row into the live Observations table) and Submit Attempt.
- * Field helpers/placeholders are neutralised during Exam Test (DEC-030).
+ * Field helpers/placeholders are neutralised during Exam Test.
  */
 import { Check, Circle, Save, Send } from 'lucide-react';
 import { Button } from '@/components/ui/Button';

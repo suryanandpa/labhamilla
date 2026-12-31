@@ -5,15 +5,15 @@ import { MeniscusFill } from '@/apparatus/shared/MeniscusFill';
 import { APPARATUS_TOKENS as T } from '@/apparatus/shared/tokens';
 import {
   MAX_PARALLAX_DEG,
-  TITRATION_PALETTE,
   buretteGraduationTicks,
   clampParallaxDeg,
   formatBuretteReading,
   parallaxShiftHundredths,
 } from './engine';
+import { CHE_01_PRESET, type TitrationPreset } from './titrationPresets';
 
 export interface MeniscusLoupeProps {
-  /** True upper-meniscus reading of the burette (hundredths). */
+  /** True meniscus reading of the burette (hundredths). */
   trueReadingHundredths: number;
   /** Apparent reading seen through the lens (true + parallax shift, hundredths). */
   apparentReadingHundredths: number;
@@ -25,6 +25,8 @@ export interface MeniscusLoupeProps {
   examMode: boolean;
   /** Disable the eye-level controls during Watch How. */
   disabled?: boolean;
+  /** Reagent / meniscus preset (defaults to che-01 upper meniscus KMnO4). */
+  preset?: TitrationPreset;
   onEyeAngleChange: (deg: number) => void;
   size?: number;
   className?: string;
@@ -55,11 +57,13 @@ function labelFitsInLens(y: number): boolean {
 }
 
 /**
- * Magnified upper-meniscus circular lens wrapping the shared LoupeFrame.
+ * Magnified meniscus circular lens wrapping the shared LoupeFrame.
+ * KMnO4 (che-01) bends upward (upper meniscus, reading at the top of the arch); colourless
+ * acidimetry/alkalimetry (che-02/03) dips downward (lower meniscus, reading at the bottom of the curve).
  *
  * LoupeFrame returns null when examMode={true}, so we always pass examMode={false} to keep the
- * optical lens usable by eye during Exam Test. Every numeric reading pill, shift helper and the
- * dashed guide line is gated with !examMode instead.
+ * optical lens usable by eye during Exam Test. Every numeric reading pill, shift helper, callout
+ * and the dashed guide line is gated with !examMode instead; the caption stays neutral.
  */
 export function MeniscusLoupe({
   trueReadingHundredths,
@@ -68,6 +72,7 @@ export function MeniscusLoupe({
   parallaxEnabled,
   examMode,
   disabled = false,
+  preset = CHE_01_PRESET,
   onEyeAngleChange,
   size = 192,
   className,
@@ -101,22 +106,22 @@ export function MeniscusLoupe({
         size={size}
         highlight={!examMode && !parallaxEnabled}
         examMode={false}
-        caption={examMode ? 'Magnified lens' : 'Upper meniscus'}
+        caption={examMode ? 'Magnified lens' : preset.titrant.meniscusLabel}
       >
         {/* Glass column backing tint */}
         <rect x={COL_X} y="6" width={COL_W} height="148" rx="5" fill={T.elevated} />
 
-        {/* KMnO4 column with shared MeniscusFill (upper meniscus arch at lens centre y = 80) */}
+        {/* Preset titrant column with shared MeniscusFill (meniscus at lens centre y = 80) */}
         <MeniscusFill
           x={LIQUID_X}
           y={LENS_CY}
           width={LIQUID_W}
           height={96}
           level={1}
-          meniscus="upper"
+          meniscus={preset.titrant.meniscusRead}
           curveDepth={5.5}
-          fillColor={TITRATION_PALETTE.kmno4Liquid}
-          surfaceColor={TITRATION_PALETTE.meniscusRim}
+          fillColor={preset.titrant.liquidHex}
+          surfaceColor={preset.titrant.meniscusRimHex}
           showGuideLine={!examMode}
           bottomRadius={2}
         />
@@ -216,7 +221,11 @@ export function MeniscusLoupe({
             Lens: {formatBuretteReading(apparent)} mL
           </span>
           <span className="rounded-full border-2 border-rim bg-elevated px-2.5 py-0.5 text-xs font-bold text-ink">
-            {parallaxEnabled ? 'Read upper meniscus at eye level' : 'Top of the arch = reading'}
+            {parallaxEnabled
+              ? 'Read ' + preset.titrant.meniscusRead + ' meniscus at eye level'
+              : preset.titrant.meniscusRead === 'upper'
+                ? 'Top of the arch = reading'
+                : 'Bottom of the curve = reading'}
           </span>
           {parallaxEnabled && shift !== 0 ? (
             <span className="mono-num rounded-full border-2 border-rim bg-card px-2.5 py-0.5 text-xs font-bold text-ink">
@@ -264,8 +273,8 @@ export function MeniscusLoupe({
           {!examMode ? (
             <p className="text-xs font-semibold text-ink-2">
               {eyeAngleDeg === 0
-                ? 'Eye centred at 0°: the upper meniscus reading is sharp.'
-                : 'Centre the eye at 0° so the upper meniscus sits on its true graduation.'}
+                ? 'Eye centred at 0°: the ' + preset.titrant.meniscusRead + ' meniscus reading is sharp.'
+                : 'Centre the eye at 0° so the ' + preset.titrant.meniscusRead + ' meniscus sits on its true graduation.'}
             </p>
           ) : null}
         </div>

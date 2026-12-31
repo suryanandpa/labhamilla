@@ -4,7 +4,7 @@
  *
  * Every entry lazy-loads its own .webp through a per-slide dynamic import so the 16 images
  * split into separate chunks and never bloat the main bundle or the initial microscope chunk.
- * `TASK-004B` (app-timed-spotter) consumes the same manifest straight from here.
+ * The Timed Spotter (`app-timed-spotter`) consumes the same manifest straight from here.
  */
 import { useEffect, useState } from 'react';
 
@@ -229,7 +229,7 @@ export const SLIDE_MANIFEST: readonly SlideManifestEntry[] = [
     loadImage: () => import('../../../assets/micrographs/anther-cs-lilium-40x.webp'),
   }),
 
-  /* -------------------- Spotters (consumed by TASK-004B app-timed-spotter) -------------------- */
+  /* -------------------- Spotters (consumed by app-timed-spotter) -------------------- */
   slide({
     id: 'spotter-oscillatoria',
     labId: 'bot-04-plant-spotters',

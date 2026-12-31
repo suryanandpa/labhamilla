@@ -4,13 +4,13 @@ export type Theme = 'light' | 'dark';
 export interface AppConfig {
   name: string;
   version: string;
-  /** PLACEHOLDER (DEC-018): swap for the live repository slug before public release. */
+  /** Public GitHub repository URL used for "Spot an Exam Error" links and attribution. */
   githubRepoUrl: string;
   githubRepoIsPlaceholder: boolean;
   storageKeys: {
     theme: string;
     imperfections: string;
-    /** sessionStorage flag for the one-shot stale-chunk reload guard (DEC-021). */
+    /** sessionStorage flag for the one-shot stale-chunk reload guard. */
     chunkReloaded: string;
     /** Persisted global Web Audio mute toggle. */
     sfxMuted: string;
@@ -24,9 +24,9 @@ export interface AppConfig {
 
 export const APP_CONFIG: AppConfig = {
   name: 'Labhamilla',
-  version: '0.1.0',
-  githubRepoUrl: 'https://github.com/labhamilla/labhamilla',
-  githubRepoIsPlaceholder: true,
+  version: '1.0.0',
+  githubRepoUrl: 'https://github.com/suryanandpa/labhamilla',
+  githubRepoIsPlaceholder: false,
   storageKeys: {
     theme: 'labhamilla.theme',
     imperfections: 'labhamilla.imperfections',

@@ -1,5 +1,5 @@
 /**
- * Pure Titration Rig engine (TASK-003, MIT License).
+ * Pure Titration Rig engine (MIT License).
  *
  * Zero React imports, zero Math.random(), zero float drift:
  *   - Burette volume is stored in integer hundredths of a mL (0..5000 = 0.00..50.00 mL).
@@ -14,6 +14,10 @@ import type { ExamMode } from '@/types';
 import type { RubricBreakdown, RubricItemSpec } from '@/types/rubric';
 import { gradeAttempt } from '@/utils/rubricGrader';
 import { mulberry32 } from '@/utils/seededRandom';
+import { CHE_01_PRESET, type TitrationPreset } from './titrationPresets';
+
+export { EQUIVALENT_MASSES } from './titrationPresets';
+export type { MeniscusRead, IndicatorKind, TitrationLabId, TitrationPreset, TitrationPresetUi } from './titrationPresets';
 
 /* ----------------------------- Constants ----------------------------- */
 
@@ -51,7 +55,7 @@ export const PRE_GATE_SECONDS = 300;
 export const CHEMISTRY_PAPER_TOTAL_MARKS = 40;
 export const CHEMISTRY_RECORD_BOOK_MARKS = 4;
 export const INTERNAL_SPLIT_NOTE =
-  'Internal titration sub-mark split pending official DHSE circular verification (DEC-011).';
+  'Internal titration sub-mark split pending official DHSE circular verification.';
 
 /* --------------------------- Zero-blue palette -------------------------- */
 
@@ -247,7 +251,7 @@ export interface StickyStepResult {
 }
 
 /**
- * Applies one stream/drop step with the optional DEC-020 sticky stopcock.
+ * Applies one stream/drop step with the optional Real Lab Mess-Ups sticky stopcock.
  * When a step enters the 0.50 mL window before the endpoint, a deterministic extra
  * 0.05..0.15 mL drop is injected once via mulberry32(seed).
  */
@@ -299,34 +303,44 @@ export function applyStickyStopcock(
 /* ------------------------- Deterministic experiment spec ---------------- */
 
 export interface TitrationSpec {
-  /** Standard KMnO4 Normality supplied by the examiner (N1). */
+  /** Standard titrant Normality supplied by the examiner (N1). */
   n1: number;
-  /** True Normality of the given oxalic acid (N2). */
+  /** True Normality of the given flask solution (N2). */
   n2True: number;
   /** True endpoint titre V1 in integer hundredths. */
   vTrueHundredths: number;
-  /** True mass of hydrated oxalic acid per litre (g/L). */
+  /** True mass of the flask solute per litre (g/L). */
   massPerLitreTrue: number;
-  /** Pipetted volume of oxalic acid V2 (mL). */
+  /** Pipetted volume of the flask solution V2 (mL). */
   v2Ml: number;
-  /** Equivalent weight of H2C2O4.2H2O (g/eq). */
+  /** Equivalent weight of the flask solute (g/eq). */
   equivalentWeight: number;
 }
 
 /**
- * Rolls the titration spec. Guided Practice / Watch How use the fixed benchmark
- * (0.10 N, 16.00 mL, 0.08 N, 5.04 g/L). Exam Test rolls deterministically from seed:
- * N1 in [0.08, 0.12] N (0.01 step) and V1 in [12.00, 24.00] mL (0.20 step).
+ * Rolls the titration spec for a preset (default: che-01 KMnO4/oxalic acid).
+ * Guided Practice / Watch How use the preset benchmark (0.10 N, 16.00 mL, 0.08 N,
+ * mass/L = N2 x equivalent mass). Exam Test rolls deterministically from seed with the
+ * same RNG order for every preset: N1 in [0.08, 0.12] N (0.01 step) and
+ * V1 in [12.00, 24.00] mL (0.20 step).
  */
-export function generateTitrationSpec(seed: number, mode: ExamMode): TitrationSpec {
+export function generateTitrationSpec(
+  seed: number,
+  mode: ExamMode,
+  preset: TitrationPreset = CHE_01_PRESET,
+): TitrationSpec {
+  const equivalentWeight = preset.equivalentMass.value;
   if (mode !== 'exam') {
+    const n1 = preset.guided.n1;
+    const vTrueHundredths = preset.guided.vTrueHundredths;
+    const n2True = normalityFromTitre(n1, vTrueHundredths);
     return {
-      n1: 0.1,
-      n2True: 0.08,
-      vTrueHundredths: 1600,
-      massPerLitreTrue: 5.04,
+      n1,
+      n2True,
+      vTrueHundredths,
+      massPerLitreTrue: massPerLitreFromNormality(n2True, equivalentWeight),
       v2Ml: PIPETTE_VOLUME_ML,
-      equivalentWeight: OXALIC_EQUIVALENT_WEIGHT,
+      equivalentWeight,
     };
   }
   const rng = mulberry32(((seed >>> 0) ^ 0x2f6e2b1d) >>> 0);
@@ -334,14 +348,14 @@ export function generateTitrationSpec(seed: number, mode: ExamMode): TitrationSp
   const vTrueHundredths = 1200 + 20 * Math.floor(rng() * 61);
   const n1 = n1Hundredths / 100;
   const n2True = normalityFromTitre(n1, vTrueHundredths);
-  const massPerLitreTrue = massPerLitreFromNormality(n2True);
+  const massPerLitreTrue = massPerLitreFromNormality(n2True, equivalentWeight);
   return {
     n1,
     n2True,
     vTrueHundredths,
     massPerLitreTrue,
     v2Ml: PIPETTE_VOLUME_ML,
-    equivalentWeight: OXALIC_EQUIVALENT_WEIGHT,
+    equivalentWeight,
   };
 }
 
@@ -360,10 +374,14 @@ export function normalityFromTitre(
   return roundTo((n1 * v1Ml) / v2Ml, 6);
 }
 
-/** Mass of H2C2O4.2H2O per litre = N2 x 63 g/L. */
-export function massPerLitreFromNormality(n2: number): number {
+/** Mass per litre = N2 x equivalent mass (default 63 g/eq for H2C2O4.2H2O). */
+export function massPerLitreFromNormality(
+  n2: number,
+  equivalentWeight: number = OXALIC_EQUIVALENT_WEIGHT,
+): number {
   if (!Number.isFinite(n2)) return 0;
-  return roundTo(Math.max(0, n2) * OXALIC_EQUIVALENT_WEIGHT, 4);
+  const eq = Number.isFinite(equivalentWeight) ? equivalentWeight : OXALIC_EQUIVALENT_WEIGHT;
+  return roundTo(Math.max(0, n2) * eq, 4);
 }
 
 /** Convenience one-shot: N2 and mass/L from N1 and the mean titre in hundredths. */
@@ -371,9 +389,10 @@ export function resultsFromTitre(
   n1: number,
   v1Hundredths: number,
   v2Ml: number = PIPETTE_VOLUME_ML,
+  equivalentWeight: number = OXALIC_EQUIVALENT_WEIGHT,
 ): { n2: number; massPerLitre: number } {
   const n2 = normalityFromTitre(n1, v1Hundredths, v2Ml);
-  return { n2, massPerLitre: massPerLitreFromNormality(n2) };
+  return { n2, massPerLitre: massPerLitreFromNormality(n2, equivalentWeight) };
 }
 
 /* ------------------------------ Flask state ----------------------------- */
@@ -404,14 +423,23 @@ export function isWithinOneMlBelowEndpoint(
 }
 
 /**
- * Flask colour state machine (order matters):
+ * Flask colour state machine (order matters).
+ * Permanganometry (che-01, preset.indicator.kind === 'self'):
  *   1. No KMnO4 delivered yet -> colourless.
  *   2. Missing acid, OR >= 2.00 mL delivered while colder than 55 C, OR > V_true + 1.50 mL -> muddy-brown.
  *   3. Inside [V_true - 0.10, V_true + 0.10] mL with acid and 55..75 C -> pale-pink when swirled, else transient-pink.
  *   4. Above endpoint band up to +1.50 mL -> overshoot-magenta.
  *   5. Below endpoint -> colourless when swirled, transient-pink when freshly un-swirled.
+ * External-indicator acidimetry / alkalimetry (che-02/03):
+ *   - Room-temperature titration: no acid/heat gate and muddy-brown is unreachable.
+ *   - acidAdded means "indicator added"; without it the flask never shows the endpoint colour.
+ *   - Inside +/-0.10 mL with indicator: endpoint state when swirled, transient when not.
+ *   - Above the band (including +5.00 mL) stays overshoot-magenta forever.
  */
-export function deriveFlaskState(input: FlaskStateInput): FlaskState {
+export function deriveFlaskState(
+  input: FlaskStateInput,
+  preset: TitrationPreset = CHE_01_PRESET,
+): FlaskState {
   const delivered = Number.isFinite(input.deliveredHundredths)
     ? Math.max(0, Math.round(input.deliveredHundredths))
     : 0;
@@ -419,6 +447,18 @@ export function deriveFlaskState(input: FlaskStateInput): FlaskState {
   const temp = Number.isFinite(input.temperatureC) ? input.temperatureC : 0;
 
   if (delivered <= 0) return 'colourless';
+
+  if (preset.indicator.kind !== 'self') {
+    if (!input.acidAdded) return 'colourless';
+    if (
+      delivered >= vTrue - ENDPOINT_TOLERANCE_HUNDREDTHS &&
+      delivered <= vTrue + ENDPOINT_TOLERANCE_HUNDREDTHS
+    ) {
+      return input.swirled ? 'pale-pink' : 'transient-pink';
+    }
+    if (delivered > vTrue + ENDPOINT_TOLERANCE_HUNDREDTHS) return 'overshoot-magenta';
+    return input.swirled ? 'colourless' : 'transient-pink';
+  }
 
   if (
     !input.acidAdded ||
@@ -439,9 +479,12 @@ export function deriveFlaskState(input: FlaskStateInput): FlaskState {
   return input.swirled ? 'colourless' : 'transient-pink';
 }
 
-/** True only when the permanent pale-pink endpoint has been reached. */
-export function isEndpointReached(input: FlaskStateInput): boolean {
-  return deriveFlaskState(input) === 'pale-pink';
+/** True only when the permanent endpoint has been reached. */
+export function isEndpointReached(
+  input: FlaskStateInput,
+  preset: TitrationPreset = CHE_01_PRESET,
+): boolean {
+  return deriveFlaskState(input, preset) === 'pale-pink';
 }
 
 /* ------------------------------ Concordance ----------------------------- */
@@ -513,49 +556,45 @@ export function analyseConcordance(volumesHundredths: readonly number[]): Concor
 
 export interface TitrationTrialInput {
   trial: number;
-  /** Pipetted oxalic acid volume in mL (default 20). */
+  /** Pipetted flask volume in mL (default 20). */
   oxalicVolumeMl?: number;
   initialHundredths: number;
   finalHundredths: number;
 }
 
 /**
- * Builds the observation row values using the exact chemistry catalog column keys:
- * trial, oxalic_volume, burette_initial, burette_final, kmno4_volume.
+ * Builds the observation row values using the exact chemistry catalog column keys
+ * for the preset (che-01 default: trial, oxalic_volume, burette_initial, burette_final,
+ * kmno4_volume; che-02: acid_volume / naoh_volume; che-03: base_volume / hcl_volume).
  */
 export function trialObservationValues(
   trial: TitrationTrialInput,
+  preset: TitrationPreset = CHE_01_PRESET,
 ): Record<string, string | number> {
   const initial = clampBurette(trial.initialHundredths);
   const final = clampBurette(trial.finalHundredths);
   const titre = trialTitreHundredths(initial, final);
   const trialNo = Number.isFinite(trial.trial) ? Math.max(1, Math.trunc(trial.trial)) : 1;
-  const oxalic =
+  const volume =
     trial.oxalicVolumeMl !== undefined && Number.isFinite(trial.oxalicVolumeMl)
       ? Math.max(0, trial.oxalicVolumeMl)
       : PIPETTE_VOLUME_ML;
+  const keys = preset.observationKeys;
   return {
-    trial: trialNo,
-    oxalic_volume: String(oxalic),
-    burette_initial: formatBuretteReading(initial),
-    burette_final: formatBuretteReading(final),
-    kmno4_volume: formatBuretteReading(titre),
+    [keys[0]]: trialNo,
+    [keys[1]]: String(volume),
+    [keys[2]]: formatBuretteReading(initial),
+    [keys[3]]: formatBuretteReading(final),
+    [keys[4]]: formatBuretteReading(titre),
   };
 }
 
 /* ----------------------------- Pre-gate --------------------------------- */
 
-export interface PreGateChecks {
-  /** Examiner supplies standard KMnO4 of known N1; no primary weighing. */
-  examinerSupplied: boolean;
-  /** Add ~10 mL dilute H2SO4 and warm the flask to 60-70 C. */
-  acidAndHeat: boolean;
-  /** KMnO4 is its own indicator; always read the upper meniscus. */
-  selfIndicatorUpperMeniscus: boolean;
-  /** Use Normality only: N1V1 = N2V2. */
-  normalityFormula: boolean;
-}
+/** One boolean per confirmation key; preset keys are strings (che-01 keeps its four keys). */
+export type PreGateChecks = Readonly<Record<string, boolean>>;
 
+/** Default che-01 confirmation set (kept verbatim for the che-01 regression gate). */
 export const EMPTY_PRE_GATE_CHECKS: PreGateChecks = {
   examinerSupplied: false,
   acidAndHeat: false,
@@ -564,47 +603,50 @@ export const EMPTY_PRE_GATE_CHECKS: PreGateChecks = {
 };
 
 export interface PreGateItemSpec {
-  key: keyof PreGateChecks;
+  key: string;
   label: string;
   detail: string;
 }
 
-export const PRE_GATE_ITEMS: readonly PreGateItemSpec[] = [
-  {
-    key: 'examinerSupplied',
-    label: 'Examiner-supplied standard KMnO4 (no primary weighing)',
-    detail: 'The examiner gives standard KMnO4 of known Normality N1. Do not weigh any primary standard.',
-  },
-  {
-    key: 'acidAndHeat',
-    label: 'Add ~10 mL dilute H2SO4 and warm to 60-70 C',
-    detail: 'Dilute H2SO4 keeps the medium acidic so MnO2 does not form; warming speeds up the slow reaction.',
-  },
-  {
-    key: 'selfIndicatorUpperMeniscus',
-    label: 'KMnO4 is its own indicator; read the upper meniscus',
-    detail: 'The first permanent pale pink marks the endpoint, and dark KMnO4 is always read at the upper meniscus.',
-  },
-  {
-    key: 'normalityFormula',
-    label: 'Use Normality only: N1V1 = N2V2',
-    detail: 'N2 = N1 x V1 / 20.0 mL and mass per litre = N2 x 63 g/L for H2C2O4.2H2O.',
-  },
-];
+/** che-01 default pre-gate items. */
+export const PRE_GATE_ITEMS: readonly PreGateItemSpec[] = CHE_01_PRESET.preGateItems;
+
+/** Every preset confirmation unticked. */
+export function emptyPreGateChecksFor(preset: TitrationPreset = CHE_01_PRESET): PreGateChecks {
+  const checks: Record<string, boolean> = {};
+  for (const item of preset.preGateItems) checks[item.key] = false;
+  return checks;
+}
+
+/** Preset pre-gate confirmation items. */
+export function preGateItemsFor(
+  preset: TitrationPreset = CHE_01_PRESET,
+): readonly PreGateItemSpec[] {
+  return preset.preGateItems;
+}
 
 /** Number of pre-gate confirmations ticked (0..4). */
-export function countPreGateChecks(checks: PreGateChecks): number {
-  return PRE_GATE_ITEMS.reduce((count, item) => count + (checks[item.key] ? 1 : 0), 0);
+export function countPreGateChecks(
+  checks: PreGateChecks,
+  preset: TitrationPreset = CHE_01_PRESET,
+): number {
+  return preset.preGateItems.reduce((count, item) => count + (checks[item.key] ? 1 : 0), 0);
 }
 
 /** The pre-gate is complete only when all four confirmations are ticked. */
-export function isPreGateComplete(checks: PreGateChecks): boolean {
-  return countPreGateChecks(checks) === PRE_GATE_ITEMS.length;
+export function isPreGateComplete(
+  checks: PreGateChecks,
+  preset: TitrationPreset = CHE_01_PRESET,
+): boolean {
+  return countPreGateChecks(checks, preset) === preset.preGateItems.length;
 }
 
 /** Verified pre-gate marks: 3 when every confirmation is ticked, otherwise 0. */
-export function preGateEarnedMarks(checks: PreGateChecks): number {
-  return isPreGateComplete(checks) ? 3 : 0;
+export function preGateEarnedMarks(
+  checks: PreGateChecks,
+  preset: TitrationPreset = CHE_01_PRESET,
+): number {
+  return isPreGateComplete(checks, preset) ? 3 : 0;
 }
 
 /* ------------------------------ Viva bank ------------------------------- */
@@ -618,73 +660,34 @@ export interface TitrationVivaPrompt {
 }
 
 /** Catalog viva bank for che-01-kmno4-oxalic-titration with multiple-choice options. */
-export const TITRATION_VIVA_BANK: readonly TitrationVivaPrompt[] = [
-  {
-    id: 'che-01-v1',
-    question: 'Why is no external indicator added in a KMnO4 titration?',
-    options: [
-      'KMnO4 acts as its own indicator: the first permanent pale pink marks the endpoint.',
-      'Oxalic acid changes colour only in strongly basic medium.',
-      'Dilute H2SO4 is the external indicator.',
-      'The white tile turns pink at the endpoint.',
-    ],
-    correctIndex: 0,
-    explanation:
-      'KMnO4 is intensely coloured and acts as its own (self) indicator. In acidic medium it is reduced to almost colourless Mn2+, so the first permanent pale pink colour shows the endpoint.',
-  },
-  {
-    id: 'che-01-v2',
-    question: 'Why is dilute sulphuric acid added instead of dilute HCl or HNO3?',
-    options: [
-      'Dilute H2SO4 supplies H+ and is not oxidised by KMnO4; HCl would be oxidised to Cl2 and HNO3 is itself an oxidising agent.',
-      'Dilute H2SO4 is a primary standard that fixes the endpoint colour.',
-      'HCl and HNO3 make the oxalic acid decompose instantly at room temperature.',
-      'Dilute H2SO4 prevents KMnO4 from acting as its own indicator.',
-    ],
-    correctIndex: 0,
-    explanation:
-      'Dilute H2SO4 supplies H+ and is not oxidised by KMnO4. HCl would be oxidised to Cl2 and HNO3 is itself an oxidising agent, so both would give a false, larger titre.',
-  },
-  {
-    id: 'che-01-v3',
-    question: 'Why is the oxalic acid-KMnO4 mixture warmed to 60-70 C before titration?',
-    options: [
-      'The reaction is slow at room temperature; warming to 60-70 C speeds it up without decomposing oxalic acid.',
-      'Warming to 60-70 C makes the oxalic acid crystallise out as a primary standard.',
-      'Warming turns MnO2 into a pale pink indicator.',
-      'Warming replaces the need for dilute H2SO4.',
-    ],
-    correctIndex: 0,
-    explanation:
-      'The reaction is slow at room temperature. Warming to 60-70 C speeds it up without decomposing the oxalic acid. Above about 80-90 C oxalic acid begins to decompose, and KMnO4 may decompose too.',
-  },
-  {
-    id: 'che-01-v4',
-    question: '20 mL of oxalic acid requires 16.0 mL of 0.1 N KMnO4. Find the Normality of the oxalic acid and the mass of H2C2O4.2H2O per litre.',
-    options: [
-      '0.08 N and 5.04 g/L',
-      '0.10 N and 6.30 g/L',
-      '0.40 N and 25.20 g/L',
-      '0.08 N and 10.08 g/L',
-    ],
-    correctIndex: 0,
-    explanation:
-      'N2 = N1V1 / V2 = (0.1 x 16.0) / 20 = 0.08 N. Mass per litre = N2 x 63 = 0.08 x 63 = 5.04 g/L.',
-  },
-];
+export const TITRATION_VIVA_BANK: readonly TitrationVivaPrompt[] = CHE_01_PRESET.vivaBank;
+
+/** Preset viva bank (4 prompts with multiple-choice options). */
+export function vivaBankFor(
+  preset: TitrationPreset = CHE_01_PRESET,
+): readonly TitrationVivaPrompt[] {
+  return preset.vivaBank;
+}
 
 /**
  * Picks the viva question for this attempt. Guided Practice / Watch How use the catalog
- * numerical problem (v4); Exam Test picks deterministically from seed.
+ * numerical problem (v4, index 3); Exam Test picks deterministically from seed with the
+ * same mulberry32 stream for every preset.
  */
-export function pickTitrationViva(seed: number, mode: ExamMode): TitrationVivaPrompt {
-  if (mode !== 'exam') return TITRATION_VIVA_BANK[3] as TitrationVivaPrompt;
+export function pickTitrationViva(
+  seed: number,
+  mode: ExamMode,
+  preset: TitrationPreset = CHE_01_PRESET,
+): TitrationVivaPrompt {
+  const bank = preset.vivaBank;
+  const fallback = bank[3] ?? bank[0];
+  if (mode !== 'exam') return fallback as TitrationVivaPrompt;
   const rng = mulberry32(((seed >>> 0) ^ 0x51ed270b) >>> 0);
-  const index = Math.min(TITRATION_VIVA_BANK.length - 1, Math.floor(rng() * TITRATION_VIVA_BANK.length));
-  return TITRATION_VIVA_BANK[index] as TitrationVivaPrompt;
+  const index = Math.min(bank.length - 1, Math.floor(rng() * bank.length));
+  return (bank[index] ?? fallback) as TitrationVivaPrompt;
 }
 
-/* --------------------------- Honest rubric (DEC-011) --------------------- */
+/* --------------------------- Honest rubric (marks: null) --------------------- */
 
 /** Only verified Chemistry lines are auto-graded: pre-gate 3 + viva 2 = 5 marks. */
 export const CHEMISTRY_EXPERIMENT_RUBRIC: readonly RubricItemSpec[] = [
@@ -750,30 +753,65 @@ export interface ReadinessItem {
 }
 
 /**
- * Pass/fail practice checklist (NOT auto-graded marks — DEC-011). Every item is a boolean
+ * Pass/fail practice checklist (NOT auto-graded marks — marks: null). Every item is a boolean
  * readiness signal shown to the student beside the honest 5-mark verified rubric.
+ * che-01 default copy is kept verbatim; che-02/03 relabel the medium and meniscus items.
  */
-export function buildReadinessChecklist(input: ReadinessInput): ReadinessItem[] {
+export function buildReadinessChecklist(
+  input: ReadinessInput,
+  preset: TitrationPreset = CHE_01_PRESET,
+): ReadinessItem[] {
   const count = Number.isFinite(input.concordantCount)
     ? Math.max(0, Math.trunc(input.concordantCount))
     : 0;
+  const eq = preset.equivalentMass.value;
+  const selfIndicator = preset.indicator.kind === 'self';
+  const endpointLower = preset.indicator.endpointLabel.toLowerCase();
+  const overshootLower = preset.indicator.overshootLabel.toLowerCase();
+
+  const mediumItem: ReadinessItem = selfIndicator
+    ? {
+        id: 'acid',
+        label: 'Dilute H2SO4 added (~10 mL)',
+        passed: input.acidAdded,
+        detail: input.acidAdded
+          ? 'Acidic medium ready; MnO2 will not form.'
+          : 'Add ~10 mL dilute H2SO4 before running KMnO4.',
+      }
+    : {
+        id: 'acid',
+        label: 'Indicator added (1–2 drops)',
+        passed: input.acidAdded,
+        detail: input.acidAdded
+          ? preset.indicator.name +
+            ' added — ' +
+            (preset.indicator.kind === 'methyl-orange'
+              ? 'the alkaline solution is yellow.'
+              : 'the acidic solution is colourless.')
+          : 'Add 1–2 drops of ' + preset.indicator.name + ' before running ' + preset.titrant.name + '.',
+      };
+
+  const meniscusItem: ReadinessItem = selfIndicator
+    ? {
+        id: 'heat',
+        label: 'Flask warmed to 60-70 C',
+        passed: input.warmedIdeally,
+        detail: input.warmedIdeally
+          ? 'Reaction rate is in the ideal window.'
+          : 'Warm gently to 60-70 C (not above 80-90 C).',
+      }
+    : {
+        id: 'heat',
+        label: 'Burette read at the LOWER meniscus',
+        passed: input.warmedIdeally,
+        detail: input.warmedIdeally
+          ? 'Lower meniscus selected for the colourless solutions.'
+          : 'Read the bottom of the curve — the lower meniscus, not the top.',
+      };
+
   return [
-    {
-      id: 'acid',
-      label: 'Dilute H2SO4 added (~10 mL)',
-      passed: input.acidAdded,
-      detail: input.acidAdded
-        ? 'Acidic medium ready; MnO2 will not form.'
-        : 'Add ~10 mL dilute H2SO4 before running KMnO4.',
-    },
-    {
-      id: 'heat',
-      label: 'Flask warmed to 60-70 C',
-      passed: input.warmedIdeally,
-      detail: input.warmedIdeally
-        ? 'Reaction rate is in the ideal window.'
-        : 'Warm gently to 60-70 C (not above 80-90 C).',
-    },
+    mediumItem,
+    meniscusItem,
     {
       id: 'concordance',
       label: 'At least 2 concordant trials within 0.10 mL',
@@ -791,23 +829,29 @@ export function buildReadinessChecklist(input: ReadinessInput): ReadinessItem[] 
         input.normalityOk && input.massOk
           ? 'Normality and g/L agree with the accepted mean titre.'
           : input.normalityOk
-            ? 'N2 is right; recheck mass/L = N2 x 63.'
+            ? 'N2 is right; recheck mass/L = N2 x ' + eq + '.'
             : input.massOk
               ? 'g/L is right; recheck N2 = N1V1 / 20.'
-              : 'Calculate N2 = N1V1 / 20 and mass/L = N2 x 63.',
+              : 'Calculate N2 = N1V1 / 20 and mass/L = N2 x ' + eq + '.',
     },
     {
       id: 'endpoint',
-      label: 'Endpoint: permanent pale pink',
+      label: selfIndicator
+        ? 'Endpoint: permanent pale pink'
+        : 'Endpoint: ' + endpointLower,
       passed: input.endpointQuality === 'pale-pink',
       detail:
         input.endpointQuality === 'pale-pink'
-          ? 'Stopped at the first permanent pale pink.'
+          ? 'Stopped at the first ' + endpointLower + '.'
           : input.endpointQuality === 'overshoot'
-            ? 'Overshot to deep magenta — discard and repeat the trial.'
+            ? 'Overshot to ' + overshootLower + ' — discard and repeat the trial.'
             : input.endpointQuality === 'muddy'
-              ? 'Muddy brown MnO2 — check acid and temperature, then repeat.'
-              : 'Run KMnO4 to the pale pink endpoint first.',
+              ? selfIndicator
+                ? 'Muddy brown MnO2 — check acid and temperature, then repeat.'
+                : 'Muddy brown — discard the trial and repeat.'
+              : selfIndicator
+                ? 'Run KMnO4 to the pale pink endpoint first.'
+                : 'Run ' + preset.titrant.name + ' to the ' + endpointLower + ' endpoint first.',
     },
   ];
 }

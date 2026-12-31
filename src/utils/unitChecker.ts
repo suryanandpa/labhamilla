@@ -18,7 +18,7 @@ export type UnitDimension =
   | 'current'
   | 'resistance';
 
-export type UnitId = 'mm' | 'cm' | 'm' | 'cm³' | 'm³' | 'mL' | 'L' | 'N' | 'g/L' | 'V' | 'A' | 'mA' | 'Ω';
+export type UnitId = 'mm' | 'cm' | 'm' | 'cm³' | 'm³' | 'mL' | 'L' | 'N' | 'g/L' | 'V' | 'A' | 'mA' | 'µA' | 'Ω';
 
 interface UnitDefinition {
   id: UnitId;
@@ -40,6 +40,7 @@ export const UNIT_CATALOG: Readonly<Record<UnitId, UnitDefinition>> = {
   V: { id: 'V', dimension: 'potential', toBase: 1 },
   A: { id: 'A', dimension: 'current', toBase: 1 },
   mA: { id: 'mA', dimension: 'current', toBase: 0.001 },
+  'µA': { id: 'µA', dimension: 'current', toBase: 1e-6 },
   'Ω': { id: 'Ω', dimension: 'resistance', toBase: 1 },
 };
 
@@ -57,6 +58,7 @@ export const UNIT_IDS: readonly UnitId[] = [
   'A',
   'mA',
   'Ω',
+  'µA',
 ];
 
 /** Loose spellings/ASCII forms accepted by the parser, mapped to canonical unit ids. */
@@ -94,6 +96,12 @@ const UNIT_ALIASES: Readonly<Record<string, UnitId>> = {
   milliamps: 'mA',
   milliampere: 'mA',
   milliamperes: 'mA',
+  'µa': 'µA',
+  ua: 'µA',
+  microamp: 'µA',
+  microamps: 'µA',
+  microampere: 'µA',
+  microamperes: 'µA',
   ω: 'Ω',
   ohm: 'Ω',
   ohms: 'Ω',

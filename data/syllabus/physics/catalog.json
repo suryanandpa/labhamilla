@@ -1471,7 +1471,7 @@
       "subject": "physics",
       "section": "B",
       "marks": 18,
-      "status": "shell-ready",
+      "status": "live",
       "apparatusId": "app-circuit-bench",
       "title": "Galvanometer — Half-Deflection & Ammeter Conversion",
       "shortDescription": "Find the resistance of a galvanometer by the half-deflection method and convert it into an ammeter of a given range.",
@@ -1518,18 +1518,76 @@
       ],
       "graphSchema": null,
       "recordBlueprint": {
+        "aim": "To determine the resistance of a given galvanometer by the half-deflection method and hence convert it into an ammeter of a given range.",
         "apparatus": [
           "Galvanometer with pointer scale",
           "Resistance box, shunt box and cell",
           "High-resistance box, keys and connecting wires"
         ],
+        "principle": "When a resistance R is in series with the galvanometer and a shunt S is connected across it, the deflection falls to half its original value when the current through the galvanometer equals the current through the shunt. Using the parallel-resistance relation gives the galvanometer resistance. A low shunt across the galvanometer converts it into an ammeter.",
+        "formulas": [
+          "G = R S / (R − S)",
+          "I_g = k θ (figure of merit)",
+          "Shunt for ammeter range I: S = I_g G / (I − I_g)"
+        ],
+        "diagramNote": "Draw the circuit with the cell E, plug key K1 and the high resistance R in series with the galvanometer (resistance G); draw the shunt S connected across the galvanometer through the shunt key K2 and mark the current direction in both positions of K2.",
         "procedure": [
           "Connect the high resistance R in series with the galvanometer, through a battery and key, and note the initial deflection.",
           "Connect a suitable shunt S across the galvanometer and adjust it until the deflection becomes exactly half.",
           "Record R and S and repeat with a different series resistance to get consistent values of G.",
           "Calculate the shunt required to convert the galvanometer into an ammeter of the given range."
-        ]
-      }
+        ],
+        "tabularNote": "Tabulate the series resistance R (Ω), the shunt resistance S (Ω), the deflection with the shunt (divisions) and the calculated G = RS/(R − S) (Ω) for each trial; report the mean galvanometer resistance.",
+        "calculation": "For each trial compute G = RS/(R − S) and take the mean. Find the figure of merit k = I_g/θ with I_g = E/(R + G), then compute the shunt for the given ammeter range I: S = I_g G/(I − I_g).",
+        "result": "Resistance of the given galvanometer G = ______ Ω; figure of merit k = ______ mA per division; shunt for the given range S = ______ Ω (mean G from consistent trials)."
+      },
+      "vivaBank": [
+        {
+          "id": "phy-b-04-v1",
+          "difficulty": "easy",
+          "question": "Why is a high resistance R connected in series with the galvanometer?",
+          "answer": "The high resistance keeps the line current very small so the galvanometer coil is safe and the deflection stays on scale; it also keeps the current stable against small changes elsewhere in the circuit."
+        },
+        {
+          "id": "phy-b-04-v2",
+          "difficulty": "easy",
+          "question": "State the condition used in the half-deflection method and the formula it gives.",
+          "answer": "When the shunt S is connected across the galvanometer the deflection falls to half, so the shunt current equals the galvanometer current; the parallel-resistance relation then gives G = RS/(R − S)."
+        },
+        {
+          "id": "phy-b-04-v3",
+          "difficulty": "medium",
+          "question": "The galvanometer resistance is 100 Ω and its full-scale current is 3 mA. What shunt converts it into an ammeter of range 3 A?",
+          "answer": "S = I_g G/(I − I_g) = (0.003 × 100)/(3 − 0.003) ≈ 0.10 Ω — a very low shunt bypasses almost the whole line current."
+        },
+        {
+          "id": "phy-b-04-v4",
+          "difficulty": "medium",
+          "question": "Why must an ammeter's shunt resistance be much smaller than the galvanometer resistance?",
+          "answer": "The ammeter must carry the whole line current, so most of it bypasses the coil; with I much larger than I_g, S = I_gG/(I − I_g) is much smaller than G and keeps the meter's total resistance low."
+        }
+      ],
+      "faultDebugger": [
+        {
+          "id": "phy-b-04-f1",
+          "symptom": "The deflection never comes down to half even with the shunt box at its lowest value",
+          "cause": "the shunt range is too high for this galvanometer or the shunt-key contact is dirty so the shunt path never closes",
+          "fix": "use a lower shunt range, clean the shunt key contacts and tighten the connections before adjusting again"
+        },
+        {
+          "id": "phy-b-04-f2",
+          "symptom": "G changes a lot from trial to trial although the deflection was halved each time",
+          "cause": "the half was judged loosely (needle read off-angle), the resting zero was never noted, or the R box dial was misread between trials",
+          "fix": "read the dial at eye level, note the resting zero first, halve to within one division and re-check the R dial every trial"
+        },
+        {
+          "id": "phy-b-04-f3",
+          "symptom": "The calculated G is negative or absurdly large",
+          "cause": "the formula was inverted — S larger than R substituted, or S − R typed instead of R − S",
+          "fix": "keep R larger than S and compute G = RS/(R − S); if S is not below R the half-deflection was never reached"
+        }
+      ],
+      "videoSlot": null
     },
     {
       "id": "phy-b-05-convex-lens",
@@ -1941,7 +1999,7 @@
       "subject": "physics",
       "section": "B",
       "marks": 18,
-      "status": "shell-ready",
+      "status": "live",
       "apparatusId": "app-circuit-bench",
       "title": "Diode & Zener Diode Characteristics",
       "shortDescription": "Draw the forward and reverse characteristics of a p-n junction diode and observe the Zener breakdown region.",
@@ -1998,19 +2056,77 @@
         "analysisHint": "The current stays nearly zero until the knee voltage and then rises steeply."
       },
       "recordBlueprint": {
+        "aim": "To draw the voltage–current characteristics of a p-n junction diode in forward and reverse bias and of a Zener diode in reverse bias.",
         "apparatus": [
           "p-n junction diode and Zener diode",
           "Regulated DC power supply (0–12 V)",
           "Voltmeter, milliammeter/microammeter, rheostat, key",
           "Series resistance (1 kΩ) and connecting wires"
         ],
+        "principle": "A p-n junction diode conducts easily in forward bias once the applied voltage crosses the knee (cut-in) voltage, but lets only a tiny reverse saturation current flow in reverse bias. A Zener diode is heavily doped and operates safely in the reverse breakdown region, where the voltage stays almost constant as current changes.",
+        "formulas": [
+          "Forward: I = I₀ (e^(eV/kT) − 1)",
+          "Zener regulation: V_out ≈ V_Z",
+          "Series resistance R_s = (V_in − V_Z) / I_Z"
+        ],
+        "diagramNote": "Draw the forward-bias circuit with the DC supply, series resistance, milliammeter in series and voltmeter across the diode; then draw the reverse-bias circuit with the microammeter and the Zener diode in place, marking the polarity of every connection.",
         "procedure": [
           "Connect the diode in forward bias with the series resistance, voltmeter across the diode and milliammeter in series.",
           "Increase the forward voltage in small steps and record V_f and I_f up to a safe current.",
           "Reverse the diode connections, use the microammeter and record the reverse voltage and current; for the Zener diode continue until the breakdown voltage is reached.",
           "Plot the forward and reverse characteristics and mark the knee voltage and Zener breakdown voltage."
-        ]
-      }
+        ],
+        "tabularNote": "Tabulate the forward voltage V_f (V) with the forward current I_f (mA), then the reverse voltage V_r (V) with the reverse current I_r (µA); mark the knee voltage and the Zener breakdown voltage on the characteristic curves.",
+        "calculation": "From the forward curve read the knee (cut-in) voltage where the current starts to rise steeply; from the reverse readings quote the saturation current in µA and the Zener breakdown voltage V_Z where the reverse voltage stops rising while the current grows; check the current limit with R_s = (V_in − V_Z)/I_Z.",
+        "result": "Knee (cut-in) voltage of the diode ≈ ______ V; reverse saturation current ≈ ______ µA; Zener breakdown voltage V_Z = ______ V (forward current limited to a safe value by the series resistance)."
+      },
+      "vivaBank": [
+        {
+          "id": "phy-b-11-v1",
+          "difficulty": "easy",
+          "question": "What is the knee (cut-in) voltage of a diode?",
+          "answer": "The forward voltage at which the diode just starts to conduct heavily — near 0.5–0.7 V for silicon; below it the current is almost zero, above it the current rises steeply."
+        },
+        {
+          "id": "phy-b-11-v2",
+          "difficulty": "easy",
+          "question": "Why does the reverse current stay almost constant even as the reverse voltage increases?",
+          "answer": "The reverse (saturation) current is the drift of minority carriers, whose number is set by temperature rather than the applied voltage, so it stays at a few microamperes until breakdown."
+        },
+        {
+          "id": "phy-b-11-v3",
+          "difficulty": "medium",
+          "question": "Why is a Zener diode safe in reverse breakdown while an ordinary diode is not used there?",
+          "answer": "The Zener is heavily doped, so its depletion layer is very thin and breakdown arrives at a low, sharp voltage without damaging the junction; the series resistance limits the current and the voltage stays nearly constant at V_Z."
+        },
+        {
+          "id": "phy-b-11-v4",
+          "difficulty": "medium",
+          "question": "A 12 V supply feeds a 5.1 V Zener carrying 6.9 mA. What is the series resistance?",
+          "answer": "R_s = (V_in − V_Z)/I_Z = (12 − 5.1)/0.0069 = 1000 Ω = 1 kΩ."
+        }
+      ],
+      "faultDebugger": [
+        {
+          "id": "phy-b-11-f1",
+          "symptom": "The forward current reads zero at every supply setting although the connections look tight",
+          "cause": "the diode is connected in reverse (or is open), so the junction is never forward biased",
+          "fix": "reverse the diode connections for the forward table and re-check the supply polarity; confirm with the milliammeter that current flows past the knee"
+        },
+        {
+          "id": "phy-b-11-f2",
+          "symptom": "The Zener gets hot and its voltage reading wanders",
+          "cause": "the series resistance was omitted or too small, so the breakdown current is unlimited and the junction heats",
+          "fix": "always keep the 1 kΩ series resistance in circuit and raise the supply slowly; the Zener regulates only when the current is limited"
+        },
+        {
+          "id": "phy-b-11-f3",
+          "symptom": "The reverse current reads zero on the microammeter although the reverse voltage is high",
+          "cause": "the microammeter range is too coarse, its zero was never checked, or it was left in the forward circuit",
+          "fix": "use the range that shows a few µA, check its resting zero, and connect it in the reverse circuit before the reverse readings"
+        }
+      ],
+      "videoSlot": null
     },
     {
       "id": "phy-b-12-sonometer-ac",

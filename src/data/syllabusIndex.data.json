@@ -429,7 +429,7 @@
    "subject": "physics",
    "section": "B",
    "marks": 18,
-   "status": "shell-ready",
+   "status": "live",
    "apparatusId": "app-circuit-bench",
    "title": "Galvanometer — Half-Deflection & Ammeter Conversion",
    "shortDescription": "Find the resistance of a galvanometer by the half-deflection method and convert it into an ammeter of a given range."
@@ -499,7 +499,7 @@
    "subject": "physics",
    "section": "B",
    "marks": 18,
-   "status": "shell-ready",
+   "status": "live",
    "apparatusId": "app-circuit-bench",
    "title": "Diode & Zener Diode Characteristics",
    "shortDescription": "Draw the forward and reverse characteristics of a p-n junction diode and observe the Zener breakdown region."

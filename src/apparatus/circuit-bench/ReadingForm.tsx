@@ -3,52 +3,48 @@ import { APPARATUS_TOKENS as T } from '@/apparatus/shared/tokens';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { playSfx } from '@/utils/sfx';
-import {
-  TRIAL_COUNT,
-  formatSignedMa,
-  parseCurrentA,
-  parseReadingInUnit,
-  parseVoltageV,
-  type CircuitFormulaChecks,
-  type CircuitOptionId,
-  type CircuitVivaPrompt,
-} from './engine';
+import { TRIAL_COUNT, type CircuitVivaPrompt } from './engine';
+import type { CircuitPreset } from './circuitPresets';
+
+export interface ReadingFormResultSelect {
+  key: string;
+  value: string;
+  options: readonly { value: string; label: string }[];
+  ariaLabel: string;
+  onChange: (next: string) => void;
+}
 
 export interface ReadingFormProps {
+  preset: CircuitPreset;
   examMode: boolean;
   disabled?: boolean;
   highlightTarget?: string | null;
-  /** True seeded ammeter zero error (shown ONLY in Guided Practice; never rendered in Exam Test). */
-  trueZeroErrorMa: number;
+  /** Guided-only bench zero readout; never rendered in Exam Test. */
+  benchZeroText: string;
   zeroChecked: boolean;
   zeroErrorInput: string;
   onZeroErrorInputChange: (next: string) => void;
   onSaveZeroError: () => void;
   zeroFeedback: { tone: 'ok' | 'bad'; text: string } | null;
-  formulaChecks: CircuitFormulaChecks;
-  onFormulaChecksChange: (next: CircuitFormulaChecks) => void;
-  optionOrder: readonly CircuitOptionId[];
-  circuitChoice: CircuitOptionId | null;
-  onSelectCircuit: (optionId: CircuitOptionId) => void;
+  formulaChecks: Readonly<Record<string, boolean | undefined>>;
+  onFormulaChecksChange: (next: Record<string, boolean | undefined>) => void;
+  optionOrder: readonly string[];
+  circuitChoice: string | null;
+  onSelectCircuit: (optionId: string) => void;
   activeTrial: number;
   loggedSlots: ReadonlySet<number>;
   onSelectTrial: (trial: number) => void;
-  currentInput: string;
-  voltageInput: string;
-  resistanceInput: string;
-  onCurrentInputChange: (next: string) => void;
-  onVoltageInputChange: (next: string) => void;
-  onResistanceInputChange: (next: string) => void;
+  fieldValues: Readonly<Record<string, string>>;
+  onFieldChange: (key: string, next: string) => void;
   onLogReading: () => void;
   readingFeedback: { tone: 'ok' | 'bad'; text: string } | null;
-  meanResistanceRaw: string;
-  areaRaw: string;
-  resistivityRaw: string;
-  rhoUnit: 'Ω·m' | 'Ω·cm';
-  onMeanResistanceChange: (next: string) => void;
-  onAreaChange: (next: string) => void;
-  onResistivityChange: (next: string) => void;
-  onRhoUnitChange: (next: 'Ω·m' | 'Ω·cm') => void;
+  /** Guided-only parsed-unit preview pills from the student's own typed cells. */
+  previewPills: readonly string[];
+  resultValues: Readonly<Record<string, string>>;
+  onResultChange: (key: string, next: string) => void;
+  resultSelect?: ReadingFormResultSelect;
+  /** Optional examiner-supplied badge shown in the results card (e.g. "Ammeter range 3 A"). */
+  resultBadge?: string;
   vivaPrompt: CircuitVivaPrompt;
   vivaSelectedIndex: number | null;
   onVivaSelect: (index: number) => void;
@@ -56,25 +52,12 @@ export interface ReadingFormProps {
   highlightSubmit?: boolean;
 }
 
-type RhoUnit = 'Ω·m' | 'Ω·cm';
-
-const FORMULA_OPTIONS: ReadonlyArray<{
-  key: keyof CircuitFormulaChecks;
-  label: string;
-  marks: string;
-}> = [
-  { key: 'ohmsLaw', label: 'V = I R', marks: '1m' },
-  { key: 'slopeRule', label: 'R = V / I = slope of the V–I graph', marks: '1m' },
-  { key: 'resistivityFormulas', label: 'R = ρL/A and ρ = RA/L = Rπd²/(4L)', marks: '2m' },
-  { key: 'meanRule', label: 'Mean R from the per-trial R = V/I column (zero-corrected)', marks: '1m' },
-];
-
-const OPTION_CAPTIONS = ['Circuit A', 'Circuit B', 'Circuit C'];
-
 const HIGHLIGHT = 'outline outline-[3px] outline-offset-2 outline-[#FFA559]';
 
+const OHMS_OPTION_IDS = ['series-parallel', 'voltmeter-series', 'ammeter-parallel'];
+
 /** Clean-room mini circuit diagrams for the circuit-verify tap (wrong options are deliberately miswired). */
-function MiniCircuit({ variant }: { variant: CircuitOptionId }) {
+function MiniCircuit({ variant }: { variant: string }) {
   const line = {
     fill: 'none',
     stroke: T.ink,
@@ -99,6 +82,23 @@ function MiniCircuit({ variant }: { variant: CircuitOptionId }) {
       </text>
     </g>
   );
+  const smallMeter = (cx: number, cy: number, letter: string) => (
+    <g>
+      <circle cx={cx} cy={cy} r={9} fill={T.cream} stroke={T.ink} strokeWidth={2.5} />
+      <text
+        x={cx}
+        y={cy + 0.5}
+        textAnchor="middle"
+        dominantBaseline="central"
+        fill={T.ink}
+        fontSize="7.5"
+        fontWeight="700"
+        style={{ fontFamily: T.displayFont }}
+      >
+        {letter}
+      </text>
+    </g>
+  );
   const bridge = (letter: string) => (
     <>
       <path d="M 92 22 L 92 48 L 97 48" {...line} />
@@ -106,42 +106,153 @@ function MiniCircuit({ variant }: { variant: CircuitOptionId }) {
       {meter(106, 48, letter)}
     </>
   );
+  const board = (
+    <rect
+      x={2}
+      y={2}
+      width={156}
+      height={86}
+      rx={10}
+      fill={T.cream}
+      stroke={T.ink}
+      strokeWidth={3}
+    />
+  );
+  const label = (x: number, y: number, text: string) => (
+    <text
+      x={x}
+      y={y}
+      textAnchor="middle"
+      fill={T.ink}
+      fontSize="8"
+      fontWeight="700"
+      style={{ fontFamily: T.displayFont }}
+    >
+      {text}
+    </text>
+  );
 
+  // Ohm's-law mini diagrams (unchanged geometry).
+  if (OHMS_OPTION_IDS.includes(variant)) {
+    return (
+      <svg viewBox="0 0 160 90" aria-hidden="true" className="h-auto w-full">
+        {board}
+        <path d="M 26 68 L 26 22 L 92 22" {...line} />
+        <path d="M 120 22 L 134 22 L 134 68 L 26 68 Z" {...line} />
+        {/* Battery */}
+        <rect x={19} y={36} width={14} height={18} rx={3} fill={T.brass} stroke={T.ink} strokeWidth={2.5} />
+        {/* Resistance wire on the top branch */}
+        <rect x={92} y={17} width={28} height={10} rx={4} fill={T.coralDeep} stroke={T.ink} strokeWidth={2.5} />
+
+        {variant === 'series-parallel' ? (
+          <>
+            {meter(66, 68, 'A')}
+            {bridge('V')}
+          </>
+        ) : null}
+        {variant === 'voltmeter-series' ? (
+          <>
+            {meter(134, 46, 'A')}
+            {meter(80, 68, 'V')}
+          </>
+        ) : null}
+        {variant === 'ammeter-parallel' ? (
+          <>
+            {meter(80, 68, 'V')}
+            {bridge('A')}
+          </>
+        ) : null}
+      </svg>
+    );
+  }
+
+  // Galvanometer mini diagrams: series R + galvanometer, shunt S in parallel (or miswired).
+  if (variant.startsWith('galv-')) {
+    return (
+      <svg viewBox="0 0 160 90" aria-hidden="true" className="h-auto w-full">
+        {board}
+        <path d="M 26 68 L 26 22 L 134 22 L 134 68 L 26 68 Z" {...line} />
+        <rect x={19} y={36} width={14} height={18} rx={3} fill={T.brass} stroke={T.ink} strokeWidth={2.5} />
+        {variant === 'galv-half-deflection' ? (
+          <>
+            {/* Series R then galvanometer; shunt S across the galvanometer */}
+            <path d="M 26 22 L 42 22" {...line} />
+            <rect x={42} y={17} width={26} height={10} rx={4} fill={T.coralDeep} stroke={T.ink} strokeWidth={2.5} />
+            <path d="M 68 22 L 104 22" {...line} />
+            {meter(114, 22, 'G')}
+            <path d="M 98 22 L 98 48 L 134 48" {...line} />
+            <rect x={104} y={44} width={20} height={8} rx={3} fill={T.mango} stroke={T.ink} strokeWidth={2.5} />
+            {label(114, 64, 'S')}
+          </>
+        ) : null}
+        {variant === 'galv-shunt-series' ? (
+          <>
+            {/* Shunt S wired in series with the galvanometer (wrong) */}
+            <path d="M 26 22 L 38 22" {...line} />
+            <rect x={38} y={17} width={22} height={10} rx={4} fill={T.coralDeep} stroke={T.ink} strokeWidth={2.5} />
+            <path d="M 60 22 L 76 22" {...line} />
+            <rect x={76} y={17} width={22} height={10} rx={4} fill={T.mango} stroke={T.ink} strokeWidth={2.5} />
+            <path d="M 98 22 L 106 22" {...line} />
+            {meter(116, 22, 'G')}
+          </>
+        ) : null}
+        {variant === 'galv-r-across' ? (
+          <>
+            {/* High resistance R wired across the galvanometer instead of in series (wrong) */}
+            <path d="M 26 22 L 88 22" {...line} />
+            {meter(108, 22, 'G')}
+            <path d="M 84 22 L 84 48 L 126 48 L 126 22" {...line} />
+            <rect x={95} y={44} width={20} height={8} rx={3} fill={T.coralDeep} stroke={T.ink} strokeWidth={2.5} />
+            {label(105, 64, 'R')}
+          </>
+        ) : null}
+      </svg>
+    );
+  }
+
+  // Diode mini diagrams: mA meter in series, voltmeter across the diode (or miswired).
   return (
     <svg viewBox="0 0 160 90" aria-hidden="true" className="h-auto w-full">
-      <rect
-        x={2}
-        y={2}
-        width={156}
-        height={86}
-        rx={10}
-        fill={T.cream}
-        stroke={T.ink}
-        strokeWidth={3}
-      />
-      <path d="M 26 68 L 26 22 L 92 22" {...line} />
-      <path d="M 120 22 L 134 22 L 134 68 L 26 68 Z" {...line} />
-      {/* Battery */}
+      {board}
+      <path d="M 26 68 L 26 22 L 134 22 L 134 68 L 26 68 Z" {...line} />
       <rect x={19} y={36} width={14} height={18} rx={3} fill={T.brass} stroke={T.ink} strokeWidth={2.5} />
-      {/* Resistance wire on the top branch */}
-      <rect x={92} y={17} width={28} height={10} rx={4} fill={T.coralDeep} stroke={T.ink} strokeWidth={2.5} />
-
-      {variant === 'series-parallel' ? (
+      {variant === 'dio-forward-correct' ? (
         <>
-          {meter(66, 68, 'A')}
-          {bridge('V')}
+          <path d="M 26 22 L 52 22" {...line} />
+          {smallMeter(62, 22, 'mA')}
+          <path d="M 72 22 L 94 22" {...line} />
+          {/* Diode: triangle + bar pointing right (forward bias) */}
+          <path d="M 94 13 L 110 22 L 94 31 Z" fill={T.coralDeep} stroke={T.ink} strokeWidth={2.5} strokeLinejoin="round" />
+          <path d="M 110 13 L 110 31" {...line} />
+          <path d="M 110 22 L 134 22" {...line} />
+          {/* Voltmeter across the diode */}
+          <path d="M 92 22 L 92 50 L 104 50" {...line} />
+          <path d="M 126 22 L 126 50 L 118 50" {...line} />
+          {meter(111, 50, 'V')}
         </>
       ) : null}
-      {variant === 'voltmeter-series' ? (
+      {variant === 'dio-voltmeter-series' ? (
         <>
-          {meter(134, 46, 'A')}
-          {meter(80, 68, 'V')}
+          {/* Voltmeter dropped into the main line (wrong) */}
+          <path d="M 26 22 L 52 22" {...line} />
+          {meter(62, 22, 'V')}
+          <path d="M 72 22 L 94 22" {...line} />
+          <path d="M 94 13 L 110 22 L 94 31 Z" fill={T.coralDeep} stroke={T.ink} strokeWidth={2.5} strokeLinejoin="round" />
+          <path d="M 110 13 L 110 31" {...line} />
+          <path d="M 110 22 L 134 22" {...line} />
+          {smallMeter(120, 46, 'mA')}
         </>
       ) : null}
-      {variant === 'ammeter-parallel' ? (
+      {variant === 'dio-meter-across' ? (
         <>
-          {meter(80, 68, 'V')}
-          {bridge('A')}
+          {/* Milliammeter bridged across the diode (wrong) */}
+          <path d="M 26 22 L 82 22" {...line} />
+          <path d="M 82 13 L 98 22 L 82 31 Z" fill={T.coralDeep} stroke={T.ink} strokeWidth={2.5} strokeLinejoin="round" />
+          <path d="M 98 13 L 98 31" {...line} />
+          <path d="M 98 22 L 134 22" {...line} />
+          <path d="M 76 22 L 76 50 L 84 50" {...line} />
+          <path d="M 104 22 L 104 50 L 96 50" {...line} />
+          {smallMeter(90, 50, 'mA')}
         </>
       ) : null}
     </svg>
@@ -151,12 +262,14 @@ function MiniCircuit({ variant }: { variant: CircuitOptionId }) {
 /**
  * Setup, circuit verification, observation logger, results/unit checker, viva and 18-mark submit.
  * Strictly strips guided hints, truth readouts, previews and mistake copy when examMode === true.
+ * Labels, units, formulas, circuit options, results and viva all come from the active preset.
  */
 export function ReadingForm({
+  preset,
   examMode,
   disabled = false,
   highlightTarget = null,
-  trueZeroErrorMa,
+  benchZeroText,
   zeroChecked,
   zeroErrorInput,
   onZeroErrorInputChange,
@@ -170,42 +283,26 @@ export function ReadingForm({
   activeTrial,
   loggedSlots,
   onSelectTrial,
-  currentInput,
-  voltageInput,
-  resistanceInput,
-  onCurrentInputChange,
-  onVoltageInputChange,
-  onResistanceInputChange,
+  fieldValues,
+  onFieldChange,
   onLogReading,
   readingFeedback,
-  meanResistanceRaw,
-  areaRaw,
-  resistivityRaw,
-  rhoUnit,
-  onMeanResistanceChange,
-  onAreaChange,
-  onResistivityChange,
-  onRhoUnitChange,
+  previewPills,
+  resultValues,
+  onResultChange,
+  resultSelect,
+  resultBadge,
   vivaPrompt,
   vivaSelectedIndex,
   onVivaSelect,
   onSubmitAttempt,
   highlightSubmit = false,
 }: ReadingFormProps) {
-  // Guided-only parsed-unit previews from the student's own typed cells.
-  const previewI = parseCurrentA(currentInput);
-  const previewV = parseVoltageV(voltageInput);
-  const previewR = parseReadingInUnit(resistanceInput, 'Ω');
-  const previewComputedR =
-    previewI !== null && previewV !== null && previewI > 0 ? previewV / previewI : null;
-
-  const previewPills: string[] = [];
-  if (previewI !== null) previewPills.push('I = ' + Number(previewI.toPrecision(6)) + ' A');
-  if (previewV !== null) previewPills.push('V = ' + Number(previewV.toPrecision(6)) + ' V');
-  if (previewR !== null) previewPills.push('R = ' + Number(previewR.toPrecision(6)) + ' Ω');
-  if (previewComputedR !== null) {
-    previewPills.push('V / I = ' + Number(previewComputedR.toPrecision(4)) + ' Ω');
-  }
+  const logGridClass =
+    preset.logFields.length <= 3
+      ? 'grid gap-3 sm:grid-cols-3'
+      : 'grid gap-3 sm:grid-cols-2 lg:grid-cols-4';
+  const optionCaptions = preset.circuitOptions.captions;
 
   return (
     <div className="flex flex-col gap-4">
@@ -222,16 +319,16 @@ export function ReadingForm({
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <span className="text-xs font-bold text-ink-2">Signed ammeter zero error (mA)</span>
+            <span className="text-xs font-bold text-ink-2">{preset.zeroInput.label}</span>
             <div className="flex flex-wrap items-center gap-2">
               <input
                 type="text"
                 inputMode="text"
                 autoComplete="off"
-                aria-label="Signed ammeter zero error in milliamperes"
+                aria-label={preset.zeroInput.ariaLabel}
                 value={zeroErrorInput}
                 onChange={(e) => onZeroErrorInputChange(e.target.value)}
-                placeholder={examMode ? 'with sign, in mA' : 'e.g. +3 mA or -2 mA…'}
+                placeholder={examMode ? preset.zeroInput.examPlaceholder : preset.zeroInput.placeholder}
                 className="mono-num min-h-11 min-w-0 flex-1 basis-32 rounded-btn border-2 border-rim bg-card px-3 text-sm font-bold text-ink"
               />
               <Button
@@ -254,9 +351,7 @@ export function ReadingForm({
                 </Badge>
               ) : null}
               {!examMode ? (
-                <span className="mono-num text-xs font-semibold text-ink-2">
-                  Bench zero error: {formatSignedMa(trueZeroErrorMa)}
-                </span>
+                <span className="mono-num text-xs font-semibold text-ink-2">{benchZeroText}</span>
               ) : null}
             </div>
             {zeroFeedback ? (
@@ -297,7 +392,7 @@ export function ReadingForm({
                     key={optionId}
                     type="button"
                     aria-pressed={selected}
-                    aria-label={OPTION_CAPTIONS[index] ?? 'Circuit option'}
+                    aria-label={optionCaptions[index] ?? 'Circuit option'}
                     disabled={disabled}
                     onClick={() => {
                       playSfx('tactile-clack');
@@ -312,7 +407,7 @@ export function ReadingForm({
                   >
                     <MiniCircuit variant={optionId} />
                     <span className="micro-label text-ink-2">
-                      {OPTION_CAPTIONS[index] ?? 'Circuit'}
+                      {optionCaptions[index] ?? 'Circuit'}
                     </span>
                   </button>
                 );
@@ -331,14 +426,14 @@ export function ReadingForm({
             </Badge>
           </div>
           <div className="grid gap-1.5">
-            {FORMULA_OPTIONS.map((item) => (
+            {preset.formulaOptions.map((item) => (
               <label
                 key={item.key}
-                className="flex min-h-10 cursor-pointer items-center gap-2.5 rounded-btn px-2 py-1 text-xs font-semibold text-ink hover:bg-card"
+                className="flex min-h-11 cursor-pointer items-center gap-2.5 rounded-btn px-2 py-1 text-xs font-semibold text-ink hover:bg-card"
               >
                 <input
                   type="checkbox"
-                  checked={formulaChecks[item.key]}
+                  checked={formulaChecks[item.key] === true}
                   disabled={disabled}
                   onChange={(e) =>
                     onFormulaChecksChange({ ...formulaChecks, [item.key]: e.target.checked })
@@ -362,7 +457,7 @@ export function ReadingForm({
           </Badge>
         </div>
 
-        {/* Trial chips: tap to move the rheostat to a fresh position */}
+        {/* Trial chips: tap to move the bench to a fresh position */}
         <div
           role="group"
           aria-label="Trial selector"
@@ -403,61 +498,27 @@ export function ReadingForm({
           })}
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-3">
-          <label className="flex flex-col gap-1">
-            <span className="flex items-center justify-between gap-1 text-xs font-bold text-ink-2">
-              <span>Current I</span>
-              <span className="mono-num rounded border-2 border-line bg-elevated px-1.5 text-[11px] font-bold text-ink">
-                A
+        <div className={logGridClass}>
+          {preset.logFields.map((field) => (
+            <label key={field.key} className="flex flex-col gap-1">
+              <span className="flex items-center justify-between gap-1 text-xs font-bold text-ink-2">
+                <span>{field.label}</span>
+                <span className="mono-num rounded border-2 border-line bg-elevated px-1.5 text-[11px] font-bold text-ink">
+                  {field.unit}
+                </span>
               </span>
-            </span>
-            <input
-              type="text"
-              inputMode="decimal"
-              autoComplete="off"
-              aria-label="Current I in amperes"
-              value={currentInput}
-              onChange={(e) => onCurrentInputChange(e.target.value)}
-              placeholder={examMode ? 'value with unit' : 'e.g. 0.04 A or 40 mA…'}
-              className="mono-num min-h-11 rounded-btn border-2 border-rim bg-card px-3 text-sm font-bold text-ink"
-            />
-          </label>
-          <label className="flex flex-col gap-1">
-            <span className="flex items-center justify-between gap-1 text-xs font-bold text-ink-2">
-              <span>Potential difference V</span>
-              <span className="mono-num rounded border-2 border-line bg-elevated px-1.5 text-[11px] font-bold text-ink">
-                V
-              </span>
-            </span>
-            <input
-              type="text"
-              inputMode="decimal"
-              autoComplete="off"
-              aria-label="Potential difference V in volts"
-              value={voltageInput}
-              onChange={(e) => onVoltageInputChange(e.target.value)}
-              placeholder={examMode ? 'value with unit' : 'e.g. 0.40 V…'}
-              className="mono-num min-h-11 rounded-btn border-2 border-rim bg-card px-3 text-sm font-bold text-ink"
-            />
-          </label>
-          <label className="flex flex-col gap-1">
-            <span className="flex items-center justify-between gap-1 text-xs font-bold text-ink-2">
-              <span>Resistance R = V / I</span>
-              <span className="mono-num rounded border-2 border-line bg-elevated px-1.5 text-[11px] font-bold text-ink">
-                Ω
-              </span>
-            </span>
-            <input
-              type="text"
-              inputMode="decimal"
-              autoComplete="off"
-              aria-label="Resistance R = V / I in ohms"
-              value={resistanceInput}
-              onChange={(e) => onResistanceInputChange(e.target.value)}
-              placeholder={examMode ? 'value with unit' : 'e.g. 10 Ω…'}
-              className="mono-num min-h-11 rounded-btn border-2 border-rim bg-card px-3 text-sm font-bold text-ink"
-            />
-          </label>
+              <input
+                type="text"
+                inputMode={field.inputMode}
+                autoComplete="off"
+                aria-label={field.ariaLabel}
+                value={fieldValues[field.key] ?? ''}
+                onChange={(e) => onFieldChange(field.key, e.target.value)}
+                placeholder={examMode ? field.examPlaceholder : field.placeholder}
+                className="mono-num min-h-11 rounded-btn border-2 border-rim bg-card px-3 text-sm font-bold text-ink"
+              />
+            </label>
+          ))}
         </div>
 
         {!examMode ? (
@@ -526,71 +587,68 @@ export function ReadingForm({
         <div className="comic-card-soft flex flex-col gap-3 p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="font-display text-base font-bold text-ink">4. Results &amp; Units</h3>
-            <Badge tone="neutral" mono>
-              4 marks
-            </Badge>
+            {resultBadge ? (
+              <div className="flex flex-wrap items-center gap-2">
+                <Badge tone="mango" mono>
+                  {resultBadge}
+                </Badge>
+                <Badge tone="neutral" mono>
+                  4 marks
+                </Badge>
+              </div>
+            ) : (
+              <Badge tone="neutral" mono>
+                4 marks
+              </Badge>
+            )}
           </div>
 
-          <div className="flex flex-col gap-1 border-b border-line pb-2.5">
-            <span className="text-xs font-bold text-ink-2">Mean resistance R (Ω)</span>
-            <div className="flex flex-wrap items-center gap-2">
-              <input
-                type="text"
-                inputMode="decimal"
-                autoComplete="off"
-                aria-label="Mean resistance R in ohms"
-                value={meanResistanceRaw}
-                onChange={(e) => onMeanResistanceChange(e.target.value)}
-                placeholder={examMode ? 'value with unit' : 'e.g. 10 Ω…'}
-                className="mono-num min-h-11 min-w-0 flex-1 basis-28 rounded-btn border-2 border-rim bg-card px-3 text-sm font-bold text-ink"
-              />
-            </div>
-          </div>
-
-          <div className="flex flex-col gap-1 border-b border-line pb-2.5">
-            <span className="text-xs font-bold text-ink-2">Area of cross-section A = πd²/4</span>
-            <div className="flex flex-wrap items-center gap-2">
-              <input
-                type="text"
-                inputMode="decimal"
-                autoComplete="off"
-                aria-label="Area of cross-section in square millimetres"
-                value={areaRaw}
-                onChange={(e) => onAreaChange(e.target.value)}
-                placeholder={examMode ? 'value in mm²' : 'e.g. 0.0908…'}
-                className="mono-num min-h-11 min-w-0 flex-1 basis-28 rounded-btn border-2 border-rim bg-card px-3 text-sm font-bold text-ink"
-              />
-              <span className="mono-num inline-flex min-h-11 items-center rounded-btn border-2 border-rim bg-elevated px-3 text-sm font-bold text-ink">
-                mm²
-              </span>
-            </div>
-          </div>
-
-          <div className="flex flex-col gap-1">
-            <span className="text-xs font-bold text-ink-2">Resistivity ρ = RA/L</span>
-            <div className="flex flex-wrap items-center gap-2">
-              <input
-                type="text"
-                inputMode="decimal"
-                autoComplete="off"
-                aria-label="Resistivity in ohm metre or ohm centimetre"
-                value={resistivityRaw}
-                onChange={(e) => onResistivityChange(e.target.value)}
-                placeholder={examMode ? 'value' : 'e.g. 1.13e-6…'}
-                className="mono-num min-h-11 min-w-0 flex-1 basis-28 rounded-btn border-2 border-rim bg-card px-3 text-sm font-bold text-ink"
-              />
-              <select
-                aria-label="Resistivity unit"
-                value={rhoUnit}
-                disabled={disabled}
-                onChange={(e) => onRhoUnitChange(e.target.value as RhoUnit)}
-                className="mono-num min-h-11 rounded-btn border-2 border-rim bg-card px-2.5 text-sm font-bold text-ink"
+          {preset.resultsConfig.map((item, index) => {
+            const isLast = index === preset.resultsConfig.length - 1;
+            const select = resultSelect && resultSelect.key === item.key ? resultSelect : null;
+            return (
+              <div
+                key={item.key}
+                className={
+                  'flex flex-col gap-1 ' + (isLast ? '' : 'border-b border-line pb-2.5')
+                }
               >
-                <option value="Ω·m">Ω·m</option>
-                <option value="Ω·cm">Ω·cm</option>
-              </select>
-            </div>
-          </div>
+                <span className="text-xs font-bold text-ink-2">{item.label}</span>
+                <div className="flex flex-wrap items-center gap-2">
+                  <input
+                    type="text"
+                    inputMode="decimal"
+                    autoComplete="off"
+                    aria-label={item.ariaLabel}
+                    value={resultValues[item.key] ?? ''}
+                    onChange={(e) => onResultChange(item.key, e.target.value)}
+                    placeholder={examMode ? item.examPlaceholder : item.placeholder}
+                    className="mono-num min-h-11 min-w-0 flex-1 basis-28 rounded-btn border-2 border-rim bg-card px-3 text-sm font-bold text-ink"
+                  />
+                  {item.fixedLabel ? (
+                    <span className="mono-num inline-flex min-h-11 items-center rounded-btn border-2 border-rim bg-elevated px-3 text-sm font-bold text-ink">
+                      {item.unit}
+                    </span>
+                  ) : null}
+                  {select ? (
+                    <select
+                      aria-label={select.ariaLabel}
+                      value={select.value}
+                      disabled={disabled}
+                      onChange={(e) => select.onChange(e.target.value)}
+                      className="mono-num min-h-11 rounded-btn border-2 border-rim bg-card px-2.5 text-sm font-bold text-ink"
+                    >
+                      {select.options.map((option) => (
+                        <option key={option.value} value={option.value}>
+                          {option.label}
+                        </option>
+                      ))}
+                    </select>
+                  ) : null}
+                </div>
+              </div>
+            );
+          })}
         </div>
 
         <div className="comic-card-soft flex flex-col justify-between gap-3 p-4">

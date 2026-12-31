@@ -266,9 +266,28 @@ describe('electrical units (potential, current, resistance)', () => {
     expect(convertUnit(Number.NaN, 'mA', 'A')).toBeNull();
   });
 
+  it('normalises microamp aliases and converts uA <-> mA <-> A natively', () => {
+    expect(normalizeUnit('µA')).toBe('µA');
+    expect(normalizeUnit('µa')).toBe('µA');
+    expect(normalizeUnit('uA')).toBe('µA');
+    expect(normalizeUnit('microamp')).toBe('µA');
+    expect(normalizeUnit('microamperes')).toBe('µA');
+    expect(convertUnit(1500, 'µA', 'mA')).toBe(1.5);
+    expect(convertUnit(1.5, 'mA', 'µA')).toBe(1500);
+    expect(convertUnit(2, 'µA', 'A')).toBeCloseTo(2e-6, 12);
+    expect(convertUnit(3, 'A', 'µA')).toBeCloseTo(3e6, 6);
+
+    expect(checkMeasurement('6 µA', { value: 6, unit: 'µA' }).status).toBe('ok');
+    const converted = checkMeasurement('1500 µA', { value: 1.5, unit: 'mA' });
+    expect(converted.status).toBe('ok');
+    expect(converted.ok).toBe(true);
+    expect(converted.unitConverted).toBe(true);
+    expect(checkMeasurement('6 µA', { value: 6, unit: 'V' }).status).toBe('unit-mismatch');
+  });
+
   it('lists the electrical dimensions while the original four stay unchanged', () => {
     expect(unitsForDimension('potential')).toEqual(['V']);
-    expect(unitsForDimension('current')).toEqual(['A', 'mA']);
+    expect(unitsForDimension('current')).toEqual(['A', 'mA', 'µA']);
     expect(unitsForDimension('resistance')).toEqual(['Ω']);
     expect(unitsForDimension('length')).toEqual(['mm', 'cm', 'm']);
     expect(unitsForDimension('volume')).toEqual(['cm³', 'm³', 'mL', 'L']);

@@ -4,6 +4,7 @@
  * English + Latin-script Manglish only — zero Malayalam Unicode.
  */
 import type { CoachStep } from '@/components/mascot/coachEngine';
+import { LEARN_DIODE, forwardCurrentMa, psuForForward } from './engine';
 
 export const CIRCUIT_COACH_STEPS: readonly CoachStep[] = [
   {
@@ -196,5 +197,251 @@ export const CIRCUIT_DEMO_FRAMES: readonly CircuitDemoFrame[] = [
     graphPointCount: 6,
     caption:
       'Plot V against I from your table — the best-fit line through the origin gives R, and ρ = RA/L finishes the record.',
+  },
+];
+
+/* ========================================================================== */
+/* Galvanometer bench — half-deflection method (plain-string Chayakada copy)  */
+/* ========================================================================== */
+
+export const GALVANOMETER_COACH_STEPS: readonly CoachStep[] = [
+  {
+    id: 'galv-zero-check',
+    targetId: 'circuit-bench-meters',
+    text: 'Key *open*-il galvanometer needle *zero*-il undu ennu nokku — resting zero sign-um koodi ezhuthu!',
+    clue: 'Zero error note cheyyathe trial thudanganda — aadyam adichu pidikku.',
+    completion: { type: 'manual' },
+  },
+  {
+    id: 'galv-verify-circuit',
+    targetId: 'circuit-bench-svg',
+    text: 'Correct circuit tap cheyyu — cell, key, *high resistance R* ellaam *series*-il; shunt S galvanometer-nu *parallel*-il!',
+    clue: 'R box current-ine limit cheyyum; shunt needle-nte koode current-I *bypass* cheyyum.',
+    mistakes: {
+      wrong_circuit: 'Series-il R, parallel-il shunt — athu thanne half-deflection circuit.',
+    },
+    completion: { type: 'action', event: 'setup_complete' },
+  },
+  {
+    id: 'galv-initial-deflection',
+    targetId: 'circuit-bench-key',
+    text: 'Key close cheyyu — needle oru *full deflection* kaanikkum; aa theta-zero dial-il ninnu vayikku.',
+    completion: { type: 'manual' },
+  },
+  {
+    id: 'galv-half-adjust',
+    targetId: 'circuit-shunt-slider',
+    text: 'Shunt key *K2* adichu S *pathukke* adjust cheyyu — needle theta-zero-ntu *exactly aara* (half) varunna idathu nirthu!',
+    clue: 'Deflection half aayal shunt-ilum galvanometer-ilum *same current* — appol G = R·S/(R−S) ready!',
+    mistakes: {
+      wrong_reading: 'Needle iniyum full-il aanu — S kurakkathe half varan nirthu.',
+    },
+    completion: { type: 'readings', count: 1 },
+  },
+  {
+    id: 'galv-all-trials',
+    targetId: 'circuit-log-btn',
+    text: 'Aaru chips-um cheyyu — oro chip-um *puthu R* setting-il; G consistent aano ennu nokku!',
+    clue: 'R box value koodumbol S-um koodum — pattern nokku.',
+    completion: { type: 'readings', count: 6 },
+  },
+  {
+    id: 'galv-calc-submit',
+    targetId: 'circuit-results',
+    text: 'Mean G, figure of merit *k = Ig/theta*, pinne ammeter shunt *S = Ig·G/(I−Ig)* — compute cheythu *Submit* adi, full marks!',
+    clue: 'Practice set: G = 100 Ω, k = 0.1 mA/div, range 3 A shunt ≈ 0.10 Ω.',
+    completion: { type: 'manual' },
+  },
+];
+
+export interface GalvanometerDemoFrame {
+  keyClosed: boolean;
+  shuntConnected: boolean;
+  rBoxOhms: number;
+  shuntOhms: number;
+  caption: string;
+}
+
+export const GALVANOMETER_DEMO_FRAMES: readonly GalvanometerDemoFrame[] = [
+  {
+    keyClosed: false,
+    shuntConnected: false,
+    rBoxOhms: 900,
+    shuntOhms: 90,
+    caption: 'Keep the plug key open with the shunt key K2 off before anything else.',
+  },
+  {
+    keyClosed: false,
+    shuntConnected: false,
+    rBoxOhms: 900,
+    shuntOhms: 90,
+    caption:
+      'With the key still open, note where the galvanometer needle rests — that is the zero to confirm.',
+  },
+  {
+    keyClosed: true,
+    shuntConnected: false,
+    rBoxOhms: 900,
+    shuntOhms: 90,
+    caption: 'Close K1 — the needle swings to a full 20-division deflection with R = 900 Ω.',
+  },
+  {
+    keyClosed: true,
+    shuntConnected: true,
+    rBoxOhms: 900,
+    shuntOhms: 90,
+    caption:
+      'Close the shunt key and bring S to 90.0 Ω — the deflection falls to exactly half, 10 divisions.',
+  },
+  {
+    keyClosed: true,
+    shuntConnected: true,
+    rBoxOhms: 1150,
+    shuntOhms: 92,
+    caption:
+      'A fresh R moves the full deflection; re-adjusting the shunt halves it again — G stays consistent.',
+  },
+  {
+    keyClosed: true,
+    shuntConnected: true,
+    rBoxOhms: 1230,
+    shuntOhms: 92.5,
+    caption:
+      'Take the mean G = 100 Ω, the figure of merit k = 0.1 mA/div, and the 3 A shunt ≈ 0.10 Ω to finish the record.',
+  },
+];
+
+/* ========================================================================== */
+/* Diode & Zener bench — forward/reverse characteristics (Chayakada copy)      */
+/* ========================================================================== */
+
+export const DIODE_COACH_STEPS: readonly CoachStep[] = [
+  {
+    id: 'dio-verify-circuit',
+    targetId: 'circuit-bench-svg',
+    text: 'Forward circuit tap cheyyu — *mA meter series*-il, voltmeter diode-nu *across*-il!',
+    mistakes: {
+      wrong_circuit: 'Series-il meter, across-il voltmeter — diode circuit-ilum athu thanne rule.',
+    },
+    completion: { type: 'action', event: 'setup_complete' },
+  },
+  {
+    id: 'dio-forward-low',
+    targetId: 'circuit-log-btn',
+    text: 'PSU *cheriya voltage*-il vechu aadyam edukku — knee-ntu thazhe diode current *almost zero* aanu!',
+    clue: 'Zero reading-ukal thettalla — cut-in voltage kazhinjittu mathram current varum.',
+    completion: { type: 'readings', count: 2 },
+  },
+  {
+    id: 'dio-forward-knee',
+    targetId: 'circuit-log-btn',
+    text: 'Knee zone-il PSU *pathukke* noku — 0.6 V aduthu current *steep*-aayi maari! Knee voltage record cheyyu.',
+    clue: 'Current 1 mA aakunna forward voltage aanu knee — Si diode-il 0.5 to 0.7 V.',
+    completion: { type: 'readings', count: 4 },
+  },
+  {
+    id: 'dio-reverse-si',
+    targetId: 'circuit-bias-switch',
+    text: 'Diode *reverse* cheyyu, microammeter idu — reverse current µA-il *saturation*, voltage koodthalum maariyilla!',
+    clue: 'Microammeter range-ilekku maariyilla nammal — reverse rows-ku athu thanne meter.',
+    completion: { type: 'readings', count: 5 },
+  },
+  {
+    id: 'dio-zener-swap',
+    targetId: 'circuit-component-switch',
+    text: 'Zener diode *swap* cheyyu PSU kooduthu — *breakdown*-il voltage Vz-il adakkam, current mathram maari!',
+    clue: 'PSU koodumbol current varunnu, voltage nilkunnu — athu thanne regulation.',
+    completion: { type: 'readings', count: 6 },
+  },
+  {
+    id: 'dio-graph',
+    targetId: 'diode-forward-graph',
+    text: 'Forward + reverse curves nokku — *knee*, *saturation*, *breakdown* ellam graph-il mark cheyyu.',
+    completion: { type: 'manual' },
+  },
+  {
+    id: 'dio-calc-submit',
+    targetId: 'circuit-results',
+    text: 'Knee voltage, saturation current, Vz — ellam *unit koode* type cheythu Submit adi!',
+    clue: 'Practice set: knee 0.6 V, saturation 6 µA, Vz 5.1 V — unit marakkalle!',
+    completion: { type: 'manual' },
+  },
+];
+
+export interface DiodeDemoFrame {
+  bias: 'forward' | 'reverse';
+  component: 'diode' | 'zener';
+  psuV: number;
+  /** Cumulative forward points plotted from the guided table. */
+  forwardPointCount: number;
+  /** Cumulative reverse points plotted from the guided table. */
+  reversePointCount: number;
+  caption: string;
+}
+
+const DEMO_DIODE_PAST_KNEE_PSU = psuForForward(0.65, forwardCurrentMa(0.65, LEARN_DIODE.kneeV));
+const DEMO_DIODE_REVERSE_PSU = LEARN_DIODE.chips[4]?.psuV ?? 10;
+const DEMO_DIODE_ZENER_PSU = LEARN_DIODE.chips[5]?.psuV ?? 8.1;
+
+export const DIODE_DEMO_FRAMES: readonly DiodeDemoFrame[] = [
+  {
+    bias: 'forward',
+    component: 'diode',
+    psuV: 0.2,
+    forwardPointCount: 1,
+    reversePointCount: 0,
+    caption: 'Set a small forward voltage — below the knee the milliammeter barely moves.',
+  },
+  {
+    bias: 'forward',
+    component: 'diode',
+    psuV: 1.6,
+    forwardPointCount: 2,
+    reversePointCount: 0,
+    caption:
+      'At 0.60 V the current just reaches 1 mA — that is the knee (cut-in) voltage.',
+  },
+  {
+    bias: 'forward',
+    component: 'diode',
+    psuV: DEMO_DIODE_PAST_KNEE_PSU,
+    forwardPointCount: 3,
+    reversePointCount: 0,
+    caption: 'Past the knee the current climbs steeply — 0.65 V gives about 2.7 mA.',
+  },
+  {
+    bias: 'forward',
+    component: 'diode',
+    psuV: DEMO_DIODE_PAST_KNEE_PSU,
+    forwardPointCount: 4,
+    reversePointCount: 0,
+    caption: 'Plot V_f against I_f: flat below the knee, then the sharp rise.',
+  },
+  {
+    bias: 'reverse',
+    component: 'diode',
+    psuV: DEMO_DIODE_REVERSE_PSU,
+    forwardPointCount: 4,
+    reversePointCount: 1,
+    caption:
+      'Reverse the diode and switch to the microammeter — a steady 6 µA saturation current, whatever the voltage.',
+  },
+  {
+    bias: 'reverse',
+    component: 'zener',
+    psuV: DEMO_DIODE_ZENER_PSU,
+    forwardPointCount: 4,
+    reversePointCount: 2,
+    caption:
+      'Swap in the Zener and raise the supply — at 5.1 V it breaks down: the voltage pins while the current grows to 3 mA.',
+  },
+  {
+    bias: 'reverse',
+    component: 'zener',
+    psuV: DEMO_DIODE_ZENER_PSU,
+    forwardPointCount: 4,
+    reversePointCount: 2,
+    caption:
+      'Mark the knee, the saturation level and the breakdown voltage on your two curves, then finish the record.',
   },
 ];

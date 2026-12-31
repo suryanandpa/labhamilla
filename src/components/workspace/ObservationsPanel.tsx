@@ -408,7 +408,7 @@ export function ObservationsPanel({
                 {COPY.checkerTitle}
               </h3>
               <p className="mt-1 max-w-[68ch] text-xs font-semibold leading-relaxed text-ink-2">
-                {COPY.checkerText}
+                {showLiveTable ? COPY.checkerTextReady : COPY.checkerText}
               </p>
             </div>
           </div>

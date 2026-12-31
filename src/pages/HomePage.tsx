@@ -12,7 +12,7 @@ import { HOME_COPY, SUBJECT_NAV_LABELS } from '@/content/copy';
 import { pickBonusRoast } from '@/data/roastCopy';
 import { FLAGSHIP_LABS, SUBJECT_SUMMARIES } from '@/data/syllabusIndex';
 
-/** Hero LabBuddy with the 3-tier greeting bubble and 5-tap Easter egg. */
+/** Hero LabBuddy with the Chayakada greeting bubble and 5-tap Easter egg. */
 function HeroBuddy() {
   const { roast, tier } = useRoast();
   const [bonus, setBonus] = useState<string | null>(null);

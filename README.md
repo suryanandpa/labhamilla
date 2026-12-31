@@ -12,7 +12,7 @@ It covers the four Kerala DHSE Higher Secondary science practicals:
 
 | Subject | Practical exam marks | Live interactive labs |
 | --- | --- | --- |
-| **Physics** | 40 (two experiments of 18 marks + 4-mark Record Book) | 3 |
+| **Physics** | 40 (two experiments of 18 marks + 4-mark Record Book) | 4 |
 | **Chemistry** | 40 (volumetric titration with examiner-supplied standard solution, salt analysis, organic functional groups, record book & viva) | 3 |
 | **Botany** | 20 (microscope slide study, timed spotters, taxonomy, physiology) | 5 |
 | **Zoology** | 20 (biochemical tests, spotters, histology & models) | 2 |
@@ -21,13 +21,14 @@ It covers the four Kerala DHSE Higher Secondary science practicals:
 
 ### Live Labs
 
-These thirteen labs currently ship with a working, interactive apparatus and bench workflow:
+These fourteen labs currently ship with a working, interactive apparatus and bench workflow:
 
 | Lab ID | Subject | Lab |
 | --- | --- | --- |
 | `phy-a-01-vernier-callipers` | Physics | Vernier Callipers — Sphere, Cylinder & Rectangular Block |
 | `phy-a-13-screw-gauge` | Physics | Screw Gauge — Wire Diameter, Plate Thickness & Cross-Section |
 | `phy-a-14-spherometer` | Physics | Spherometer — Plate Thickness & Radius of Curvature |
+| `phy-b-01-ohms-law` | Physics | Ohm's Law — V–I Graph & Resistivity |
 | `che-01-kmno4-oxalic-titration` | Chemistry | Permanganometry: Oxalic Acid vs Standard KMnO₄ |
 | `che-02-acidimetry-titration` | Chemistry | Acidimetry: Strong Acid vs Standard NaOH |
 | `che-03-alkalimetry-titration` | Chemistry | Alkalimetry: Standard HCl vs Given NaOH |
@@ -86,7 +87,7 @@ The production build precaches the app shell, fonts, icons and every bundled mic
 - `src/` — application source code, apparatus engines, UI components, syllabus data loaders — **MIT License**
 - `data/syllabus/` — declarative syllabus definitions, procedures, viva banks — **CC BY-SA 4.0**
 - `assets/micrographs/` — verified open-licensed specimen micrographs (`.webp`), each attributed in [ATTRIBUTION.md](./ATTRIBUTION.md)
-- `assets/svgs/` — verified open-licensed static lab glassware icons
+- `assets/specimens/` — verified open-licensed zoology specimen photographs (`.webp`), each attributed in [ATTRIBUTION.md](./ATTRIBUTION.md)
 - `public/` — PWA manifest assets and icons
 - `docs/` — project documentation — **CC BY-SA 4.0**
 
@@ -102,7 +103,7 @@ Labhamilla uses a dual license:
 
 Only pre-verified open assets are bundled: **CC0**, **CC BY 4.0**, **CC BY-SA 3.0**, or **CC BY-SA 4.0** (plus MIT/ISC/Apache-2.0/MPL-2.0/OFL-1.1 for code and fonts as listed). Every asset is recorded in [ATTRIBUTION.md](./ATTRIBUTION.md) with its author, license, clickable license deed URL and source URL, and CC BY / CC BY-SA assets keep that credit visible in-app. No external image URLs are fetched at runtime, and no GPL, AGPL, LGPL, CC-BY-NC or proprietary assets are accepted. Because Labhamilla's own content is CC BY-SA 4.0, ShareAlike micrographs (CC BY-SA 3.0/4.0) are compatible with the project; CC0 and CC BY 4.0 assets need no ShareAlike.
 
-**Micrograph note:** the `assets/micrographs/*.webp` files are real histological and botanical photographs and naturally contain blue and violet dyes. They are the only intentional exception to the app's warm, zero-blue interface palette; all UI chrome, CSS, icons and procedural SVGs avoid blue entirely.
+**Micrograph & specimen note:** the `assets/micrographs/*.webp` and `assets/specimens/*.webp` files are real histological, botanical, and museum/field photographs and naturally contain blue and violet dyes or true-to-life subject colours. They are the only intentional exceptions to the app's warm, zero-blue interface palette; all UI chrome, CSS, icons and procedural SVGs avoid blue entirely.
 
 ## Contributing
 

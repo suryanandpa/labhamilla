@@ -196,7 +196,6 @@ export const ABOUT_COPY = {
     title: 'Attribution & repository',
     paragraphs: [
       'ATTRIBUTION.md records every third-party font, library and reference used in the project, along with its license and source.',
-      'The repository link below still points to the placeholder slug configured for this preview build. It will be replaced with the live repository address before the public release.',
     ],
     attributionLink: 'Open ATTRIBUTION.md',
     repoLink: 'Open GitHub repository',
@@ -271,6 +270,7 @@ export const WORKSPACE_COPY = {
     label: 'Watch How',
     step: (current: number, total: number) => 'Step ' + current + ' of ' + total,
     previewNote: 'Step-by-step procedure preview. The animated apparatus and synced callouts arrive with the live bench.',
+    liveNote: 'Synced with the live bench below. Use Previous, Next or Play to step through the walkthrough.',
     narration: 'Voice narration',
     narrationHint: "Reads each step aloud with your browser's speech engine. Nothing is sent to a server.",
     narrationUnsupported: "Voice narration isn't supported in this browser. Captions still work.",
@@ -320,9 +320,11 @@ export const WORKSPACE_COPY = {
     checkerTitle: 'SI unit & significant figure checker',
     checkerText:
       'Planned for the live bench: each reading is checked against the unit and significant figures above before it enters the table.',
+    checkerTextReady:
+      'Active on the live bench: readings recorded on the bench are checked against expected units and tolerances.',
     checkerBadge: 'Planned',
     graphTitle: 'Graph space',
-    graphNote: 'The graph draws itself only when a live, graph-enabled practical ships, so it never slows the first offline load.',
+    graphNote: 'Graph-capable live benches plot directly on the Bench tab. This slot shows the expected axes and curve shape.',
     graphX: 'X axis',
     graphY: 'Y axis',
     graphCurve: 'Expected curve',

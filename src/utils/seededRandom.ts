@@ -1,6 +1,6 @@
 /**
  * Deterministic PRNG helpers.
- * Exam Mode unknowns are rolled ONCE per attempt from these helpers — never `Math.random()`
+ * Exam Test unknowns are rolled ONCE per attempt from these helpers — never `Math.random()`
  * inside render bodies — so grading, replay and bug reports are reproducible from the seed.
  */
 
@@ -16,7 +16,7 @@ export function mulberry32(seed: number): () => number {
   };
 }
 
-/** Rolls a fresh non-zero 32-bit seed for a new Exam Mode attempt (call from event handlers). */
+/** Rolls a fresh non-zero 32-bit seed for a new Exam Test attempt (call from event handlers). */
 export function rollExamSeed(): number {
   try {
     const buf = new Uint32Array(1);

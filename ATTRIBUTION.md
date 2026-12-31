@@ -68,17 +68,32 @@ Every external library, font, icon pack, SVG, micrograph, or 3D model bundled in
 | `assets/micrographs/spotter-agaricus.webp` | *Agaricus campestris* | Accuruss | CC BY-SA 4.0 | https://creativecommons.org/licenses/by-sa/4.0/ | https://commons.wikimedia.org/wiki/File:Agaricus_campestris_IMG_20200907_132426.jpg | 2026-12-30 |
 | `assets/micrographs/spotter-lichen-parmelia.webp` | Foliose lichen (*Parmelia*) | Jason Hollinger | CC BY-SA 3.0 | https://creativecommons.org/licenses/by-sa/3.0/ | https://commons.wikimedia.org/wiki/File:Parmelia_barrenoae_94062.jpg | 2026-12-30 |
 | `assets/micrographs/spotter-pinus-cones.webp` | *Pinus* male & female cones | Menchi | CC BY-SA 3.0 | https://creativecommons.org/licenses/by-sa/3.0/ | https://commons.wikimedia.org/wiki/File:Pine_cones,_male_and_female.jpg | 2026-12-30 |
+| `assets/micrographs/tissue-skeletal-muscle-ts.webp` | Skeletal muscle T.S. (200×) | Berkshire Community College Bioscience Image Library | CC0 | https://creativecommons.org/publicdomain/zero/1.0/ | https://commons.wikimedia.org/wiki/File:Skeletal_Muscle_Tissue.jpg | 2026-12-31 |
+| `assets/micrographs/tissue-squamous-epithelium.webp` | Squamous epithelium (buccal smear) | Bondarev.gal | CC BY 4.0 | https://creativecommons.org/licenses/by/4.0/ | https://commons.wikimedia.org/wiki/File:Buccal_Epithelium_Cells.jpg | 2026-12-31 |
+| `assets/micrographs/tissue-blood-smear.webp` | Human blood smear (Giemsa) | DocImages | CC0 | https://creativecommons.org/publicdomain/zero/1.0/ | https://commons.wikimedia.org/wiki/File:Human_Blood_Smear.png | 2026-12-31 |
+| `assets/micrographs/tissue-cardiac-muscle.webp` | Human cardiac muscle | Naz Amann | CC BY 4.0 | https://creativecommons.org/licenses/by/4.0/ | https://commons.wikimedia.org/wiki/File:Human_cardiac_muscle.jpg | 2026-12-31 |
+| `assets/micrographs/tissue-nerve-motor-neuron.webp` | Mammalian motor neuron smear | Naz Amann | CC BY 4.0 | https://creativecommons.org/licenses/by/4.0/ | https://commons.wikimedia.org/wiki/File:Mammal_neuron_motor_nerves_cells.jpg | 2026-12-31 |
+| `assets/micrographs/tissue-areolar.webp` | Loose areolar connective tissue | Alaa | CC BY-SA 3.0 | https://creativecommons.org/licenses/by-sa/3.0/ | https://commons.wikimedia.org/wiki/File:Loose_areolar_tissue.jpg | 2026-12-31 |
+| `assets/micrographs/spotter-cuscuta.webp` | *Cuscuta* on creeper host | Salil Kumar Mukherjee | CC BY-SA 4.0 | https://creativecommons.org/licenses/by-sa/4.0/ | https://commons.wikimedia.org/wiki/File:Cuscuta_on_creeper_plant.jpg | 2026-12-31 |
+| `assets/micrographs/spotter-loranthus.webp` | *Loranthus* partial stem parasite | Sridhar Rao | CC BY-SA 4.0 | https://creativecommons.org/licenses/by-sa/4.0/ | https://commons.wikimedia.org/wiki/File:Loranthus_parasitic_plant.jpg | 2026-12-31 |
+| `assets/micrographs/spotter-orchid-velamen-ts.webp` | Epiphyte orchid aerial root T.S. (velamen) | Oleroux1983 | CC BY-SA 4.0 | https://creativecommons.org/licenses/by-sa/4.0/ | https://commons.wikimedia.org/wiki/File:Orchid_aerial_root_anatomy_showing_the_velamen.jpg | 2026-12-31 |
+| `assets/micrographs/spotter-bt-cotton.webp` | Bt cotton field crop | Bhaskaranaidu | CC BY-SA 3.0 | https://creativecommons.org/licenses/by-sa/3.0/ | https://commons.wikimedia.org/wiki/File:Cotton_crop_in_the_field.JPG | 2026-12-31 |
+| `assets/micrographs/spotter-bioreactor.webp` | Stirred-tank bioreactor schematic | GYassineMrabet | CC BY-SA 3.0 | https://creativecommons.org/licenses/by-sa/3.0/ | https://commons.wikimedia.org/wiki/File:Bioreactor_principle.svg | 2026-12-31 |
 
-### Static Lab Glassware Icons (`assets/svgs/`)
+### Specimen Photographs (`assets/specimens/`)
 
 | Asset Path | Title | Author | License | License Deed | Source URL | Verified Date |
 | --- | --- | --- | --- | --- | --- | --- |
-| `assets/svgs/prop-conical-flask.svg` | Erlenmeyer (conical) flask icon | DataBase Center for Life Science (DBCLS) | CC BY 4.0 | https://creativecommons.org/licenses/by/4.0/ | https://commons.wikimedia.org/wiki/File:202002_Laboratory_instrument_erlenmeyer_flask.svg | 2026-12-30 |
-| `assets/svgs/prop-reagent-bottle.svg` | Reagent bottle icon | DataBase Center for Life Science (DBCLS) | CC BY 4.0 | https://creativecommons.org/licenses/by/4.0/ | https://commons.wikimedia.org/wiki/File:202003_Laboratory_instrument_reagent_bottle.svg | 2026-12-30 |
-| `assets/svgs/prop-pipette.svg` | Pipette icon | DataBase Center for Life Science (DBCLS) | CC BY 4.0 | https://creativecommons.org/licenses/by/4.0/ | https://commons.wikimedia.org/wiki/File:202208_komagome-pipette-1.svg | 2026-12-30 |
-| `assets/svgs/prop-microscope.svg` | Compound microscope icon | DataBase Center for Life Science (DBCLS) | CC BY 4.0 | https://creativecommons.org/licenses/by/4.0/ | https://commons.wikimedia.org/wiki/File:202002_Laboratory_instrument_microscope.svg | 2026-12-30 |
+| `assets/specimens/specimen-cockroach.webp` | Cockroach (*Periplaneta americana*, dorsal view) | Insects Unlocked | CC0 | https://creativecommons.org/publicdomain/zero/1.0/ | https://commons.wikimedia.org/wiki/File:Periplaneta_americana_-_American_cockroach_(25859665686)_(cropped).jpg | 2026-12-31 |
+| `assets/specimens/specimen-sycon.webp` | *Sycon* living calcareous sponge | Julien Renoult | CC BY 4.0 | https://creativecommons.org/licenses/by/4.0/ | https://commons.wikimedia.org/wiki/File:Sycon_ciliatum_29886028.jpg | 2026-12-31 |
+| `assets/specimens/specimen-obelia.webp` | *Obelia* preserved hydroid colony | Eric A. Lazo-Wasem | CC0 | https://creativecommons.org/publicdomain/zero/1.0/ | https://commons.wikimedia.org/wiki/File:Obelia_(YPM_IZ_028446).jpeg | 2026-12-31 |
+| `assets/specimens/specimen-taenia.webp` | *Taenia saginata* adult tapeworm | Syced | CC0 | https://creativecommons.org/publicdomain/zero/1.0/ | https://commons.wikimedia.org/wiki/File:Exhibits_at_Meguro_Parasitological_Museum_14.jpg | 2026-12-31 |
+| `assets/specimens/specimen-fasciola.webp` | *Fasciola hepatica* adult liver flukes | Alan R Walker | CC BY-SA 3.0 | https://creativecommons.org/licenses/by-sa/3.0/ | https://commons.wikimedia.org/wiki/File:Fasciola-hepatica-adults.jpg | 2026-12-31 |
+| `assets/specimens/specimen-prawn.webp` | Prawn (*Palaemon serratus*) | Marie Hennion | CC BY 4.0 | https://creativecommons.org/licenses/by/4.0/ | https://commons.wikimedia.org/wiki/File:Palaemon_serratus_(MNHN-IU-2014-23501).jpeg | 2026-12-31 |
+| `assets/specimens/specimen-starfish.webp` | Starfish (*Asterias amurensis*) | Benjamin Healley | CC BY 4.0 | https://creativecommons.org/licenses/by/4.0/ | https://commons.wikimedia.org/wiki/File:Asterias_amurensis_(F_77603).jpg | 2026-12-31 |
+| `assets/specimens/specimen-ascaris.webp` | *Ascaris lumbricoides* adult roundworms | Nmitei | CC BY-SA 4.0 | https://creativecommons.org/licenses/by-sa/4.0/ | https://commons.wikimedia.org/wiki/File:Ascaris_Lumbricoides_that_had_caused_intestinal_obstruction.jpg | 2026-12-31 |
 
-> **Attribution in app:** Author, license deed link and source URL for each micrograph are stored in `src/apparatus/biology-shared/slideManifest.ts` and shown in the Slide Info panel. Micrographs are real stained specimens and are the only assets that may naturally contain blue/violet dyes; all UI chrome remains warm and zero-blue.
+> **Attribution in app:** Author, license deed link and source URL for each micrograph and specimen photograph are stored in `src/apparatus/biology-shared/slideManifest.ts` and shown in the Slide Info panel. Micrographs and specimen photographs are real stained slides and museum/field photography, and are the only assets that may naturally contain blue/violet dyes or true-to-life subject colours; all UI chrome, CSS and procedural SVGs remain warm and zero-blue.
 
 ## Architectural References (Code NOT Copied)
 

@@ -13,8 +13,10 @@ import type { SlideManifestEntry } from './slideManifest';
 
 export interface SlideInfoPopoverProps {
   slide?: SlideManifestEntry | null;
-  /** True while an Exam Test attempt is in progress (before submission). */
+  /** True while specimen identity, species and source file must stay hidden (Exam Test or pre-check Guided). */
   examActive?: boolean;
+  /** Explains why the specimen details are hidden; defaults to 'exam' to keep callers safe. */
+  hideReason?: 'exam' | 'guided';
   className?: string;
 }
 
@@ -22,7 +24,12 @@ const EXTERNAL_LINK_CLASS =
   'font-bold text-accent-text underline decoration-2 underline-offset-2 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-text';
 
 /** Popover showing exact slide credits with a keyboard-safe dialog and Exam Test guard. */
-export function SlideInfoPopover({ slide, examActive = false, className }: SlideInfoPopoverProps) {
+export function SlideInfoPopover({
+  slide,
+  examActive = false,
+  hideReason = 'exam',
+  className,
+}: SlideInfoPopoverProps) {
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -100,8 +107,9 @@ export function SlideInfoPopover({ slide, examActive = false, className }: Slide
             </div>
           ) : (
             <p className="mt-1 rounded-btn border-2 border-rim bg-mango/30 px-2.5 py-2 text-xs font-semibold leading-relaxed text-ink">
-              Exam Test is running: specimen name, species and source file stay hidden until you
-              submit. Author and license are shown throughout.
+              {hideReason === 'guided'
+                ? 'Spotter hidden: specimen name, species and source file unlock after you check the answer. Author and license are shown throughout.'
+                : 'Exam Test is running: specimen name, species and source file stay hidden until you submit. Author and license are shown throughout.'}
             </p>
           )}
 

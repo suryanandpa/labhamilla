@@ -597,7 +597,11 @@ function TimedSpotterInner({
                   : 'Start ' + PRACTICE_STATION_SECONDS + ' s timer'}
               </Button>
             ) : null}
-            <SlideInfoPopover slide={slide} examActive={hideSpecimen} />
+            <SlideInfoPopover
+              slide={slide}
+              examActive={hideSpecimen}
+              hideReason={isExam ? 'exam' : 'guided'}
+            />
           </div>
         </div>
         <p className="mt-2 text-xs font-semibold leading-relaxed text-ink-2">

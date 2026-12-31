@@ -1,7 +1,7 @@
 {
   "name": "labhamilla",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Labhamilla — 100% free, open-source, offline-first virtual science laboratory for the Kerala SCERT / DHSE Higher Secondary practical syllabus (Physics, Chemistry, Botany, Zoology).",
   "license": "MIT",
   "type": "module",

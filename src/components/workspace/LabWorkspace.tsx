@@ -364,7 +364,12 @@ export function LabWorkspace({ lab, catalog }: { lab: LabDefinition; catalog: Su
       </section>
 
       {mode === 'auto-demo' ? (
-        <AutoDemoBar steps={watchSteps} stepIndex={watchIndex} onStepChange={setDemoStep} />
+        <AutoDemoBar
+          steps={watchSteps}
+          stepIndex={watchIndex}
+          onStepChange={setDemoStep}
+          isLive={isLiveApparatus}
+        />
       ) : null}
 
       {/* Five standardized sections */}

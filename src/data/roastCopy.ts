@@ -1,32 +1,11 @@
 /**
- * 3-Tier Roast Intensity Dial (DESIGN.md v3.0 §9).
+ * Lab Buddy voice copy (Chayakada locked app-wide).
  * English + Latin-script Manglish only — zero Malayalam Unicode.
- * Default tier: 'chayakada' (the single permanent Lab Buddy voice).
+ * Dormant classroom/unfiltered copy banks stay retained for coachEngine type compatibility.
  */
 
-export const ROAST_TIERS = ['classroom', 'chayakada', 'unfiltered'] as const;
-export type RoastTier = (typeof ROAST_TIERS)[number];
+export type RoastTier = 'classroom' | 'chayakada' | 'unfiltered';
 export const DEFAULT_ROAST_TIER: RoastTier = 'chayakada';
-
-export const ROAST_TIER_META: Readonly<
-  Record<RoastTier, { label: string; short: string; hint: string }>
-> = {
-  classroom: {
-    label: 'Classroom',
-    short: 'Class',
-    hint: 'Warm, encouraging, teacher-safe English.',
-  },
-  chayakada: {
-    label: 'Chayakada',
-    short: 'Chaya',
-    hint: 'Cheeky Kerala tea-shop senior — Manglish + English.',
-  },
-  unfiltered: {
-    label: 'Unfiltered',
-    short: 'Raw',
-    hint: 'Raw deadpan bro-roast energy. Still on your side!',
-  },
-};
 
 export type RoastBucket =
   | 'primaryCta'

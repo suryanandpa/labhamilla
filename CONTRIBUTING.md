@@ -36,7 +36,7 @@ While an Exam Test is active (before submission) the page must not render hints,
 
 All UI chrome — CSS tokens, TSX classes, inline styles, icons and procedural SVGs — uses the warm palette only. No colour may be blue-dominant (`B > R && B > G`, neutral greyscale excluded): no blue, navy, cyan, teal, indigo, purple-blue or cool grey-blue strokes/hex values. Use the design tokens in `src/styles/tokens.css` (`--bg-canvas`, `--ink`, `--accent`, `--subject*`, `--alert`, etc.) and Tailwind utilities rather than ad-hoc hex colours. Floating SVG `<text>` on cards must use `fill="var(--text-primary)"` so it stays readable in dark mode.
 
-**Micrograph exemption:** `assets/micrographs/*.webp` are real stained histological and botanical photographs and naturally contain blue/violet dyes. They are the only assets exempt from the zero-blue rule; do not add blue elsewhere to "match" them.
+**Micrograph & specimen exemption:** `assets/micrographs/*.webp` and `assets/specimens/*.webp` are real stained histological, botanical, and museum/field photographs and naturally contain blue/violet dyes or true-to-life subject colours. They are the only assets exempt from the zero-blue rule; do not add blue elsewhere to "match" them.
 
 ### Seeded Determinism
 

@@ -89,7 +89,7 @@ export const FLAGSHIP_LAB_IDS = [
   'phy-a-01-vernier-callipers',
   'che-01-kmno4-oxalic-titration',
   'bot-01-mitosis-onion-root',
-  'zoo-01-biomolecule-tests',
+  'zoo-03-specimen-spotters',
 ] as const;
 export type FlagshipLabId = (typeof FLAGSHIP_LAB_IDS)[number];
 

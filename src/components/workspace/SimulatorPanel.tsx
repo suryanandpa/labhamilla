@@ -44,6 +44,8 @@ const COPY = WORKSPACE_COPY.simulator;
 
 const APPARATUS_ICONS: Readonly<Record<string, LucideIcon>> = {
   'app-vernier-callipers': Ruler,
+  'app-screw-gauge': Gauge,
+  'app-spherometer': Ruler,
   'app-titration-rig': FlaskConical,
   'app-virtual-microscope': Microscope,
   'app-test-tube-rack': TestTubes,

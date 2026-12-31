@@ -41,7 +41,7 @@ export interface AutoDemoState {
 export interface AttemptSubmission {
   /** Itemised, NaN-free rubric breakdown from `gradeAttempt` (`src/utils/rubricGrader.ts`). */
   breakdown: RubricBreakdown;
-  /** True when Real Lab Mess-Ups were switched on for this attempt. */
+  /** Dormant schema flag; clean ideal bench behavior is permanently active (false). */
   imperfectionsOn: boolean;
   /** Optional short flags surfaced on the summary card, e.g. 'missing_unit'. */
   notes?: string[];
@@ -51,7 +51,7 @@ export interface AttemptSubmission {
 
 /**
  * Standardized inputs every reusable apparatus module receives.
- * Registered lazily through `src/apparatus/registry.ts`; English + RoastTier only (no i18n).
+ * Registered lazily through `src/apparatus/registry.ts`; English + Latin-script Manglish only.
  */
 export interface ApparatusContract {
   labId: string;
@@ -59,7 +59,7 @@ export interface ApparatusContract {
   /** Deterministic seed: constant in Guided Practice / Watch How, freshly rolled per attempt in Exam Test. */
   seed: number;
   imperfections: ImperfectionFlags;
-  /** Active Roast Dial tier so apparatus captions can match the student's chosen tone. */
+  /** Active Lab Buddy voice tier (locked to 'chayakada'). */
   roastTier: RoastTier;
 
   /** Live observation rows recorded during this session (owned by the workspace). */

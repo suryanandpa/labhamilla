@@ -36,10 +36,12 @@ export function AutoDemoBar({
   steps,
   stepIndex,
   onStepChange,
+  isLive = false,
 }: {
   steps: readonly string[];
   stepIndex: number;
   onStepChange: (next: number) => void;
+  isLive?: boolean;
 }) {
   const [playing, setPlaying] = useState(false);
   const [narrationSupported] = useState(detectSpeechSupport);
@@ -180,7 +182,7 @@ export function AutoDemoBar({
           {current ?? ''}
         </p>
       </div>
-      <p className="text-xs leading-relaxed text-ink-3">{COPY.previewNote}</p>
+      <p className="text-xs leading-relaxed text-ink-3">{isLive ? COPY.liveNote : COPY.previewNote}</p>
 
       <div className="flex flex-wrap items-center justify-between gap-3 border-t-2 border-line pt-3.5">
         <div className="flex min-w-0 flex-1 items-start gap-2.5">

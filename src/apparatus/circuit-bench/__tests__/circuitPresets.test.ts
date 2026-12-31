@@ -1492,7 +1492,7 @@ describe('10. Catalog + index parity', () => {
     expect(physicsRows).toHaveLength(26);
     const physicsSubject = syllabusIndex.subjects.find((entry) => entry.subject === 'physics');
     expect(physicsSubject?.labCount).toBe(26);
-    expect(syllabusIndex.labs.filter((entry) => entry.subject === 'physics' && entry.status === 'live')).toHaveLength(8);
+    expect(syllabusIndex.labs.filter((entry) => entry.subject === 'physics' && entry.status === 'live')).toHaveLength(12);
   });
 });
 

@@ -146,3 +146,11 @@ registerApparatus({
     'Interactive 2D SVG wire-and-jockey bench with a centre-zero galvanometer, serving the metre bridge (Wheatstone balance, interchange check, resistivity) and the potentiometer (internal resistance of a cell), with seeded exams and 18-mark DHSE grading.',
   loader: () => import('./metre-bridge/MetreBridge'),
 });
+
+registerApparatus({
+  id: 'app-optical-bench',
+  name: 'Optical Bench',
+  description:
+    'Interactive 2D SVG optical bench with uprights, needles and an eye-level parallax hunt, serving the convex lens (u–v method), the concave mirror, the concave lens (contact method) and the liquid lens combination, with seeded exams, 1/u–1/v and u–v graphs and 18-mark DHSE grading.',
+  loader: () => import('./optical-bench/OpticalBench'),
+});

@@ -1711,7 +1711,7 @@
       "subject": "physics",
       "section": "B",
       "marks": 18,
-      "status": "shell-ready",
+      "status": "live",
       "apparatusId": "app-optical-bench",
       "title": "Convex Lens — u–v Method for Focal Length",
       "shortDescription": "Find the focal length of a convex lens by the u–v method using an optical bench with two needles.",
@@ -1767,28 +1767,86 @@
         "xLabel": "1/u (cm⁻¹)",
         "yLabel": "1/v (cm⁻¹)",
         "curveType": "linear",
-        "analysisHint": "The line has a positive slope; its intercepts on both axes give 1/f, so f = 1 / intercept."
+        "analysisHint": "The line has a slope of −1; its intercepts on both axes give 1/f, so f = 1 / intercept."
       },
       "recordBlueprint": {
+        "aim": "To find the focal length of a convex lens by the u–v method with an optical bench and to verify the lens formula.",
         "apparatus": [
           "Optical bench with uprights",
           "Convex lens with holder",
           "Two needles with holders"
         ],
+        "principle": "For a thin convex lens, the object distance u, image distance v and focal length f are related by the lens formula. With the image needle adjusted to have no parallax with the real image of the object needle, u and v are measured from the optical centre of the lens.",
+        "formulas": [
+          "1/f = 1/v − 1/u",
+          "f = u v / (u + v)",
+          "magnification m = v / u"
+        ],
+        "diagramNote": "Draw the optical bench with the printed scale, the lens stand at the centre, the object needle on one side and the image needle on the other; mark u and v from the optical centre and the eye position showing no parallax.",
         "procedure": [
           "Find the rough focal length of the lens by focusing the image of a distant object on a screen.",
           "Place the lens at the centre of the bench, the object needle beyond 2F and adjust the image needle until parallax between it and the inverted image disappears.",
           "Note the positions of the object needle, lens and image needle and compute u and v.",
           "Repeat for different object distances, compute f each time and plot 1/v against 1/u."
-        ]
-      }
+        ],
+        "tabularNote": "Tabulate the object distance u (cm), the image distance v (cm), 1/u and 1/v (cm⁻¹) for each trial; report the mean f and the graph intercepts.",
+        "calculation": "For each trial compute f = uv/(u+v) and take the mean. Plot 1/v against 1/u: the line's intercepts on both axes give 1/f, so f = 1/intercept; report the magnification m = v/u for one row.",
+        "result": "Focal length of the given convex lens f = ______ cm (mean of the trials; graph f = ______ cm); magnification for Trial 1 m = ______."
+      },
+      "vivaBank": [
+        {
+          "id": "phy-b-05-v1",
+          "difficulty": "easy",
+          "question": "Why is the rough focal length found first with a distant object?",
+          "answer": "It parks the search window: the image of a far object forms near the focus, so the object needle can be placed safely beyond 2F and the image needle hunted within the bench length."
+        },
+        {
+          "id": "phy-b-05-v2",
+          "difficulty": "easy",
+          "question": "What does \"no parallax\" mean on an optical bench?",
+          "answer": "The image needle and the image shift together as the eye moves sideways; when their relative shift vanishes at every eye position the needle sits exactly at the image."
+        },
+        {
+          "id": "phy-b-05-v3",
+          "difficulty": "medium",
+          "question": "u = 45.0 cm, v = 36.0 cm. Find f and m.",
+          "answer": "f = uv/(u+v) = 45×36/81 = 20.0 cm; m = v/u = 36/45 = 0.80."
+        },
+        {
+          "id": "phy-b-05-v4",
+          "difficulty": "medium",
+          "question": "What do the intercepts of the 1/v-against-1/u line give?",
+          "answer": "Both intercepts equal 1/f, so f = 1/intercept; the line’s slope is −1 because 1/v = 1/f − 1/u."
+        }
+      ],
+      "faultDebugger": [
+        {
+          "id": "phy-b-05-f1",
+          "symptom": "No needle position ever removes the parallax",
+          "cause": "the object needle sits inside the focal length, so the lens forms only a virtual image no needle can catch",
+          "fix": "check the distant-object rough f first and keep every object position beyond it."
+        },
+        {
+          "id": "phy-b-05-f2",
+          "symptom": "f swings wildly from row to row although each hunt looked clean",
+          "cause": "u and v were measured from a bench END instead of the lens stand, ignoring the index correction",
+          "fix": "measure both from the optical centre (the stand reading, index correction applied) and recompute."
+        },
+        {
+          "id": "phy-b-05-f3",
+          "symptom": "The 1/u–1/v points scatter off a straight line",
+          "cause": "reciprocals crossed (1/u typed into the 1/v column) or the parallax was removed against the object needle instead of the image",
+          "fix": "recompute 1/u and 1/v from each row's own cells and hunt the image needle's coincidence."
+        }
+      ],
+      "videoSlot": null
     },
     {
       "id": "phy-b-06-concave-mirror",
       "subject": "physics",
       "section": "B",
       "marks": 18,
-      "status": "shell-ready",
+      "status": "live",
       "apparatusId": "app-optical-bench",
       "title": "Concave Mirror — Focal Length by u–v Method",
       "shortDescription": "Determine the focal length of a concave mirror by the u–v method and verify the mirror formula.",
@@ -1840,25 +1898,83 @@
         "analysisHint": "u and v are equal at 2f; the rectangular hyperbola approaches f on both axes."
       },
       "recordBlueprint": {
+        "aim": "To determine the focal length of a concave mirror by the u–v method using an optical bench and to verify the mirror formula.",
         "apparatus": [
           "Concave mirror with holder",
           "Optical bench with two needles",
           "Metre scale and screen"
         ],
+        "principle": "For a spherical concave mirror, the object distance u, image distance v and focal length f are related by the mirror formula. With no parallax between the image needle and the real image, u and v are measured from the pole of the mirror and f is calculated using sign conventions.",
+        "formulas": [
+          "1/f = 1/u + 1/v",
+          "f = u v / (u + v)",
+          "For a distant object: f ≈ distance of the sharp image"
+        ],
+        "diagramNote": "Draw the concave mirror on its stand facing the needles, with the object needle and the image needle both in front of the mirror; mark u and v from the pole and the no-parallax eye position.",
         "procedure": [
           "Place the concave mirror on the bench and find its rough focal length by focusing a distant object on a screen.",
           "Place the object needle beyond the centre of curvature and adjust the image needle until the parallax with the inverted real image vanishes.",
           "Record the positions of the mirror, object needle and image needle to obtain u and v.",
           "Repeat for different object distances, compute f each time and plot u against v."
-        ]
-      }
+        ],
+        "tabularNote": "Tabulate the object distance u (cm), the image distance v (cm) and the calculated f = uv/(u+v) (cm) for each trial; report the mean f.",
+        "calculation": "For each trial compute f = uv/(u+v) and take the mean. Plot v against u: the crossing of the curve with the line u = v gives 2f, so f = (crossing)/2 — compare with the mean.",
+        "result": "Focal length of the given concave mirror f = ______ cm (mean of the trials; from the u–v curve crossing f = ______ cm)."
+      },
+      "vivaBank": [
+        {
+          "id": "phy-b-06-v1",
+          "difficulty": "easy",
+          "question": "Where is a real image formed by a concave mirror?",
+          "answer": "In front of the mirror, on the same side as the object, so both needles stand before the mirror and u, v are measured from the pole."
+        },
+        {
+          "id": "phy-b-06-v2",
+          "difficulty": "easy",
+          "question": "Why does the u–v curve cross the line u = v?",
+          "answer": "At u = v the mirror formula gives 1/f = 2/u, so the crossing sits at u = v = 2f — a quick graphical check of f."
+        },
+        {
+          "id": "phy-b-06-v3",
+          "difficulty": "medium",
+          "question": "u = 35.0 cm, v = 26.25 cm. Find f.",
+          "answer": "f = uv/(u+v) = 35×26.25/61.25 = 15.0 cm."
+        },
+        {
+          "id": "phy-b-06-v4",
+          "difficulty": "medium",
+          "question": "A distant window forms its image at 14.8 cm. Why is this accepted as a rough focal length?",
+          "answer": "For u very large the mirror formula gives v ≈ f, so the sharp-image distance approximates f; the u–v table then determines it precisely."
+        }
+      ],
+      "faultDebugger": [
+        {
+          "id": "phy-b-06-f1",
+          "symptom": "No real image appears anywhere for the smallest chip",
+          "cause": "the object needle has crept between the pole and the focus, where a concave mirror forms only a virtual image",
+          "fix": "keep every u beyond the rough f and re-hunt."
+        },
+        {
+          "id": "phy-b-06-f2",
+          "symptom": "f comes out negative or absurd",
+          "cause": "v was recorded with the wrong sign, or the needle positions were read from the lens-stand position instead of the mirror pole",
+          "fix": "measure u and v from the pole (the mirror stand) in front of the mirror and keep both positive."
+        },
+        {
+          "id": "phy-b-06-f3",
+          "symptom": "The u–v curve never crosses u = v",
+          "cause": "the columns were swapped (v plotted against v) or a row's parallax was never actually removed",
+          "fix": "re-plot v against u from the logged cells and re-hunt any drifting row."
+        }
+      ],
+      "videoSlot": null
     },
     {
       "id": "phy-b-07-concave-lens",
       "subject": "physics",
       "section": "B",
       "marks": 18,
-      "status": "shell-ready",
+      "status": "live",
       "apparatusId": "app-optical-bench",
       "title": "Concave Lens — Contact & Out-of-Contact Method",
       "shortDescription": "Find the focal length of a concave lens using a convex lens in contact and out of contact.",
@@ -1868,7 +1984,7 @@
         "formulas": [
           "1/F = 1/f₁ + 1/f₂",
           "f₂ = f₁ F / (f₁ − F)",
-          "Out of contact: d = separation of lenses, F = f₁ f₂ − d f₁ ... (use the board method)"
+          "Out of contact (separation d): 1/F = 1/f₁ + 1/f₂ − d / (f₁ f₂)"
         ]
       },
       "imperfectionsSupported": [
@@ -1900,18 +2016,76 @@
       ],
       "graphSchema": null,
       "recordBlueprint": {
+        "aim": "To find the focal length of a concave lens using a convex lens by the contact method and the out-of-contact method.",
         "apparatus": [
           "Convex lens and concave lens with holders",
           "Optical bench with two needles",
           "Metre scale"
         ],
+        "principle": "A concave lens always forms a virtual image, so its focal length is found with the help of a convex lens. When the two lenses are in contact, the reciprocal of the combined focal length is the sum of the reciprocals of their individual focal lengths.",
+        "formulas": [
+          "1/F = 1/f₁ + 1/f₂",
+          "f₂ = f₁ F / (f₁ − F)",
+          "Out of contact (separation d): 1/F = 1/f₁ + 1/f₂ − d / (f₁ f₂)"
+        ],
+        "diagramNote": "Draw the convex and concave lenses in full contact on the stand, the object and image needles on either side, and the second arrangement with the lenses separated by d.",
         "procedure": [
           "Find the focal length f₁ of the convex lens by the u–v method.",
           "Place the concave lens in contact with the convex lens and find the focal length F of the combination by the same method.",
           "Repeat with the lenses separated by a known distance for the out-of-contact method.",
           "Compute f₂ from the combined focal length and compare the values from both methods."
-        ]
-      }
+        ],
+        "tabularNote": "Tabulate the given focal length f₁ (cm), the combined focal length F (cm) from each trial's u and v, and the calculated f₂ (cm) with its sign; report the mean f₂.",
+        "calculation": "Find F = uv/(u+v) for each trial from the needle positions, then f₂ = f₁F/(f₁ − F) (negative for the concave lens). For the separated lenses use 1/F = 1/f₁ + 1/f₂ − d/(f₁f₂) and compare the two f₂ values.",
+        "result": "Focal length of the given concave lens f₂ = ______ cm (contact method; out-of-contact value ______ cm)."
+      },
+      "vivaBank": [
+        {
+          "id": "phy-b-07-v1",
+          "difficulty": "easy",
+          "question": "Why can a concave lens not be measured directly by the u–v method?",
+          "answer": "It always forms a virtual image, which no screen or needle can catch; a convex lens in contact makes the combination convergent so a real image exists."
+        },
+        {
+          "id": "phy-b-07-v2",
+          "difficulty": "easy",
+          "question": "f₁ = 20.0 cm, F = 30.0 cm. Find f₂ with its sign.",
+          "answer": "f₂ = f₁F/(f₁ − F) = 20×30/(−10) = −60.0 cm — negative, as a concave lens must be."
+        },
+        {
+          "id": "phy-b-07-v3",
+          "difficulty": "medium",
+          "question": "How does the out-of-contact method differ?",
+          "answer": "With separation d the powers no longer simply add: 1/F = 1/f₁ + 1/f₂ − d/(f₁f₂); on the board the concave lens receives the convex lens's image as a virtual object."
+        },
+        {
+          "id": "phy-b-07-v4",
+          "difficulty": "medium",
+          "question": "Why should the two lenses touch fully?",
+          "answer": "A hidden air gap adds an unknown separation, so the measured F belongs to neither the contact nor the separated formula and f₂ drifts between rows."
+        }
+      ],
+      "faultDebugger": [
+        {
+          "id": "phy-b-07-f1",
+          "symptom": "F comes out SHORTER than f₁",
+          "cause": "the lenses are not in full contact — an air gap or the concave lens mounted alone",
+          "fix": "press the lenses into full contact and confirm the stand glyph before hunting."
+        },
+        {
+          "id": "phy-b-07-f2",
+          "symptom": "f₂ comes out positive",
+          "cause": "the contact formula was inverted or F < f₁ was forced into f₂ = f₁F/(f₁ − F) backwards",
+          "fix": "with F > f₁ the formula's own sign is negative; keep it and report the magnitude only where the record asks."
+        },
+        {
+          "id": "phy-b-07-f3",
+          "symptom": "The separated-lens F was substituted into the contact formula",
+          "cause": "separation d changes the relation to 1/F = 1/f₁ + 1/f₂ − d/(f₁f₂)",
+          "fix": "keep the contact rows for the contact formula and the separated rows for the separated relation."
+        }
+      ],
+      "videoSlot": null
     },
     {
       "id": "phy-b-08-prism",
@@ -2049,13 +2223,13 @@
       "subject": "physics",
       "section": "B",
       "marks": 18,
-      "status": "shell-ready",
+      "status": "live",
       "apparatusId": "app-optical-bench",
       "title": "Liquid Lens — Focal Length & Refractive Index",
-      "shortDescription": "Form a plano-convex liquid lens with water on a convex lens and find the focal length and refractive index of the liquid.",
+      "shortDescription": "Form a plano-concave liquid lens with water on a convex lens and find the focal length and refractive index of the liquid.",
       "aim": "To determine the focal length of a liquid lens and hence the refractive index of the liquid using a convex lens.",
       "principleAndFormula": {
-        "summary": "A few drops of liquid placed on a convex lens form a plano-convex liquid lens whose curved surface matches the lens surface. The combination behaves like two thin lenses in contact, so the reciprocal of the combined focal length is the sum of the reciprocals of the convex lens and the liquid lens.",
+        "summary": "A few drops of liquid placed on a convex lens form a plano-concave liquid lens whose curved surface matches the lens surface. The combination behaves like two thin lenses in contact, so the reciprocal of the combined focal length is the sum of the reciprocals of the convex lens and the liquid lens.",
         "formulas": [
           "1/F = 1/f₁ + 1/f₂",
           "f₂ = f₁ F / (f₁ − F)",
@@ -2098,18 +2272,76 @@
       ],
       "graphSchema": null,
       "recordBlueprint": {
+        "aim": "To determine the focal length of a liquid lens and hence the refractive index of the liquid using a convex lens.",
         "apparatus": [
           "Convex lens with holder, plane mirror",
           "Given liquid (water) and a dropper",
           "Optical bench / needle arrangement, metre scale"
         ],
+        "principle": "A few drops of liquid placed on a convex lens form a plano-concave liquid lens whose curved surface matches the lens surface. The combination behaves like two thin lenses in contact, so the reciprocal of the combined focal length is the sum of the reciprocals of the convex lens and the liquid lens.",
+        "formulas": [
+          "1/F = 1/f₁ + 1/f₂",
+          "f₂ = f₁ F / (f₁ − F)",
+          "n = 1 + R / f₂ (R = radius of curvature of the convex surface)"
+        ],
+        "diagramNote": "Draw the convex lens with the liquid film spread between its lower surface and the plane mirror, the needles on the bench, and mark R on the lens surface.",
         "procedure": [
           "Find the focal length f₁ of the convex lens using a plane mirror and a pin or the u–v method.",
           "Place a few drops of the liquid on the lens, put the plane mirror in contact with the liquid to spread it evenly, then remove the mirror.",
           "Find the focal length F of the convex lens–liquid lens combination by the same method.",
           "Compute f₂ and the refractive index of the liquid using the radius of curvature of the lens surface."
-        ]
-      }
+        ],
+        "tabularNote": "Tabulate the given f₁ (cm), the spherometer R (cm), the combined F (cm) per trial, the calculated f₂ (cm) and the refractive index n; report the mean n.",
+        "calculation": "Find F = uv/(u+v) for each trial, then f₂ = f₁F/(f₁ − F) (negative — the liquid lens diverges). With f₂ in magnitude, n = 1 + R/|f₂| using the spherometer-measured R.",
+        "result": "Focal length of the liquid lens f₂ = ______ cm; refractive index of the given liquid n = ______ (from R = ______ cm)."
+      },
+      "vivaBank": [
+        {
+          "id": "phy-b-10-v1",
+          "difficulty": "easy",
+          "question": "What shape is the liquid lens and why?",
+          "answer": "Plano-concave: spread between the convex surface and the flat mirror it is thinnest at the centre, so it diverges and the combination's F exceeds f₁."
+        },
+        {
+          "id": "phy-b-10-v2",
+          "difficulty": "easy",
+          "question": "Why is R measured before the experiment?",
+          "answer": "The liquid's curved face copies the lens surface, so its radius of curvature is the spherometer-measured R of that surface — n then follows from n = 1 + R/|f₂|."
+        },
+        {
+          "id": "phy-b-10-v3",
+          "difficulty": "medium",
+          "question": "f₁ = 20.0 cm, F = 30.0 cm, R = 18.0 cm. Find n.",
+          "answer": "f₂ = f₁F/(f₁ − F) = −60.0 cm; n = 1 + R/|f₂| = 1 + 18/60 = 1.300."
+        },
+        {
+          "id": "phy-b-10-v4",
+          "difficulty": "medium",
+          "question": "The pin-and-plane-mirror method needs no screen. Why?",
+          "answer": "Rays leaving the combination parallel when the pin sits at the focus reflect off the mirror and retrace, forming the image beside the pin itself — no parallax at any eye angle is the signal."
+        }
+      ],
+      "faultDebugger": [
+        {
+          "id": "phy-b-10-f1",
+          "symptom": "F comes out at or below f₁",
+          "cause": "the drop was left as an unspread dome or the mirror is tilted, so the liquid lens is not the flat-faced film",
+          "fix": "re-spread the drop evenly between the lens surface and the flat mirror."
+        },
+        {
+          "id": "phy-b-10-f2",
+          "symptom": "n comes out below 1",
+          "cause": "the signed f₂ (negative) was substituted into n = 1 + R/f₂",
+          "fix": "use the magnitude: n = 1 + R/|f₂|."
+        },
+        {
+          "id": "phy-b-10-f3",
+          "symptom": "n lands far from any liquid value",
+          "cause": "R of the wrong surface was used — the upper face instead of the one touching the liquid",
+          "fix": "take the spherometer R of the surface in contact with the liquid film."
+        }
+      ],
+      "videoSlot": null
     },
     {
       "id": "phy-b-11-diode-zener",

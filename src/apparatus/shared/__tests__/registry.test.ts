@@ -22,7 +22,7 @@ afterEach(() => {
 
 describe('apparatus registry and ApparatusContract', () => {
   it('registers live apparatus lazily and returns undefined for unregistered IDs', () => {
-    expect(REGISTERED_APPARATUS.size).toBe(8);
+    expect(REGISTERED_APPARATUS.size).toBe(9);
     expect(listApparatusIds()).toEqual([
       'app-vernier-callipers',
       'app-titration-rig',
@@ -32,6 +32,7 @@ describe('apparatus registry and ApparatusContract', () => {
       'app-spherometer',
       'app-circuit-bench',
       'app-metre-bridge',
+      'app-optical-bench',
     ]);
     expect(hasApparatus('app-vernier-callipers')).toBe(true);
     expect(getApparatusRegistration('app-vernier-callipers')?.name).toBe('Vernier Callipers');
@@ -65,6 +66,10 @@ describe('apparatus registry and ApparatusContract', () => {
     expect(getApparatusRegistration('app-metre-bridge')?.name).toBe('Metre Bridge');
     expect(getApparatusLoader('app-metre-bridge')).toBeTypeOf('function');
     expect(getLazyApparatus('app-metre-bridge')).toBeDefined();
+    expect(hasApparatus('app-optical-bench')).toBe(true);
+    expect(getApparatusRegistration('app-optical-bench')?.name).toBe('Optical Bench');
+    expect(getApparatusLoader('app-optical-bench')).toBeTypeOf('function');
+    expect(getLazyApparatus('app-optical-bench')).toBeDefined();
     expect(hasApparatus('app-unknown')).toBe(false);
     expect(getLazyApparatus(null)).toBeUndefined();
   });
@@ -114,6 +119,7 @@ describe('apparatus registry and ApparatusContract', () => {
     expect(getApparatusLabel('app-spherometer', 'Fallback')).toBe('Spherometer');
     expect(getApparatusLabel('app-circuit-bench', 'Fallback')).toBe('Circuit Bench');
     expect(getApparatusLabel('app-metre-bridge', 'Fallback')).toBe('Metre Bridge');
+    expect(getApparatusLabel('app-optical-bench', 'Fallback')).toBe('Optical Bench');
     expect(getApparatusLabel('custom-id', 'Fallback')).toBe('custom-id');
     expect(getApparatusLabel(null, 'Fallback')).toBe('Fallback');
   });

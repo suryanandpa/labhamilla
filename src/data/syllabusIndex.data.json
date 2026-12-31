@@ -439,7 +439,7 @@
    "subject": "physics",
    "section": "B",
    "marks": 18,
-   "status": "shell-ready",
+   "status": "live",
    "apparatusId": "app-optical-bench",
    "title": "Convex Lens — u–v Method for Focal Length",
    "shortDescription": "Find the focal length of a convex lens by the u–v method using an optical bench with two needles."
@@ -449,7 +449,7 @@
    "subject": "physics",
    "section": "B",
    "marks": 18,
-   "status": "shell-ready",
+   "status": "live",
    "apparatusId": "app-optical-bench",
    "title": "Concave Mirror — Focal Length by u–v Method",
    "shortDescription": "Determine the focal length of a concave mirror by the u–v method and verify the mirror formula."
@@ -459,7 +459,7 @@
    "subject": "physics",
    "section": "B",
    "marks": 18,
-   "status": "shell-ready",
+   "status": "live",
    "apparatusId": "app-optical-bench",
    "title": "Concave Lens — Contact & Out-of-Contact Method",
    "shortDescription": "Find the focal length of a concave lens using a convex lens in contact and out of contact."
@@ -489,10 +489,10 @@
    "subject": "physics",
    "section": "B",
    "marks": 18,
-   "status": "shell-ready",
+   "status": "live",
    "apparatusId": "app-optical-bench",
    "title": "Liquid Lens — Focal Length & Refractive Index",
-   "shortDescription": "Form a plano-convex liquid lens with water on a convex lens and find the focal length and refractive index of the liquid."
+   "shortDescription": "Form a plano-concave liquid lens with water on a convex lens and find the focal length and refractive index of the liquid."
   },
   {
    "id": "phy-b-11-diode-zener",

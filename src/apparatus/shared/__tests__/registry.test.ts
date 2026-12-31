@@ -22,7 +22,7 @@ afterEach(() => {
 
 describe('apparatus registry and ApparatusContract', () => {
   it('registers live apparatus lazily and returns undefined for unregistered IDs', () => {
-    expect(REGISTERED_APPARATUS.size).toBe(6);
+    expect(REGISTERED_APPARATUS.size).toBe(7);
     expect(listApparatusIds()).toEqual([
       'app-vernier-callipers',
       'app-titration-rig',
@@ -30,6 +30,7 @@ describe('apparatus registry and ApparatusContract', () => {
       'app-timed-spotter',
       'app-screw-gauge',
       'app-spherometer',
+      'app-circuit-bench',
     ]);
     expect(hasApparatus('app-vernier-callipers')).toBe(true);
     expect(getApparatusRegistration('app-vernier-callipers')?.name).toBe('Vernier Callipers');
@@ -55,6 +56,10 @@ describe('apparatus registry and ApparatusContract', () => {
     expect(getApparatusRegistration('app-spherometer')?.name).toBe('Spherometer');
     expect(getApparatusLoader('app-spherometer')).toBeTypeOf('function');
     expect(getLazyApparatus('app-spherometer')).toBeDefined();
+    expect(hasApparatus('app-circuit-bench')).toBe(true);
+    expect(getApparatusRegistration('app-circuit-bench')?.name).toBe('Circuit Bench');
+    expect(getApparatusLoader('app-circuit-bench')).toBeTypeOf('function');
+    expect(getLazyApparatus('app-circuit-bench')).toBeDefined();
     expect(hasApparatus('app-unknown')).toBe(false);
     expect(getLazyApparatus(null)).toBeUndefined();
   });
@@ -102,6 +107,7 @@ describe('apparatus registry and ApparatusContract', () => {
     expect(getApparatusLabel('app-vernier-callipers', 'Fallback')).toBe('Vernier Callipers');
     expect(getApparatusLabel('app-screw-gauge', 'Fallback')).toBe('Screw Gauge');
     expect(getApparatusLabel('app-spherometer', 'Fallback')).toBe('Spherometer');
+    expect(getApparatusLabel('app-circuit-bench', 'Fallback')).toBe('Circuit Bench');
     expect(getApparatusLabel('custom-id', 'Fallback')).toBe('custom-id');
     expect(getApparatusLabel(null, 'Fallback')).toBe('Fallback');
   });

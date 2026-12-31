@@ -130,3 +130,11 @@ registerApparatus({
     'Interactive 2D SVG spherometer with three legs, central screw, circular-scale loupe, plate thickness and radius of curvature with 18-mark DHSE grading.',
   loader: () => import('./spherometer/Spherometer'),
 });
+
+registerApparatus({
+  id: 'app-circuit-bench',
+  name: 'Circuit Bench',
+  description:
+    'Interactive 2D SVG DC circuit bench with battery, plug key, rheostat, series ammeter, parallel voltmeter and unknown resistance wire, with seeded trials, a V-I graph and 18-mark DHSE grading.',
+  loader: () => import('./circuit-bench/CircuitBench'),
+});

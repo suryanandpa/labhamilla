@@ -8,3 +8,5 @@ export { LoupeFrame, type LoupeFrameProps } from './LoupeFrame';
 export { MeniscusFill, type MeniscusFillProps, type MeniscusType } from './MeniscusFill';
 export { AnalogMeter, type AnalogMeterProps } from './AnalogMeter';
 export { CalloutTag, type CalloutTagProps } from './CalloutTag';
+export { GraphPanel, type GraphPanelProps } from './GraphPanel';
+export { GRAPH_PANEL_HEXES, buildGraphModel, leastSquaresFit, niceTicks, type GraphBox, type GraphFit, type GraphModel, type GraphModelOptions, type GraphModelPoint, type GraphModelTick, type GraphModelYTick, type GraphPoint, type NiceTicks } from './graphMath';

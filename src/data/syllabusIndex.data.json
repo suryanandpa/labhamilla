@@ -399,7 +399,7 @@
    "subject": "physics",
    "section": "B",
    "marks": 18,
-   "status": "shell-ready",
+   "status": "live",
    "apparatusId": "app-circuit-bench",
    "title": "Ohm's Law — V–I Graph & Resistivity",
    "shortDescription": "Verify Ohm's law by plotting voltage against current for a resistance wire and calculate its resistivity."

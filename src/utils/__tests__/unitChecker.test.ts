@@ -239,3 +239,64 @@ describe('checkMeasurement', () => {
     expect(res.hint).toContain('3 significant figures');
   });
 });
+
+describe('electrical units (potential, current, resistance)', () => {
+  it('normalises canonical electrical units and aliases case-insensitively', () => {
+    expect(normalizeUnit('V')).toBe('V');
+    expect(normalizeUnit('volt')).toBe('V');
+    expect(normalizeUnit(' v ')).toBe('V');
+    expect(normalizeUnit('A')).toBe('A');
+    expect(normalizeUnit('ampere')).toBe('A');
+    expect(normalizeUnit('mA')).toBe('mA');
+    expect(normalizeUnit('ma')).toBe('mA');
+    expect(normalizeUnit('milliamp')).toBe('mA');
+    expect(normalizeUnit('Ω')).toBe('Ω');
+    expect(normalizeUnit('ω')).toBe('Ω');
+    expect(normalizeUnit('ohm')).toBe('Ω');
+    expect(normalizeUnit('ohms')).toBe('Ω');
+    expect(normalizeUnit('kV')).toBeNull();
+    expect(normalizeUnit('kA')).toBeNull();
+  });
+
+  it('converts A <-> mA natively and returns null across dimensions', () => {
+    expect(convertUnit(350, 'mA', 'A')).toBe(0.35);
+    expect(convertUnit(0.035, 'A', 'mA')).toBe(35);
+    expect(convertUnit(10, 'Ω', 'Ω')).toBe(10);
+    expect(convertUnit(1, 'V', 'A')).toBeNull();
+    expect(convertUnit(Number.NaN, 'mA', 'A')).toBeNull();
+  });
+
+  it('lists the electrical dimensions while the original four stay unchanged', () => {
+    expect(unitsForDimension('potential')).toEqual(['V']);
+    expect(unitsForDimension('current')).toEqual(['A', 'mA']);
+    expect(unitsForDimension('resistance')).toEqual(['Ω']);
+    expect(unitsForDimension('length')).toEqual(['mm', 'cm', 'm']);
+    expect(unitsForDimension('volume')).toEqual(['cm³', 'm³', 'mL', 'L']);
+    expect(unitsForDimension('force')).toEqual(['N']);
+    expect(unitsForDimension('concentration')).toEqual(['g/L']);
+  });
+
+  it('checks electrical readings, converts mA to A, and reports dimension mismatches', () => {
+    const converted = checkMeasurement('350 mA', { value: 0.35, unit: 'A' });
+    expect(converted.status).toBe('ok');
+    expect(converted.ok).toBe(true);
+    expect(converted.unitConverted).toBe(true);
+
+    expect(checkMeasurement('10 ohm', { value: 10, unit: 'Ω' }).ok).toBe(true);
+
+    const mismatch = checkMeasurement('10 A', { value: 10, unit: 'Ω' });
+    expect(mismatch.status).toBe('unit-mismatch');
+    expect(mismatch.hint).toContain('electric current');
+    expect(mismatch.hint).toContain('resistance');
+
+    const parsedCurrent = parseMeasurement('0.04 A');
+    expect(parsedCurrent?.value).toBe(0.04);
+    expect(parsedCurrent?.unit).toBe('A');
+    expect(parsedCurrent?.unknownUnit).toBe(false);
+
+    const parsedRho = parseMeasurement('1.13e-6 Ω·m');
+    expect(parsedRho?.value).toBeCloseTo(1.13e-6, 12);
+    expect(parsedRho?.unit).toBeNull();
+    expect(parsedRho?.unknownUnit).toBe(true);
+  });
+});

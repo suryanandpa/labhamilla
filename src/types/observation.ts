@@ -17,7 +17,7 @@ export interface ObservationColumnSchema {
 
 export type GraphCurveType = 'linear' | 'smooth' | 'scatter' | 'inverse' | 'exponential';
 
-/** Planned auto-graph metadata. Plotly.js is lazy-loaded only when the live lab ships. */
+/** Metadata for the shared GraphPanel SVG primitive rendered by graph-capable rigs. */
 export interface GraphSchema {
   xKey: string;
   yKey: string;

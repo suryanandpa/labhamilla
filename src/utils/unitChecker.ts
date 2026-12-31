@@ -1,21 +1,29 @@
 /**
  * SI & lab unit checker (shared plumbing).
  * Pure, deterministic helpers used by every apparatus and the Observations panel:
- *   - parses "2.45 cm", "24.5mm", "1.2e-3 m³", "0.05 N", "10 g/L"
- *   - converts within compatible dimensions (length, volume, force, concentration)
+ *   - parses "2.45 cm", "24.5mm", "1.2e-3 m³", "0.05 N", "10 g/L", "350 mA"
+ *   - converts within compatible dimensions (length, volume, force, concentration,
+ *     potential, current, resistance)
  *   - checks a typed answer against an expected value + tolerance + significant figures
  *   - counts significant figures using the standard leading/trailing-zero rules
  * English-only hints, zero dependencies, zero randomness.
  */
 
-export type UnitDimension = 'length' | 'volume' | 'force' | 'concentration';
+export type UnitDimension =
+  | 'length'
+  | 'volume'
+  | 'force'
+  | 'concentration'
+  | 'potential'
+  | 'current'
+  | 'resistance';
 
-export type UnitId = 'mm' | 'cm' | 'm' | 'cm³' | 'm³' | 'mL' | 'L' | 'N' | 'g/L';
+export type UnitId = 'mm' | 'cm' | 'm' | 'cm³' | 'm³' | 'mL' | 'L' | 'N' | 'g/L' | 'V' | 'A' | 'mA' | 'Ω';
 
 interface UnitDefinition {
   id: UnitId;
   dimension: UnitDimension;
-  /** Multiplier into the dimension's base unit (length: m, volume: L, force: N, concentration: g/L). */
+  /** Multiplier into the dimension's base unit (length: m, volume: L, force: N, concentration: g/L, potential: V, current: A, resistance: Ω). */
   toBase: number;
 }
 
@@ -29,6 +37,10 @@ export const UNIT_CATALOG: Readonly<Record<UnitId, UnitDefinition>> = {
   L: { id: 'L', dimension: 'volume', toBase: 1 },
   N: { id: 'N', dimension: 'force', toBase: 1 },
   'g/L': { id: 'g/L', dimension: 'concentration', toBase: 1 },
+  V: { id: 'V', dimension: 'potential', toBase: 1 },
+  A: { id: 'A', dimension: 'current', toBase: 1 },
+  mA: { id: 'mA', dimension: 'current', toBase: 0.001 },
+  'Ω': { id: 'Ω', dimension: 'resistance', toBase: 1 },
 };
 
 export const UNIT_IDS: readonly UnitId[] = [
@@ -41,6 +53,10 @@ export const UNIT_IDS: readonly UnitId[] = [
   'L',
   'N',
   'g/L',
+  'V',
+  'A',
+  'mA',
+  'Ω',
 ];
 
 /** Loose spellings/ASCII forms accepted by the parser, mapped to canonical unit ids. */
@@ -66,6 +82,21 @@ const UNIT_ALIASES: Readonly<Record<string, UnitId>> = {
   'gm/l': 'g/L',
   'g/litre': 'g/L',
   'g/liter': 'g/L',
+  v: 'V',
+  volt: 'V',
+  volts: 'V',
+  a: 'A',
+  amp: 'A',
+  ampere: 'A',
+  amperes: 'A',
+  ma: 'mA',
+  milliamp: 'mA',
+  milliamps: 'mA',
+  milliampere: 'mA',
+  milliamperes: 'mA',
+  ω: 'Ω',
+  ohm: 'Ω',
+  ohms: 'Ω',
 };
 
 const DIMENSION_LABELS: Readonly<Record<UnitDimension, string>> = {
@@ -73,6 +104,9 @@ const DIMENSION_LABELS: Readonly<Record<UnitDimension, string>> = {
   volume: 'volume',
   force: 'force',
   concentration: 'concentration',
+  potential: 'potential difference',
+  current: 'electric current',
+  resistance: 'resistance',
 };
 
 const NUMBER_PATTERN = /^([+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?)\s*(.*)$/;

@@ -1208,7 +1208,7 @@
       "subject": "physics",
       "section": "B",
       "marks": 18,
-      "status": "shell-ready",
+      "status": "live",
       "apparatusId": "app-circuit-bench",
       "title": "Ohm's Law — V–I Graph & Resistivity",
       "shortDescription": "Verify Ohm's law by plotting voltage against current for a resistance wire and calculate its resistivity.",
@@ -1261,19 +1261,78 @@
         "analysisHint": "A straight line through the origin verifies Ohm's law; its slope gives the resistance of the wire."
       },
       "recordBlueprint": {
+        "aim": "To verify Ohm's law by plotting a graph of voltage against current for a given resistance wire and hence determine its resistance and resistivity.",
         "apparatus": [
           "Resistance wire mounted on a board",
           "Battery (DC source), rheostat, key",
           "Ammeter, voltmeter and connecting wires",
           "Screw gauge and metre scale"
         ],
+        "principle": "At constant temperature, the current through a conductor is directly proportional to the potential difference across its ends (Ohm's law). A V–I graph is therefore a straight line through the origin whose slope gives the resistance. Resistivity relates resistance to the length and area of cross-section of the wire.",
+        "formulas": [
+          "V = I R",
+          "R = V / I = slope of V–I graph",
+          "R = ρ L / A",
+          "ρ = R A / L = R π d² / (4 L)"
+        ],
+        "diagramNote": "Draw the circuit diagram showing the battery, plug key, rheostat, ammeter and the resistance wire in series, with the voltmeter connected in parallel across the wire; mark the direction of the current.",
         "procedure": [
           "Connect the resistance wire, ammeter, rheostat, key and battery in series, with the voltmeter in parallel across the wire.",
           "Check that the ammeter and voltmeter read zero and that the connections are tight.",
           "Vary the current in steps with the rheostat and record the ammeter and voltmeter readings each time.",
           "Plot V against I, find the slope, measure the length and diameter of the wire and compute its resistivity."
-        ]
-      }
+        ],
+        "tabularNote": "Tabulate trial number, ammeter reading I (A), voltmeter reading V (V) and the calculated R = V/I (Ω) for five or six trials; report the corrected mean resistance.",
+        "calculation": "Find R = V/I for each trial and take the mean resistance; check it against the slope of the V–I graph. Measure the length L and diameter d of the wire, compute the area of cross-section A = πd²/4 and substitute in ρ = RA/L to get the resistivity in Ω·m.",
+        "result": "Mean resistance of the given wire R = ______ Ω; resistivity of its material ρ = ______ Ω·m (zero correction applied; the slope of the V–I graph agrees with the mean R)."
+      },
+      "vivaBank": [
+        {
+          "id": "phy-b-01-v1",
+          "difficulty": "easy",
+          "question": "State Ohm's law.",
+          "answer": "At constant temperature, the current flowing through a conductor is directly proportional to the potential difference across its ends: V = IR, where the constant R is the resistance of the conductor."
+        },
+        {
+          "id": "phy-b-01-v2",
+          "difficulty": "easy",
+          "question": "How is the resistance of the wire obtained from the V–I graph?",
+          "answer": "R equals the slope of the straight-line V–I graph. Since the line passes through the origin, the ratio V/I is the same at every point, and the slope gives the resistance directly."
+        },
+        {
+          "id": "phy-b-01-v3",
+          "difficulty": "medium",
+          "question": "Why is the ammeter connected in series but the voltmeter in parallel?",
+          "answer": "The ammeter must carry the whole line current, so it sits in series; the voltmeter must measure the potential difference across the wire without breaking the circuit, so it is connected in parallel across it."
+        },
+        {
+          "id": "phy-b-01-v4",
+          "difficulty": "medium",
+          "question": "The ammeter reads 50 mA and the voltmeter 0.50 V. What is the resistance, and what happens to the current if the potential difference is doubled?",
+          "answer": "R = V/I = 0.50 / 0.050 = 10 Ω. For an ohmic conductor at constant temperature the current also doubles to 100 mA."
+        }
+      ],
+      "faultDebugger": [
+        {
+          "id": "phy-b-01-f1",
+          "symptom": "The ammeter needle does not sit on zero even with the plug key open, and every current reading is shifted by the same amount.",
+          "cause": "Ammeter zero error — the needle rests a few divisions above or below zero, or a loose connection is leaking current through an unintended path.",
+          "fix": "Note the ammeter zero with the key open, apply the zero correction to every reading, and tighten every connection joint before starting the trials."
+        },
+        {
+          "id": "phy-b-01-f2",
+          "symptom": "The V–I points wander off a straight line and the calculated R changes from trial to trial.",
+          "cause": "The current was kept high for too long so the wire heated up and its resistance changed, the rheostat contact is dirty, or connections are loose.",
+          "fix": "Keep the current low, move the rheostat slowly, take the readings quickly one after another, and clean the rheostat track and terminals."
+        },
+        {
+          "id": "phy-b-01-f3",
+          "symptom": "The resistivity comes out absurdly large or small although the mean R looks correct.",
+          "cause": "Mixed units in ρ = RA/L — the diameter was used in place of the radius, or d in millimetres was substituted without converting to metres.",
+          "fix": "Convert d to metres first (0.34 mm = 3.4 × 10⁻⁴ m), compute A = πd²/4 in m², and keep L in metres so ρ lands in Ω·m."
+        }
+      ],
+      "videoSlot": null
     },
     {
       "id": "phy-b-02-metre-bridge",

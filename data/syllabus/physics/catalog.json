@@ -1339,13 +1339,13 @@
       "subject": "physics",
       "section": "B",
       "marks": 18,
-      "status": "shell-ready",
+      "status": "live",
       "apparatusId": "app-metre-bridge",
       "title": "Metre Bridge I & II — Resistance & Resistivity",
       "shortDescription": "Find the resistance of a given wire using a metre bridge and hence determine its resistivity.",
       "aim": "To find the resistance of a given wire using a metre bridge and hence determine the resistivity of its material.",
       "principleAndFormula": {
-        "summary": "A metre bridge works on the principle of the Wheatstone bridge. When the bridge is balanced (zero galvanometer deflection), the resistance of the unknown wire is obtained from the known resistance in the resistance box and the balancing length l measured from the end of the unknown wire.",
+        "summary": "A metre bridge works on the principle of the Wheatstone bridge. When the bridge is balanced (zero galvanometer deflection), the resistance of the unknown wire is obtained from the known resistance in the resistance box and the balancing length l measured from the zero (left) end.",
         "formulas": [
           "R / S = l / (100 − l)",
           "S = R (100 − l) / l",
@@ -1382,26 +1382,84 @@
       ],
       "graphSchema": null,
       "recordBlueprint": {
+        "aim": "To find the resistance of a given wire using a metre bridge and hence determine the resistivity of its material.",
         "apparatus": [
           "Metre bridge with resistance wire",
           "Resistance box and given wire",
           "Galvanometer, jockey, cell and key",
           "Screw gauge and metre scale"
         ],
+        "principle": "A metre bridge works on the principle of the Wheatstone bridge. When the bridge is balanced (zero galvanometer deflection), the resistance of the unknown wire is obtained from the known resistance in the resistance box and the balancing length l measured from the zero (left) end.",
+        "formulas": [
+          "R / S = l / (100 − l)",
+          "S = R (100 − l) / l",
+          "ρ = S π d² / (4 L)"
+        ],
+        "diagramNote": "Draw the metre bridge with the battery, plug key and the uniform wire AC of length 100 cm; place the resistance box R in the left gap and the given wire S in the right gap, connect the galvanometer between the jockey and the middle copper strip, and mark the balance point with l measured from the zero (left) end.",
         "procedure": [
           "Connect the given wire in the right gap and a suitable resistance R from the resistance box in the left gap; check the circuit.",
           "Press the jockey at the left end and then the right end to confirm that the galvanometer deflects in opposite directions.",
           "Find the balancing point where the galvanometer shows zero deflection, record l, then interchange R and S and repeat for the other balancing length.",
           "Measure the length and diameter of the wire and compute the resistivity using the mean resistance."
-        ]
-      }
+        ],
+        "tabularNote": "Tabulate the gap order, the resistance box R (Ω), the balancing length l (cm) and the calculated S = R(100 − l)/l (or S = R·l/(100 − l) after the interchange) for each trial; report the mean resistance.",
+        "calculation": "For each normal-order trial compute S = R(100 − l)/l and for each interchanged trial S = R·l/(100 − l); take the mean S. Measure the length L and diameter d of the given wire, compute A = πd²/4 and substitute in ρ = Sπd²/(4L).",
+        "result": "Resistance of the given wire S = ______ Ω (mean of the normal and interchanged trials); resistivity of the material ρ = ______ Ω·m (from A = πd²/4 with d = ______ mm and L = ______ m)."
+      },
+      "vivaBank": [
+        {
+          "id": "phy-b-02-v1",
+          "difficulty": "easy",
+          "question": "Why should the balance point be kept near the middle of the wire?",
+          "answer": "The fractional error in reading l is least near the middle of the wire; since S = R(100 − l)/l, a mid-wire balance gives the most accurate value of the unknown resistance — choose a box R close to the expected S."
+        },
+        {
+          "id": "phy-b-02-v2",
+          "difficulty": "easy",
+          "question": "Why are the two gap resistances interchanged after the first balance?",
+          "answer": "If the wire and its end contacts were ideal, the balance after interchange would sit exactly at 100 − l cm. A shift away from 100 − l exposes end and contact resistance, so the interchange checks the trustworthiness of the result."
+        },
+        {
+          "id": "phy-b-02-v3",
+          "difficulty": "medium",
+          "question": "The balance length is 55.0 cm with R = 12.0 Ω in the left gap. Find the unknown resistance in the right gap.",
+          "answer": "S = R(100 − l)/l = 12.0 × 45.0/55.0 ≈ 9.82 Ω."
+        },
+        {
+          "id": "phy-b-02-v4",
+          "difficulty": "medium",
+          "question": "Why does the galvanometer deflect in opposite directions when the jockey is pressed at the two ends of the wire?",
+          "answer": "At one end the jockey point sits above the gap-junction potential and at the other end below it, so the current through the galvanometer reverses; the flip confirms the circuit is working and the null lies between the ends."
+        }
+      ],
+      "faultDebugger": [
+        {
+          "id": "phy-b-02-f1",
+          "symptom": "The galvanometer stays at zero for every jockey position along the wire",
+          "cause": "the jockey or the galvanometer branch is open — a broken lead or a dirty contact means no current ever reaches the coil",
+          "fix": "tighten the jockey spring and the galvanometer connections, and confirm the end-tap check shows opposite deflections before hunting the null"
+        },
+        {
+          "id": "phy-b-02-f2",
+          "symptom": "The two interchanged balances do not add to 100 cm",
+          "cause": "end or contact resistance at the copper-strip joints shifts the effective electrical zero of the wire",
+          "fix": "keep the strip contacts clean and tight; the interchange exists precisely to expose this — report both lengths honestly and treat the deviation as the real bench's signature"
+        },
+        {
+          "id": "phy-b-02-f3",
+          "symptom": "The resistivity comes out absurdly large or small although the mean S looks right",
+          "cause": "mixed units in ρ = Sπd²/(4L) — the diameter in millimetres was substituted as metres, or the wire length was left in centimetres",
+          "fix": "convert d to metres (0.34 mm = 3.4 × 10⁻⁴ m), keep L in metres and compute A = πd²/4 in m² so ρ lands in Ω·m"
+        }
+      ],
+      "videoSlot": null
     },
     {
       "id": "phy-b-03-potentiometer",
       "subject": "physics",
       "section": "B",
       "marks": 18,
-      "status": "shell-ready",
+      "status": "live",
       "apparatusId": "app-metre-bridge",
       "title": "Potentiometer — Internal Resistance of a Cell",
       "shortDescription": "Determine the internal resistance of a given cell using a potentiometer with a known shunt resistance.",
@@ -1453,18 +1511,77 @@
       ],
       "graphSchema": null,
       "recordBlueprint": {
+        "aim": "To determine the internal resistance of a given primary cell using a potentiometer.",
         "apparatus": [
           "Potentiometer with metre wire",
           "Driver cell, given cell, galvanometer, jockey",
           "Resistance box, rheostat and key"
         ],
+        "principle": "A potentiometer measures the potential difference between two points of a wire without drawing current from the cell. The balancing length is proportional to the EMF when the circuit is open and to the terminal potential difference when a known resistance R is connected across the cell.",
+        "formulas": [
+          "ε = k l₀",
+          "V = k l",
+          "r = R (l₀ − l) / l",
+          "k = ε / l₀ (potential gradient)"
+        ],
+        "diagramNote": "Draw the primary circuit with the driver cell, rheostat and key connected across the potentiometer wire; draw the secondary circuit with the given cell, galvanometer and jockey, and the resistance box R with key K connected across the cell.",
         "procedure": [
           "Check the primary circuit and connect the given cell in the secondary circuit with the key open.",
           "Find the balancing point for the open circuit and record l₀.",
           "Close the key across a known resistance R and find the new balancing length l.",
           "Repeat for different values of R and compute the internal resistance using r = R (l₀ − l) / l."
-        ]
-      }
+        ],
+        "tabularNote": "Tabulate the shunt resistance R (Ω), the open-circuit balance l₀ (cm), the closed-circuit balance l (cm) and the calculated r = R(l₀ − l)/l (Ω) for each trial; report the mean internal resistance.",
+        "calculation": "For each trial compute r = R(l₀ − l)/l and take the mean. From the driver data find the potential gradient k in volts per cm and verify the cell EMF from ε = k l₀.",
+        "result": "Internal resistance of the given cell r = ______ Ω (mean over the shunted trials); potential gradient k = ______ V/cm; EMF of the cell ε = ______ V."
+      },
+      "vivaBank": [
+        {
+          "id": "phy-b-03-v1",
+          "difficulty": "easy",
+          "question": "Why is a potentiometer preferred over a voltmeter for measuring the EMF of a cell?",
+          "answer": "At the balance point the potentiometer draws no current from the cell, so it compares the full EMF; a voltmeter always draws some current and reads only the terminal voltage."
+        },
+        {
+          "id": "phy-b-03-v2",
+          "difficulty": "easy",
+          "question": "What is the potential gradient of the potentiometer wire?",
+          "answer": "The potential drop per unit length, k = (driver voltage)/(wire length) in volts per cm; the EMF balanced is ε = k l₀ and the terminal voltage is V = k l."
+        },
+        {
+          "id": "phy-b-03-v3",
+          "difficulty": "medium",
+          "question": "l₀ = 60.0 cm and with R = 10 Ω shunted across the cell the balance falls to l = 40.0 cm. Find the internal resistance.",
+          "answer": "r = R(l₀ − l)/l = 10 × (60 − 40)/40 = 5.0 Ω."
+        },
+        {
+          "id": "phy-b-03-v4",
+          "difficulty": "medium",
+          "question": "Why must the primary circuit remain untouched between the l₀ and l readings?",
+          "answer": "The formula r = R(l₀ − l)/l assumes both balances use the same potential gradient k; if the driver current drifts, k changes and the ratio breaks down, so re-check l₀ if the driver circuit is disturbed."
+        }
+      ],
+      "faultDebugger": [
+        {
+          "id": "phy-b-03-f1",
+          "symptom": "No balance is found anywhere on the wire — the galvanometer deflects the same way at both ends",
+          "cause": "the driver EMF is below the given cell's EMF so k × 100 never reaches ε, or the secondary circuit is connected the wrong way round",
+          "fix": "check the driver cell and the secondary polarity; the deflections must flip at the two ends, and the driver EMF must exceed the cell EMF"
+        },
+        {
+          "id": "phy-b-03-f2",
+          "symptom": "The computed r changes a lot from trial to trial although each balance looked clean",
+          "cause": "the primary current drifted between the l₀ and l readings — the rheostat or a driver contact moved — so the gradient k changed mid-experiment",
+          "fix": "leave the primary circuit untouched; if l₀ is re-checked and moves, reset the gradient and repeat the l₀–l pair"
+        },
+        {
+          "id": "phy-b-03-f3",
+          "symptom": "The closed-circuit balance length l comes out larger than l₀",
+          "cause": "impossible for a shunted cell because the terminal voltage is always below the EMF; the shunt key was still open, or l and l₀ were swapped in the table",
+          "fix": "close key K before hunting l, and keep the open-circuit reading in the l₀ column"
+        }
+      ],
+      "videoSlot": null
     },
     {
       "id": "phy-b-04-galvanometer",

@@ -409,7 +409,7 @@
    "subject": "physics",
    "section": "B",
    "marks": 18,
-   "status": "shell-ready",
+   "status": "live",
    "apparatusId": "app-metre-bridge",
    "title": "Metre Bridge I & II — Resistance & Resistivity",
    "shortDescription": "Find the resistance of a given wire using a metre bridge and hence determine its resistivity."
@@ -419,7 +419,7 @@
    "subject": "physics",
    "section": "B",
    "marks": 18,
-   "status": "shell-ready",
+   "status": "live",
    "apparatusId": "app-metre-bridge",
    "title": "Potentiometer — Internal Resistance of a Cell",
    "shortDescription": "Determine the internal resistance of a given cell using a potentiometer with a known shunt resistance."

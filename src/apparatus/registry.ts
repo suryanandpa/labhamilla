@@ -138,3 +138,11 @@ registerApparatus({
     'Interactive 2D SVG DC circuit bench with battery, plug key, rheostat, series ammeter, parallel voltmeter and unknown resistance wire, with seeded trials, a V-I graph and 18-mark DHSE grading.',
   loader: () => import('./circuit-bench/CircuitBench'),
 });
+
+registerApparatus({
+  id: 'app-metre-bridge',
+  name: 'Metre Bridge',
+  description:
+    'Interactive 2D SVG wire-and-jockey bench with a centre-zero galvanometer, serving the metre bridge (Wheatstone balance, interchange check, resistivity) and the potentiometer (internal resistance of a cell), with seeded exams and 18-mark DHSE grading.',
+  loader: () => import('./metre-bridge/MetreBridge'),
+});

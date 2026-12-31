@@ -22,12 +22,14 @@ afterEach(() => {
 
 describe('apparatus registry and ApparatusContract', () => {
   it('registers live apparatus lazily and returns undefined for unregistered IDs', () => {
-    expect(REGISTERED_APPARATUS.size).toBe(4);
+    expect(REGISTERED_APPARATUS.size).toBe(6);
     expect(listApparatusIds()).toEqual([
       'app-vernier-callipers',
       'app-titration-rig',
       'app-virtual-microscope',
       'app-timed-spotter',
+      'app-screw-gauge',
+      'app-spherometer',
     ]);
     expect(hasApparatus('app-vernier-callipers')).toBe(true);
     expect(getApparatusRegistration('app-vernier-callipers')?.name).toBe('Vernier Callipers');
@@ -45,6 +47,14 @@ describe('apparatus registry and ApparatusContract', () => {
     expect(getApparatusRegistration('app-timed-spotter')?.name).toBe('Timed Spotter Stage');
     expect(getApparatusLoader('app-timed-spotter')).toBeTypeOf('function');
     expect(getLazyApparatus('app-timed-spotter')).toBeDefined();
+    expect(hasApparatus('app-screw-gauge')).toBe(true);
+    expect(getApparatusRegistration('app-screw-gauge')?.name).toBe('Screw Gauge');
+    expect(getApparatusLoader('app-screw-gauge')).toBeTypeOf('function');
+    expect(getLazyApparatus('app-screw-gauge')).toBeDefined();
+    expect(hasApparatus('app-spherometer')).toBe(true);
+    expect(getApparatusRegistration('app-spherometer')?.name).toBe('Spherometer');
+    expect(getApparatusLoader('app-spherometer')).toBeTypeOf('function');
+    expect(getLazyApparatus('app-spherometer')).toBeDefined();
     expect(hasApparatus('app-unknown')).toBe(false);
     expect(getLazyApparatus(null)).toBeUndefined();
   });
@@ -90,6 +100,8 @@ describe('apparatus registry and ApparatusContract', () => {
 
   it('resolves known labels and falls back cleanly', () => {
     expect(getApparatusLabel('app-vernier-callipers', 'Fallback')).toBe('Vernier Callipers');
+    expect(getApparatusLabel('app-screw-gauge', 'Fallback')).toBe('Screw Gauge');
+    expect(getApparatusLabel('app-spherometer', 'Fallback')).toBe('Spherometer');
     expect(getApparatusLabel('custom-id', 'Fallback')).toBe('custom-id');
     expect(getApparatusLabel(null, 'Fallback')).toBe('Fallback');
   });

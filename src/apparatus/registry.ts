@@ -10,6 +10,8 @@ import type { ApparatusComponent, ApparatusLoader, ApparatusRegistration } from 
 /** Human-readable apparatus names for the catalog's apparatus IDs. */
 export const APPARATUS_LABELS: Readonly<Record<string, string>> = {
   'app-vernier-callipers': 'Vernier Callipers',
+  'app-screw-gauge': 'Screw Gauge',
+  'app-spherometer': 'Spherometer',
   'app-titration-rig': 'Titration Rig',
   'app-virtual-microscope': 'Virtual Compound Microscope',
   'app-test-tube-rack': 'Test Tube Rack & Reagent Bench',
@@ -111,4 +113,20 @@ registerApparatus({
   description:
     'Timed plant spotter deck with real open-licensed micrographs, seeded card and option shuffles, 90s practice / 120s exam station timers and a 4-checkpoint Botany practice readiness rubric.',
   loader: () => import('./timed-spotter/TimedSpotter'),
+});
+
+registerApparatus({
+  id: 'app-screw-gauge',
+  name: 'Screw Gauge',
+  description:
+    'Interactive 2D SVG screw gauge with pitch and circular scales, signed zero error, parallax angle, thimble loupe, live readings and 18-mark DHSE grading.',
+  loader: () => import('./screw-gauge/ScrewGauge'),
+});
+
+registerApparatus({
+  id: 'app-spherometer',
+  name: 'Spherometer',
+  description:
+    'Interactive 2D SVG spherometer with three legs, central screw, circular-scale loupe, plate thickness and radius of curvature with 18-mark DHSE grading.',
+  loader: () => import('./spherometer/Spherometer'),
 });

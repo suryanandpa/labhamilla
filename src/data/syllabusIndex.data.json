@@ -64,7 +64,7 @@
     "A",
     "B"
    ],
-   "labCount": 24
+   "labCount": 26
   },
   {
    "subject": "chemistry",
@@ -375,6 +375,26 @@
    "shortDescription": "Verify Newton's law of cooling by measuring the rate of fall of temperature of hot water above the surroundings."
   },
   {
+   "id": "phy-a-13-screw-gauge",
+   "subject": "physics",
+   "section": "A",
+   "marks": 18,
+   "status": "live",
+   "apparatusId": "app-screw-gauge",
+   "title": "Screw Gauge — Wire Diameter, Plate Thickness & Cross-Section",
+   "shortDescription": "Measure the diameter of a given wire and the thickness of a glass plate with a screw gauge, and hence find the area of cross-section of the wire."
+  },
+  {
+   "id": "phy-a-14-spherometer",
+   "subject": "physics",
+   "section": "A",
+   "marks": 18,
+   "status": "live",
+   "apparatusId": "app-spherometer",
+   "title": "Spherometer — Plate Thickness & Radius of Curvature",
+   "shortDescription": "Find the thickness of a glass plate and the radius of curvature of a given spherical surface using a spherometer."
+  },
+  {
    "id": "phy-b-01-ohms-law",
    "subject": "physics",
    "section": "B",
@@ -589,7 +609,7 @@
    "subject": "botany",
    "section": "spotter",
    "marks": null,
-   "status": "shell-ready",
+   "status": "live",
    "apparatusId": "app-timed-spotter",
    "title": "Ecology & Biotechnology Spotters: Lichen, Epiphytes, Parasites, Bt Cotton, Bioreactor & Cloning Vector",
    "shortDescription": "Identify timed ecology and biotechnology spotters — lichen, epiphytes, Cuscuta, Loranthus, Bt cotton, bioreactor and cloning vector — with reasons and significance."
@@ -669,7 +689,7 @@
    "subject": "zoology",
    "section": "spotter",
    "marks": null,
-   "status": "shell-ready",
+   "status": "live",
    "apparatusId": "app-timed-spotter",
    "title": "Animal Spotters: Invertebrates & Vertebrates — Identification, Adaptations & Economic Importance",
    "shortDescription": "Identify timed invertebrate and vertebrate spotters, describe their identifying characters, adaptations and economic importance, and draw labelled sketches where asked."
@@ -679,7 +699,7 @@
    "subject": "zoology",
    "section": "histology-models",
    "marks": null,
-   "status": "shell-ready",
+   "status": "live",
    "apparatusId": "app-virtual-microscope",
    "title": "Histology & Models: Stained Tissue Slides, Interactive Labeling & Anatomy Models",
    "shortDescription": "Study stained permanent slides of animal tissues under the compound microscope and anatomy/physiology models, identify them with labelled sketches, and locate the labelled parts."

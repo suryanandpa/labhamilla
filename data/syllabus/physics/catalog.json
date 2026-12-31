@@ -993,6 +993,217 @@
       }
     },
     {
+      "id": "phy-a-13-screw-gauge",
+      "subject": "physics",
+      "section": "A",
+      "marks": 18,
+      "status": "live",
+      "apparatusId": "app-screw-gauge",
+      "title": "Screw Gauge — Wire Diameter, Plate Thickness & Cross-Section",
+      "shortDescription": "Measure the diameter of a given wire and the thickness of a glass plate with a screw gauge, and hence find the area of cross-section of the wire.",
+      "aim": "To measure the diameter of a given wire and the thickness of a given glass plate using a screw gauge, and hence to determine the area of cross-section of the wire.",
+      "principleAndFormula": {
+        "summary": "A screw gauge works on the principle of a micrometer screw: one complete rotation of the thimble advances the spindle by a fixed distance called the pitch. The least count is the smallest measurable length: LC = pitch / number of circular scale divisions. The reading is the Pitch Scale Reading (the last fully visible sleeve mark) plus the coinciding Circular Scale Reading multiplied by the LC, corrected for zero error. When the faces are closed, a thimble zero below the sleeve reference line gives a positive zero error (+n × LC) and a zero above it gives a negative zero error (−(N − n) × LC).",
+        "formulas": [
+          "LC = Pitch / Number of circular scale divisions = 0.5 mm / 50 = 0.01 mm",
+          "Reading = PSR + (CSR × LC)",
+          "Corrected reading = Reading − Zero error",
+          "Mean diameter d = (d₁ + d₂ + … ) / n",
+          "Area of cross-section A = π r² = π d² / 4"
+        ]
+      },
+      "imperfectionsSupported": ["zeroError", "parallaxOffset"],
+      "observationSchema": [
+        { "key": "trial", "label": "Trial", "unit": "", "inputType": "integer" },
+        { "key": "dimension", "label": "Dimension measured", "unit": "", "inputType": "text" },
+        { "key": "psr", "label": "Pitch scale reading (PSR)", "unit": "mm", "inputType": "decimal", "decimals": 1, "sigFigs": 4, "step": 0.5 },
+        { "key": "csr", "label": "Circular scale coincidence (n)", "unit": "", "inputType": "integer" },
+        { "key": "reading", "label": "Total reading (PSR + n × LC)", "unit": "mm", "inputType": "decimal", "decimals": 2, "sigFigs": 4, "step": 0.01 }
+      ],
+      "graphSchema": null,
+      "recordBlueprint": {
+        "aim": "To measure the diameter of a given wire and the thickness of a given glass plate using a screw gauge, and hence to determine the area of cross-section of the wire.",
+        "apparatus": [
+          "Screw gauge",
+          "Given wire",
+          "Given glass plate",
+          "Magnifying lens (optional)"
+        ],
+        "principle": "A screw gauge works on the principle of a micrometer screw: one complete rotation of the thimble advances the spindle by a fixed distance called the pitch. The least count is the smallest measurable length: LC = pitch / number of circular scale divisions. The reading is the Pitch Scale Reading (the last fully visible sleeve mark) plus the coinciding Circular Scale Reading multiplied by the LC, corrected for zero error. When the faces are closed, a thimble zero below the sleeve reference line gives a positive zero error (+n × LC) and a zero above it gives a negative zero error (−(N − n) × LC).",
+        "formulas": [
+          "LC = Pitch / Number of circular scale divisions = 0.5 mm / 50 = 0.01 mm",
+          "Reading = PSR + (CSR × LC)",
+          "Corrected reading = Reading − Zero error",
+          "Mean diameter d = (d₁ + d₂ + … ) / n",
+          "Area of cross-section A = π r² = π d² / 4"
+        ],
+        "diagramNote": "Draw a labelled diagram of the screw gauge showing the U-frame, anvil, spindle, sleeve (pitch scale with mm and half-mm marks), thimble with circular scale, ratchet and the reference line; mark how the least count is found.",
+        "procedure": [
+          "Find the pitch and the number of circular scale divisions and calculate the least count.",
+          "Bring the anvil and spindle faces into contact using the ratchet and note the zero error with its sign.",
+          "Hold the wire between the faces, advance the spindle with the ratchet until it just stops, read the PSR and the coinciding CSR, and repeat at different points of the wire in two perpendicular directions.",
+          "Place the glass plate between the faces and measure its thickness at different places in the same way.",
+          "Apply the zero correction to every reading, take the mean diameter and the mean thickness, and compute the area of cross-section of the wire."
+        ],
+        "tabularNote": "Tabulate trial number, dimension, PSR (mm), circular coincidence and total reading (mm) for the wire and the plate separately; report the corrected mean values.",
+        "calculation": "Apply the zero correction to each reading. Take the mean corrected diameter d of the wire and the mean corrected thickness t of the plate. Substitute in A = πd²/4 with d in mm to get the area of cross-section in mm².",
+        "result": "Mean diameter of the given wire = ______ mm; area of cross-section = ______ mm²; mean thickness of the glass plate = ______ mm (zero correction applied)."
+      },
+      "vivaBank": [
+        {
+          "id": "phy-a-13-v1",
+          "difficulty": "easy",
+          "question": "Why can a screw gauge measure smaller lengths more accurately than vernier callipers?",
+          "answer": "Its least count is smaller: with a 0.5 mm pitch and 50 circular divisions the LC is 0.01 mm, ten times finer than the 0.1 mm of ordinary vernier callipers, so it measures small lengths like a wire diameter more precisely."
+        },
+        {
+          "id": "phy-a-13-v2",
+          "difficulty": "easy",
+          "question": "How do you find the zero error of a screw gauge?",
+          "answer": "Bring the anvil and spindle faces into contact without any object. If the circular zero is not on the sleeve reference line, the visible reading is the zero error — positive when the thimble zero is below the reference line and negative when it is above. Subtract it from every reading (apply the zero correction)."
+        },
+        {
+          "id": "phy-a-13-v3",
+          "difficulty": "medium",
+          "question": "A screw gauge has a pitch of 0.5 mm and 50 divisions on its circular scale. What is its least count?",
+          "answer": "LC = pitch / number of circular divisions = 0.5 mm / 50 = 0.01 mm."
+        },
+        {
+          "id": "phy-a-13-v4",
+          "difficulty": "medium",
+          "question": "Why is the diameter of the wire measured at several places in two perpendicular directions?",
+          "answer": "A real wire is not perfectly uniform or perfectly circular. Readings at different points and along two perpendicular directions average out these small variations, so the mean diameter gives a more reliable area of cross-section."
+        }
+      ],
+      "faultDebugger": [
+        {
+          "id": "phy-a-13-f1",
+          "symptom": "Every reading comes out about 0.03 mm too large even with the faces fully closed.",
+          "cause": "Positive zero error — the thimble zero sits below the sleeve reference line when the faces are closed.",
+          "fix": "Record the zero error and subtract it from every reading (apply the negative zero correction) before averaging."
+        },
+        {
+          "id": "phy-a-13-f2",
+          "symptom": "The wire gets squeezed and the reading changes every time the spindle is tightened.",
+          "cause": "The thimble body is turned past contact instead of using the ratchet, so the faces grip the wire with varying pressure.",
+          "fix": "Always make the final advance with the ratchet; it slips at a fixed pressure, giving a reproducible, gentle grip."
+        },
+        {
+          "id": "phy-a-13-f3",
+          "symptom": "The area of cross-section is wildly wrong although the diameter looks correct.",
+          "cause": "The diameter was used in place of the radius, or centimetres were mixed with millimetres in A = πd²/4.",
+          "fix": "Substitute d in mm directly in A = πd²/4 (or convert 1 cm = 10 mm first) and keep 3–4 significant figures."
+        }
+      ],
+      "videoSlot": null
+    },
+    {
+      "id": "phy-a-14-spherometer",
+      "subject": "physics",
+      "section": "A",
+      "marks": 18,
+      "status": "live",
+      "apparatusId": "app-spherometer",
+      "title": "Spherometer — Plate Thickness & Radius of Curvature",
+      "shortDescription": "Find the thickness of a glass plate and the radius of curvature of a given spherical surface using a spherometer.",
+      "aim": "To find the thickness of a given glass plate and to determine the radius of curvature of the given spherical surface using a spherometer.",
+      "principleAndFormula": {
+        "summary": "A spherometer is a micrometer screw mounted at the centre of three legs that form an equilateral triangle of side l, so the screw tip sits exactly at the centroid, a distance l/√3 from each leg. One full rotation advances the screw by the pitch, so LC = pitch / number of circular divisions. Standing on a plane surface, the reading where the tip just touches is the plane reference. Raised and lowered onto a glass plate, the difference between the plane reference and the tip-on-plate readings gives the plate thickness. On a spherical surface of radius R the legs rest on a circle of radius l/√3 while the screw is depressed by h below the plane of the legs to touch the surface; from the right triangle joining the sphere's centre, a leg and the screw axis, (l/√3)² = h(2R − h), which rearranges to R = l²/6h + h/2.",
+        "formulas": [
+          "LC = Pitch / Number of circular scale divisions = 1 mm / 100 = 0.01 mm",
+          "Reading = PSR + (CSR × LC)",
+          "Corrected reading = Reading − Zero error",
+          "Thickness of plate t = plane reference reading − reading with tip on the plate",
+          "R = l² / (6h) + h / 2"
+        ]
+      },
+      "imperfectionsSupported": ["zeroError", "parallaxOffset"],
+      "observationSchema": [
+        { "key": "trial", "label": "Trial", "unit": "", "inputType": "integer" },
+        { "key": "position", "label": "Position measured", "unit": "", "inputType": "text" },
+        { "key": "psr", "label": "Pitch scale reading (PSR)", "unit": "mm", "inputType": "decimal", "decimals": 1, "sigFigs": 4, "step": 1 },
+        { "key": "csr", "label": "Circular scale coincidence (n)", "unit": "", "inputType": "integer" },
+        { "key": "reading", "label": "Total reading (PSR + n × LC)", "unit": "mm", "inputType": "decimal", "decimals": 2, "sigFigs": 4, "step": 0.01 }
+      ],
+      "graphSchema": null,
+      "recordBlueprint": {
+        "aim": "To find the thickness of a given glass plate and to determine the radius of curvature of the given spherical surface using a spherometer.",
+        "apparatus": [
+          "Spherometer",
+          "Plane glass sheet",
+          "Given glass plate",
+          "Given spherical surface (convex lens or mirror)",
+          "Metre scale (for the leg distances)"
+        ],
+        "principle": "A spherometer is a micrometer screw mounted at the centre of three legs that form an equilateral triangle of side l, so the screw tip sits exactly at the centroid, a distance l/√3 from each leg. One full rotation advances the screw by the pitch, so LC = pitch / number of circular divisions. Standing on a plane surface, the reading where the tip just touches is the plane reference. Raised and lowered onto a glass plate, the difference between the plane reference and the tip-on-plate readings gives the plate thickness. On a spherical surface of radius R the legs rest on a circle of radius l/√3 while the screw is depressed by h below the plane of the legs to touch the surface; from the right triangle joining the sphere's centre, a leg and the screw axis, (l/√3)² = h(2R − h), which rearranges to R = l²/6h + h/2.",
+        "formulas": [
+          "LC = Pitch / Number of circular scale divisions = 1 mm / 100 = 0.01 mm",
+          "Reading = PSR + (CSR × LC)",
+          "Corrected reading = Reading − Zero error",
+          "Thickness of plate t = plane reference reading − reading with tip on the plate",
+          "R = l² / (6h) + h / 2"
+        ],
+        "diagramNote": "Draw a labelled diagram of the spherometer showing the three legs, central screw, vertical pitch scale, circular disc scale and the leg triangle of side l; mark the plane reference reading and the depression h on the curved surface.",
+        "procedure": [
+          "Find the pitch and the number of circular scale divisions and calculate the least count.",
+          "Place the spherometer on the plane glass sheet and lower the central screw slowly until its tip just touches the surface (the instrument stops rocking); note the plane reference reading and the zero error with its sign.",
+          "Raise the screw, slide the glass plate under the central leg and lower the tip until it just touches the plate; the difference from the plane reference gives the thickness. Repeat at different places on the plate.",
+          "Place the spherometer on the given spherical surface and lower the tip until it just touches; the difference from the plane reference gives the depression h. Repeat and take the mean h.",
+          "Measure the distance l between the legs (leg imprint on paper, mean side of the triangle) and calculate R = l²/6h + h/2."
+        ],
+        "tabularNote": "Tabulate trial number, position, PSR (mm), circular coincidence and total reading (mm) for the plane reference, the plate and the curved surface separately; report the corrected mean h and mean thickness.",
+        "calculation": "Apply the zero correction to every reading. Take the mean corrected thickness t of the plate and the mean corrected depression h. Substitute l and h in R = l²/6h + h/2 (all lengths in mm) and report R in mm or cm.",
+        "result": "Thickness of the given glass plate = ______ mm; radius of curvature of the given spherical surface R = ______ mm (zero correction applied)."
+      },
+      "vivaBank": [
+        {
+          "id": "phy-a-14-v1",
+          "difficulty": "easy",
+          "question": "What is the least count of a spherometer with a pitch of 1 mm and 100 divisions on its circular scale?",
+          "answer": "LC = pitch / number of circular divisions = 1 mm / 100 = 0.01 mm."
+        },
+        {
+          "id": "phy-a-14-v2",
+          "difficulty": "easy",
+          "question": "How is the thickness of a glass plate measured with a spherometer?",
+          "answer": "Note the reading when the central tip just touches the plane glass sheet, then raise the screw, slide the plate under the central leg and lower the tip onto the plate; the difference of the two readings is the thickness of the plate."
+        },
+        {
+          "id": "phy-a-14-v3",
+          "difficulty": "medium",
+          "question": "Why does a spherometer have three legs?",
+          "answer": "Three points always define one plane, so the instrument rests steadily on any surface, and the three legs form an equilateral triangle whose centroid lies exactly under the central screw."
+        },
+        {
+          "id": "phy-a-14-v4",
+          "difficulty": "medium",
+          "question": "Derive the formula R = l²/6h + h/2.",
+          "answer": "With the three legs on a spherical surface of radius R, the legs lie on a circle of radius l/√3 and the central screw is depressed by h below the plane of the legs. From the right triangle formed by the sphere's centre, a leg and the screw axis, (l/√3)² = h(2R − h), so l²/3 = 2Rh − h², which gives R = l²/6h + h/2."
+        }
+      ],
+      "faultDebugger": [
+        {
+          "id": "phy-a-14-f1",
+          "symptom": "The spherometer rocks on the plane glass and the plane reference reading never repeats.",
+          "cause": "One leg is not fully in contact, or the screw was lowered past the point of first touch.",
+          "fix": "Level the instrument so all three legs sit on the glass and stop lowering the screw the moment the rocking just ceases."
+        },
+        {
+          "id": "phy-a-14-f2",
+          "symptom": "The radius of curvature comes out negative or absurdly large.",
+          "cause": "h was recorded with the wrong sign (surface reading subtracted from the plane reading), or the circumradius l/√3 was used in place of the leg-triangle side l.",
+          "fix": "h is the depression of the screw below the leg plane, taken as (curved-surface reading − plane reference); keep l as the side of the leg triangle and apply R = l²/6h + h/2."
+        },
+        {
+          "id": "phy-a-14-f3",
+          "symptom": "Two trials on the same curved surface give h values differing by many least counts.",
+          "cause": "The central tip was run past the exact point of contact each time, or dust sits between the legs and the surface.",
+          "fix": "Clean the surface, use the rocking test each time, and report the mean of several trials."
+        }
+      ],
+      "videoSlot": null
+    },
+    {
       "id": "phy-b-01-ohms-law",
       "subject": "physics",
       "section": "B",

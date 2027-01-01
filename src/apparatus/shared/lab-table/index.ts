@@ -15,6 +15,7 @@ export {
   TableObjectArt,
   OutcomeGlyph,
   BuretteGauge,
+  ThermometerGauge,
   type TableObjectArtProps,
   type OutcomeGlyphProps,
 } from './scene/TableObjectArt';

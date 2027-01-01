@@ -21,7 +21,10 @@ export type LabObjectKind =
   | 'watch-glass'
   | 'burette'
   | 'conical-flask'
-  | 'pipette';
+  | 'pipette'
+  | 'calorimeter'
+  | 'thermometer'
+  | 'stopclock';
 
 /** Lab-defined reagent identifier (the kernel never inspects its meaning). */
 export type ReagentId = string;
@@ -53,6 +56,8 @@ export interface LabObject {
   hot: boolean;
   used: boolean;
   lit: boolean;
+  /** Optional finite instrument display value (rig-defined: e.g. a scale reading or an elapsed count). */
+  reading?: number;
 }
 
 export interface TableSlot {
@@ -82,6 +87,9 @@ export const LAB_OBJECT_KINDS: readonly LabObjectKind[] = [
   'burette',
   'conical-flask',
   'pipette',
+  'calorimeter',
+  'thermometer',
+  'stopclock',
 ] as const;
 
 export const EMPTY_CONTENTS: LabContents = { kind: 'empty' };
@@ -150,10 +158,12 @@ export interface LabObjectInit {
   hot?: boolean;
   used?: boolean;
   lit?: boolean;
+  reading?: number;
 }
 
 export function createLabObject(init: LabObjectInit): LabObject {
   const contents = normaliseContents(init.contents ?? EMPTY_CONTENTS);
+  const reading = init.reading;
   return {
     id: init.id,
     kind: init.kind,
@@ -164,7 +174,14 @@ export function createLabObject(init: LabObjectInit): LabObject {
     hot: init.hot ?? false,
     used: init.used ?? contents.kind !== 'empty',
     lit: init.lit ?? false,
+    ...(typeof reading === 'number' && Number.isFinite(reading) ? { reading } : {}),
   };
+}
+
+/** Finite instrument display value of an object; 0 when absent or non-finite. */
+export function readingOf(object: LabObject | null | undefined): number {
+  const value = object?.reading;
+  return typeof value === 'number' && Number.isFinite(value) ? value : 0;
 }
 
 export function createTableObjectSet(
@@ -203,7 +220,10 @@ export function updateObject(
   if (!current) return set;
   const merged: LabObject = { ...current, ...patch, id: current.id };
   const contents = normaliseContents(merged.contents);
-  return withObject(set, { ...merged, contents, used: merged.used || contents.kind !== 'empty' });
+  const { reading, ...rest } = merged;
+  const next: LabObject =
+    typeof reading === 'number' && Number.isFinite(reading) ? { ...rest, reading } : rest;
+  return withObject(set, { ...next, contents, used: next.used || contents.kind !== 'empty' });
 }
 
 /** Immutable contents replacement for one object. */
@@ -231,12 +251,18 @@ export function isVessel(obj: LabObject): boolean {
     obj.kind === 'test-tube' ||
     obj.kind === 'beaker' ||
     obj.kind === 'watch-glass' ||
-    obj.kind === 'conical-flask'
+    obj.kind === 'conical-flask' ||
+    obj.kind === 'calorimeter'
   );
 }
 
 export function isHeatable(obj: LabObject): boolean {
-  return obj.kind === 'test-tube' || obj.kind === 'beaker' || obj.kind === 'conical-flask';
+  return (
+    obj.kind === 'test-tube' ||
+    obj.kind === 'beaker' ||
+    obj.kind === 'conical-flask' ||
+    obj.kind === 'calorimeter'
+  );
 }
 
 export function isStirrer(obj: LabObject): boolean {

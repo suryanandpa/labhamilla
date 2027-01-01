@@ -385,7 +385,7 @@ describe('viva pool', () => {
 
 describe('catalog, index & registry parity', () => {
   it('adds both physics Section A labs with verified 18-mark rubric and intact index rows', () => {
-    expect(physicsCatalog.labs).toHaveLength(26);
+    expect(physicsCatalog.labs).toHaveLength(19);
     expect(physicsCatalog.version).toBe('1.0.0');
 
     const sg = physicsCatalog.labs.find((lab) => lab.id === 'phy-a-13-screw-gauge');
@@ -448,9 +448,9 @@ describe('catalog, index & registry parity', () => {
     expect(rowSp?.section).toBe('A');
     expect(rowSp?.apparatusId).toBe('app-spherometer');
     const physicsRows = syllabusIndex.labs.filter((row) => row.subject === 'physics');
-    expect(physicsRows).toHaveLength(26);
+    expect(physicsRows).toHaveLength(19);
     const physicsSubject = syllabusIndex.subjects.find((subject) => subject.subject === 'physics');
-    expect(physicsSubject?.labCount).toBe(26);
+    expect(physicsSubject?.labCount).toBe(19);
     expect(physicsSubject?.labCount).toBe(physicsRows.length);
 
     const ids = physicsCatalog.labs.map((lab) => lab.id);

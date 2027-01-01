@@ -1537,7 +1537,7 @@ describe('10. Catalog and index parity', () => {
   const potLab = physicsCatalog.labs.find((entry) => entry.id === 'phy-b-03-potentiometer');
 
   it('flips both labs live with 18 marks on app-metre-bridge and 26 catalog labs', () => {
-    expect(physicsCatalog.labs).toHaveLength(26);
+    expect(physicsCatalog.labs).toHaveLength(19);
     expect(physicsCatalog.version).toBe('1.0.0');
     expect(physicsCatalog.sectionOrder).toEqual(['A', 'B']);
     for (const lab of [bridgeLab, potLab]) {
@@ -1743,9 +1743,9 @@ describe('10. Catalog and index parity', () => {
       expect(row?.status).toBe('live');
     }
     const physicsRows = syllabusIndex.labs.filter((entry) => entry.subject === 'physics');
-    expect(physicsRows).toHaveLength(26);
+    expect(physicsRows).toHaveLength(19);
     const physicsSubject = syllabusIndex.subjects.find((entry) => entry.subject === 'physics');
-    expect(physicsSubject?.labCount).toBe(26);
+    expect(physicsSubject?.labCount).toBe(19);
     expect(physicsSubject?.labCount).toBe(physicsRows.length);
     const flagship = syllabusIndex.labs.find((entry) => entry.id === 'phy-a-01-vernier-callipers');
     expect(flagship?.status).toBe('live');

@@ -26,9 +26,9 @@ export function revealVisible(submitted: boolean): boolean {
 
 /**
  * Graduated-instrument kinds whose magnifier stays usable in Exam Test: the optical scale is
- * the instrument's own face (tick numerals only, never an auto-computed readout).
+ * the instrument's own face, never an auto-computed answer.
  */
-export const OPTICAL_LOUPE_KINDS: readonly LabObjectKind[] = ['burette'];
+export const OPTICAL_LOUPE_KINDS: readonly LabObjectKind[] = ['burette', 'thermometer'];
 
 export function opticalLoupeKind(kind: LabObjectKind): boolean {
   return OPTICAL_LOUPE_KINDS.includes(kind);

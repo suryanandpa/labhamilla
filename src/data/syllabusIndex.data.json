@@ -64,7 +64,7 @@
     "A",
     "B"
    ],
-   "labCount": 26
+   "labCount": 19
   },
   {
    "subject": "chemistry",
@@ -315,62 +315,12 @@
    "shortDescription": "Find the acceleration due to gravity by plotting the length L against the square of the period T²."
   },
   {
-   "id": "phy-a-07-resonance-column",
-   "subject": "physics",
-   "section": "A",
-   "marks": 18,
-   "status": "shell-ready",
-   "apparatusId": "app-acoustic-rig",
-   "title": "Resonance Column — Velocity of Sound",
-   "shortDescription": "Find the velocity of sound in air using a resonance column and compare the frequencies of two tuning forks."
-  },
-  {
-   "id": "phy-a-08-sonometer",
-   "subject": "physics",
-   "section": "A",
-   "marks": 18,
-   "status": "shell-ready",
-   "apparatusId": "app-acoustic-rig",
-   "title": "Sonometer — Unknown Frequency & Tension–Length",
-   "shortDescription": "Determine the frequency of an unknown tuning fork and verify the law of tension and the law of length using a sonometer."
-  },
-  {
-   "id": "phy-a-09-capillary-rise",
-   "subject": "physics",
-   "section": "A",
-   "marks": 18,
-   "status": "shell-ready",
-   "apparatusId": "app-thermal-fluid-rig",
-   "title": "Capillary Rise — Surface Tension of Water",
-   "shortDescription": "Measure the capillary rise of water in a tube and calculate its surface tension using the rise method."
-  },
-  {
-   "id": "phy-a-10-viscosity",
-   "subject": "physics",
-   "section": "A",
-   "marks": 18,
-   "status": "shell-ready",
-   "apparatusId": "app-thermal-fluid-rig",
-   "title": "Viscosity — Glass Beads in Castor Oil",
-   "shortDescription": "Measure the terminal velocity of glass beads falling through castor oil and find the coefficient of viscosity."
-  },
-  {
-   "id": "phy-a-11-specific-heat",
-   "subject": "physics",
-   "section": "A",
-   "marks": 18,
-   "status": "shell-ready",
-   "apparatusId": "app-thermal-fluid-rig",
-   "title": "Specific Heat — Method of Mixtures",
-   "shortDescription": "Determine the specific heat capacity of a given solid using a calorimeter by the method of mixtures."
-  },
-  {
    "id": "phy-a-12-rate-of-cooling",
    "subject": "physics",
    "section": "A",
    "marks": 18,
-   "status": "shell-ready",
-   "apparatusId": "app-thermal-fluid-rig",
+   "status": "live",
+   "apparatusId": "app-lab-table",
    "title": "Rate of Cooling — Newton's Law of Cooling",
    "shortDescription": "Verify Newton's law of cooling by measuring the rate of fall of temperature of hot water above the surroundings."
   },
@@ -475,16 +425,6 @@
    "shortDescription": "Plot the angle of deviation against the angle of incidence for a prism and find its refractive index at minimum deviation."
   },
   {
-   "id": "phy-b-09-travelling-microscope",
-   "subject": "physics",
-   "section": "B",
-   "marks": 18,
-   "status": "shell-ready",
-   "apparatusId": "app-optical-bench",
-   "title": "Travelling Microscope — Refractive Index of a Glass Slab",
-   "shortDescription": "Measure the real and apparent thickness of a glass slab with a travelling microscope and find its refractive index."
-  },
-  {
    "id": "phy-b-10-liquid-lens",
    "subject": "physics",
    "section": "B",
@@ -503,16 +443,6 @@
    "apparatusId": "app-circuit-bench",
    "title": "Diode & Zener Diode Characteristics",
    "shortDescription": "Draw the forward and reverse characteristics of a p-n junction diode and observe the Zener breakdown region."
-  },
-  {
-   "id": "phy-b-12-sonometer-ac",
-   "subject": "physics",
-   "section": "B",
-   "marks": 18,
-   "status": "shell-ready",
-   "apparatusId": "app-acoustic-rig",
-   "title": "Sonometer — Frequency of AC Mains",
-   "shortDescription": "Determine the frequency of the AC mains using a sonometer and a horse-shoe electromagnet."
   },
   {
    "id": "che-01-kmno4-oxalic-titration",

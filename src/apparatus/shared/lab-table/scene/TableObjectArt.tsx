@@ -10,7 +10,7 @@
 import { memo } from 'react';
 import { MeniscusFill } from '../../MeniscusFill';
 import { APPARATUS_TOKENS as T } from '../../tokens';
-import type { LabObject } from '../objectModel';
+import { readingOf, type LabObject } from '../objectModel';
 import type { ReactionGlyph } from '../reactionTables';
 
 const INK = T.ink;
@@ -392,6 +392,169 @@ function PipetteArt(props: { object: LabObject }) {
   );
 }
 
+function CalorimeterArt(props: { object: LabObject }) {
+  const { object } = props;
+  const contents = object.contents;
+  const ratio =
+    contents.kind === 'solution' ? clampNumber(contents.volumeMl / 120, 0, 1) : 0;
+  const tint = contents.kind === 'solution' ? contents.tintHex ?? T.liquidPale : T.liquidPale;
+  const bodyTop = 30;
+  const bodyBottom = 84;
+  const surfaceY = bodyBottom - ratio * (bodyBottom - bodyTop);
+  return (
+    <g>
+      {/* hard comic shadow */}
+      <ellipse cx="54" cy="88" rx="32" ry="7" fill={INK} />
+      {/* two side handles */}
+      <path
+        d="M18 44 Q6 44 6 56 Q6 68 18 68"
+        fill="none"
+        stroke={INK}
+        strokeWidth={OUTLINE}
+        strokeLinecap="round"
+      />
+      <path
+        d="M82 44 Q94 44 94 56 Q94 68 82 68"
+        fill="none"
+        stroke={INK}
+        strokeWidth={OUTLINE}
+        strokeLinecap="round"
+      />
+      <path d="M18 46 Q9 46 9 56 Q9 66 18 66" fill="none" stroke={T.brass} strokeWidth={2.4} strokeLinecap="round" />
+      <path d="M82 46 Q91 46 91 56 Q91 66 82 66" fill="none" stroke={T.brass} strokeWidth={2.4} strokeLinecap="round" />
+      {/* cylindrical metal body */}
+      <rect
+        x="18"
+        y={bodyTop}
+        width="64"
+        height={bodyBottom - bodyTop}
+        rx="10"
+        fill={T.brass}
+        stroke={INK}
+        strokeWidth={OUTLINE}
+      />
+      <rect x="18" y="52" width="64" height="14" fill={T.metalDeep} opacity={0.35} />
+      {contents.kind === 'solution' && ratio > 0 ? (
+        <rect
+          x="22"
+          y={surfaceY}
+          width="56"
+          height={Math.max(0, bodyBottom - 4 - surfaceY)}
+          rx="6"
+          fill={tint}
+          stroke={INK}
+          strokeWidth={2}
+        />
+      ) : null}
+      <path d="M25 36 L25 74" stroke={T.card} strokeWidth={3} strokeLinecap="round" opacity={0.55} />
+      {/* thick rim with the lid plate baked on */}
+      <ellipse cx="50" cy={bodyTop} rx="32" ry="8" fill={T.metalDeep} stroke={INK} strokeWidth={OUTLINE} />
+      <rect x="26" y="14" width="48" height="14" rx="5" fill={T.accentDeep} stroke={INK} strokeWidth={OUTLINE} />
+      {/* glass stirrer stub */}
+      <rect x="56" y="4" width="7" height="30" rx="3" fill={T.glassTint} stroke={INK} strokeWidth={2.4} />
+      {object.hot ? (
+        <g stroke={T.accent} strokeWidth={2.4} strokeLinecap="round" fill="none" opacity={0.9}>
+          <path d="M34 10 Q30 2 34 -4" />
+          <path d="M42 10 Q38 2 42 -4" />
+        </g>
+      ) : null}
+    </g>
+  );
+}
+
+function ThermometerArt(props: { object: LabObject }) {
+  const { object } = props;
+  const reading = clampNumber(readingOf(object), 0, 100);
+  const columnTop = 14;
+  const columnBottom = 76;
+  const height = columnBottom - columnTop;
+  const fillHeight = (reading / 100) * height;
+  const levelY = columnBottom - fillHeight;
+  const ticks = Array.from({ length: 9 }, (_, index) => ({
+    y: 18 + index * 7,
+    major: index % 2 === 0,
+  }));
+  return (
+    <g>
+      {/* warm backing plate */}
+      <rect
+        x="28"
+        y="4"
+        width="52"
+        height="94"
+        rx="10"
+        fill={T.metalChampagne}
+        stroke={INK}
+        strokeWidth={OUTLINE}
+      />
+      {/* glass stem */}
+      <rect x="42" y="10" width="18" height="70" rx="9" fill={T.glassTint} stroke={INK} strokeWidth={2.6} />
+      {/* mercury column */}
+      {fillHeight > 0 ? (
+        <rect x="46" y={levelY} width="10" height={fillHeight} rx="4" fill={T.alert} />
+      ) : null}
+      {/* bulb */}
+      <circle cx="51" cy="84" r="10" fill={T.alert} stroke={INK} strokeWidth={2.6} />
+      <path d="M47 80 Q48 78 50 78" stroke={T.card} strokeWidth="2" strokeLinecap="round" fill="none" />
+      {/* warm tick marks (ink only, no numerals in the table art) */}
+      <g stroke={INK} strokeWidth={1.8} strokeLinecap="round">
+        {ticks.map((tick) => (
+          <line
+            key={'thermo-tick-' + tick.y}
+            x1="61"
+            y1={tick.y}
+            x2={tick.major ? 71 : 66}
+            y2={tick.y}
+          />
+        ))}
+      </g>
+    </g>
+  );
+}
+
+function StopclockArt(props: { object: LabObject }) {
+  const { object } = props;
+  const reading = clampNumber(readingOf(object), 0, 6);
+  const handAngle = (reading / 6) * 360;
+  const ticks = Array.from({ length: 12 }, (_, index) => index * 30);
+  return (
+    <g>
+      {/* hard comic shadow */}
+      <circle cx="54" cy="56" r="38" fill={INK} />
+      {/* crown button */}
+      <rect x="44" y="4" width="16" height="13" rx="4" fill={T.metalChampagne} stroke={INK} strokeWidth={2.6} />
+      {/* warm metal ring */}
+      <circle cx="50" cy="52" r="36" fill={T.metalChampagne} stroke={INK} strokeWidth={OUTLINE} />
+      {/* cream dial face */}
+      <circle cx="50" cy="52" r="27" fill={T.card} stroke={INK} strokeWidth={2.4} />
+      {/* minute ticks */}
+      <g stroke={INK} strokeLinecap="round">
+        {ticks.map((deg) => {
+          const rad = (deg * Math.PI) / 180;
+          const inner = deg % 90 === 0 ? 19 : 22;
+          const sin = Math.sin(rad);
+          const cos = Math.cos(rad);
+          return (
+            <line
+              key={'stopclock-tick-' + deg}
+              x1={50 + sin * inner}
+              y1={52 - cos * inner}
+              x2={50 + sin * 25}
+              y2={52 - cos * 25}
+              strokeWidth={deg % 90 === 0 ? 2.4 : 1.6}
+            />
+          );
+        })}
+      </g>
+      {/* one hand driven by the instrument display value (0..6 -> 0..360 degrees) */}
+      <g transform={'rotate(' + handAngle + ' 50 52)'}>
+        <line x1="50" y1="52" x2="50" y2="31" stroke={T.accentDeep} strokeWidth="4" strokeLinecap="round" />
+      </g>
+      <circle cx="50" cy="52" r="4" fill={T.accentDeep} stroke={INK} strokeWidth={2} />
+    </g>
+  );
+}
+
 /**
  * Memoised object art. Props are the object identity plus its layout cell, so a pointer
  * frame that only moves the carry chip never re-renders the whole bench.
@@ -445,6 +608,15 @@ export const TableObjectArt = memo(function TableObjectArt(props: TableObjectArt
       break;
     case 'pipette':
       art = <PipetteArt object={object} />;
+      break;
+    case 'calorimeter':
+      art = <CalorimeterArt object={object} />;
+      break;
+    case 'thermometer':
+      art = <ThermometerArt object={object} />;
+      break;
+    case 'stopclock':
+      art = <StopclockArt object={object} />;
       break;
   }
 
@@ -582,6 +754,143 @@ export const BuretteGauge = memo(function BuretteGauge({
             style={{ fontFamily: T.tickFont, fontVariantNumeric: 'tabular-nums' }}
           >
             {(reading / 100).toFixed(2) + ' mL'}
+          </text>
+        </g>
+      ) : null}
+    </g>
+  );
+});
+
+/**
+ * Magnified thermometer scale for a direct-reading instrument (100 x 100 local box). The
+ * reading sits at the centre; half-degree ticks and every-two-degree labels fill a
+ * +/-6 degree window. The optional chip shows the numeric readout when `showReadout`.
+ */
+export const ThermometerGauge = memo(function ThermometerGauge({
+  object,
+  showReadout,
+}: {
+  object: LabObject;
+  showReadout: boolean;
+}) {
+  const reading = clampNumber(readingOf(object), -40, 160);
+  const colX = 18;
+  const colW = 22;
+  const colTop = 8;
+  const colBottom = 92;
+  const centreY = 50;
+  const pxPerDegree = 6.4;
+  const halfSpanDegrees = 6;
+  const ticks: Array<{ tenths: number; y: number; major: boolean; label: string | null }> = [];
+  const firstTenths = Math.ceil(((reading - halfSpanDegrees) * 10) / 5) * 5;
+  const lastTenths = Math.floor(((reading + halfSpanDegrees) * 10) / 5) * 5;
+  for (let tenths = firstTenths; tenths <= lastTenths; tenths += 5) {
+    const value = tenths / 10;
+    const y = centreY - (value - reading) * pxPerDegree;
+    if (y < colTop || y > colBottom) continue;
+    const major = tenths % 10 === 0;
+    const label = tenths % 20 === 0 ? String(Math.round(value)) : null;
+    ticks.push({ tenths, y, major, label });
+  }
+  return (
+    <g data-thermometer-gauge="true">
+      <rect x={colX} y={colTop} width={colW} height={colBottom - colTop} rx="5" fill={T.glassTint} />
+      <rect
+        x={colX + 3}
+        y={centreY}
+        width={colW - 6}
+        height={colBottom - 3 - centreY}
+        rx="3"
+        fill={T.alert}
+      />
+      <line x1={colX} y1={colTop - 1} x2={colX} y2={colBottom + 1} stroke={INK} strokeWidth={3} strokeLinecap="round" />
+      <line
+        x1={colX + colW}
+        y1={colTop - 1}
+        x2={colX + colW}
+        y2={colBottom + 1}
+        stroke={INK}
+        strokeWidth={3}
+        strokeLinecap="round"
+      />
+      <rect
+        x={colX}
+        y={colTop}
+        width={colW}
+        height={colBottom - colTop}
+        rx="5"
+        fill="none"
+        stroke={INK}
+        strokeWidth={3}
+      />
+      <line
+        x1={colX}
+        y1={centreY}
+        x2={colX + colW}
+        y2={centreY}
+        stroke={T.accentDeep}
+        strokeWidth={1.4}
+        strokeDasharray="3 2"
+      />
+      {ticks.map((tick) => (
+        <line
+          key={'thermo-gauge-tick-' + tick.tenths}
+          x1={colX + colW}
+          y1={tick.y}
+          x2={colX + colW + (tick.major ? 12 : 6)}
+          y2={tick.y}
+          stroke={INK}
+          strokeWidth={tick.major ? 1.6 : 1}
+          strokeLinecap="round"
+        />
+      ))}
+      {ticks.map((tick) =>
+        tick.label !== null ? (
+          <text
+            key={'thermo-gauge-label-' + tick.tenths}
+            x={colX + colW + 14}
+            y={tick.y + 1.6}
+            textAnchor="start"
+            fill={INK}
+            fontSize="4.6"
+            fontWeight="700"
+            style={{ fontFamily: T.tickFont, fontVariantNumeric: 'tabular-nums' }}
+          >
+            {tick.label}
+          </text>
+        ) : null,
+      )}
+      <path
+        d={
+          'M ' +
+          (colX - 3) +
+          ' ' +
+          (centreY - 4) +
+          ' l -3 4 l 3 4 M ' +
+          (colX - 3) +
+          ' ' +
+          (centreY + 4) +
+          ' l -3 -4 l 3 -4'
+        }
+        fill="none"
+        stroke={T.accentDeep}
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      {showReadout ? (
+        <g data-gauge-readout="true">
+          <rect x="17" y="1.5" width="66" height="13" rx="5" fill={T.cream} stroke={INK} strokeWidth="1.6" />
+          <text
+            x="50"
+            y="10.6"
+            textAnchor="middle"
+            fill={INK}
+            fontSize="6.6"
+            fontWeight="700"
+            style={{ fontFamily: T.tickFont, fontVariantNumeric: 'tabular-nums' }}
+          >
+            {reading.toFixed(1) + ' °C'}
           </text>
         </g>
       ) : null}

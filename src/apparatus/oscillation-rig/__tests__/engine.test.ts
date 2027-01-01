@@ -1468,7 +1468,7 @@ describe('13. Catalog and index parity + zero-blue and raw-source audit', () => 
     }
   });
 
-  it('keeps phy-a-07 shell-ready and byte-pinned, leaves the rubric untouched and takes physics to 16 live rows', () => {
+  it('ships no acoustic rows in the trimmed physics catalog, leaves the rubric untouched and takes physics to 16 live rows', () => {
     expect(physicsCatalog.rubric.totalMarks).toBe(40);
     expect(physicsCatalog.rubric.recordMarks).toBe(4);
     expect(physicsCatalog.rubric.vivaMarks).toBeNull();
@@ -1487,13 +1487,10 @@ describe('13. Catalog and index parity + zero-blue and raw-source audit', () => 
     }
     expect(physicsCatalog.rubric.rules).toHaveLength(4);
 
-    const anchor = physicsCatalog.labs.find((lab) => lab.id === 'phy-a-07-resonance-column');
-    expect(anchor?.status).toBe('shell-ready');
-    expect(anchor?.apparatusId).toBe('app-acoustic-rig');
-    expect(anchor?.shortDescription).toBe(
-      'Find the velocity of sound in air using a resonance column and compare the frequencies of two tuning forks.',
-    );
-    expect(Object.keys(anchor ?? {})).toHaveLength(14);
+    expect(physicsCatalog.labs.find((lab) => lab.id === 'phy-a-07-resonance-column')).toBeUndefined();
+    expect(physicsCatalog.labs.find((lab) => lab.id === 'phy-a-08-sonometer')).toBeUndefined();
+    expect(syllabusIndex.labs.find((row) => row.id === 'phy-a-07-resonance-column')).toBeUndefined();
+    expect(syllabusIndex.labs.find((row) => row.id === 'phy-a-08-sonometer')).toBeUndefined();
 
     for (const id of ['phy-a-05-helical-spring', 'phy-a-06-simple-pendulum']) {
       const row = syllabusIndex.labs.find((entry) => entry.id === id);
@@ -1501,11 +1498,11 @@ describe('13. Catalog and index parity + zero-blue and raw-source audit', () => 
       expect(row?.marks).toBe(18);
       expect(row?.apparatusId).toBe('app-oscillation-rig');
     }
-    expect(syllabusIndex.labs.filter((entry) => entry.subject === 'physics')).toHaveLength(26);
-    expect(syllabusIndex.subjects.find((entry) => entry.subject === 'physics')?.labCount).toBe(26);
+    expect(syllabusIndex.labs.filter((entry) => entry.subject === 'physics')).toHaveLength(19);
+    expect(syllabusIndex.subjects.find((entry) => entry.subject === 'physics')?.labCount).toBe(19);
     expect(
       syllabusIndex.labs.filter((entry) => entry.subject === 'physics' && entry.status === 'live'),
-    ).toHaveLength(18);
+    ).toHaveLength(19);
     // Other subjects stay untouched.
     expect(
       syllabusIndex.labs.filter((entry) => entry.subject === 'chemistry' && entry.status === 'live'),

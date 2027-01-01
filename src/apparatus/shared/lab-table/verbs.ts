@@ -197,6 +197,9 @@ const CARRY_GUIDANCE: Readonly<Record<LabObjectKind, string>> = {
   'burette': 'The burette is clamped — use the stopcock pad to run it.',
   'conical-flask': 'The flask sits on the tile — swirl or log a trial from the bench.',
   'pipette': 'Tap the given solution bottle to fill it, or the flask to deliver.',
+  'calorimeter': 'Tap a bottle to fill it, or leave it resting on the bench.',
+  'thermometer': 'Tap the thermometer to read its scale.',
+  'stopclock': 'Tap the stopclock to advance its reading.',
 };
 
 /** Held-object guidance: one neutral line per object kind (never identity, never chemistry). */

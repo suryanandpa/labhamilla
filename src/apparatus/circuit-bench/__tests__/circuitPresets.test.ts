@@ -1300,7 +1300,7 @@ describe('9. Viva pools and seeded option orders', () => {
 
 describe('10. Catalog + index parity', () => {
   it('flips both rows live with the verified DHSE metadata', () => {
-    expect(physicsCatalog.labs).toHaveLength(26);
+    expect(physicsCatalog.labs).toHaveLength(19);
     expect(physicsCatalog.version).toBe('1.0.0');
 
     const galv = physicsCatalog.labs.find((entry) => entry.id === 'phy-b-04-galvanometer');
@@ -1489,10 +1489,10 @@ describe('10. Catalog + index parity', () => {
     expect(diodeRow?.marks).toBe(18);
 
     const physicsRows = syllabusIndex.labs.filter((entry) => entry.subject === 'physics');
-    expect(physicsRows).toHaveLength(26);
+    expect(physicsRows).toHaveLength(19);
     const physicsSubject = syllabusIndex.subjects.find((entry) => entry.subject === 'physics');
-    expect(physicsSubject?.labCount).toBe(26);
-    expect(syllabusIndex.labs.filter((entry) => entry.subject === 'physics' && entry.status === 'live')).toHaveLength(18);
+    expect(physicsSubject?.labCount).toBe(19);
+    expect(syllabusIndex.labs.filter((entry) => entry.subject === 'physics' && entry.status === 'live')).toHaveLength(19);
   });
 });
 

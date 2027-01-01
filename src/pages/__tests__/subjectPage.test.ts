@@ -32,7 +32,7 @@ function detailsSlice(html: string): string {
 describe('SubjectPage simplified hero', () => {
   it('renders only badge, title and one tight factual one-liner', () => {
     const html = renderSubject('physics');
-    expect(html).toContain('40 marks · 26 practicals');
+    expect(html).toContain('40 marks · 19 practicals');
     expect(html).not.toContain('Measure, verify and graph');
     expect(html).not.toContain('The DHSE Physics practical examination has two experiments');
     expect(html).not.toContain('Scheme marks');

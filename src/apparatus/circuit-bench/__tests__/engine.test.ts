@@ -617,7 +617,7 @@ describe('7. Viva pool and seeded shuffles', () => {
 
 describe('8. Catalog, index & registry parity', () => {
   it('flips phy-b-01-ohms-law live with the complete DHSE content', () => {
-    expect(physicsCatalog.labs).toHaveLength(26);
+    expect(physicsCatalog.labs).toHaveLength(19);
     expect(physicsCatalog.version).toBe('1.0.0');
 
     const lab = physicsCatalog.labs.find((entry) => entry.id === 'phy-b-01-ohms-law');
@@ -707,9 +707,9 @@ describe('8. Catalog, index & registry parity', () => {
     expect(row?.section).toBe('B');
     expect(row?.apparatusId).toBe('app-circuit-bench');
     const physicsRows = syllabusIndex.labs.filter((entry) => entry.subject === 'physics');
-    expect(physicsRows).toHaveLength(26);
+    expect(physicsRows).toHaveLength(19);
     const physicsSubject = syllabusIndex.subjects.find((entry) => entry.subject === 'physics');
-    expect(physicsSubject?.labCount).toBe(26);
+    expect(physicsSubject?.labCount).toBe(19);
     expect(physicsSubject?.labCount).toBe(physicsRows.length);
     const flagship = syllabusIndex.labs.find((entry) => entry.id === 'phy-a-01-vernier-callipers');
     expect(flagship?.status).toBe('live');

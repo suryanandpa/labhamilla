@@ -15,6 +15,7 @@ import {
   isVessel,
   normaliseContents,
   objectById,
+  readingOf,
   reagentIdOf,
   updateObject,
   withContents,
@@ -61,7 +62,12 @@ import {
   outcomeVisible,
   revealVisible,
 } from '../lab-table/examGuard';
-import { BuretteGauge, buretteReadingHundredths } from '../lab-table/scene/TableObjectArt';
+import {
+  BuretteGauge,
+  TableObjectArt,
+  ThermometerGauge,
+  buretteReadingHundredths,
+} from '../lab-table/scene/TableObjectArt';
 import {
   BEAT_FRAME_MS,
   CLOSE_UP_EASE_CURVE,
@@ -202,8 +208,8 @@ function buildIncremental(seed: number, steps: number): TableObjectSet {
 describe('1. Lab-table object model', () => {
   it('creates objects with finite, serialisable values and a closed kind union', () => {
     const set = baseSet();
-    expect(LAB_OBJECT_KINDS).toHaveLength(15);
-    expect(new Set(LAB_OBJECT_KINDS).size).toBe(15);
+    expect(LAB_OBJECT_KINDS).toHaveLength(18);
+    expect(new Set(LAB_OBJECT_KINDS).size).toBe(18);
     for (const obj of set.objects) {
       expect(LAB_OBJECT_KINDS).toContain(obj.kind);
       expect(JSON.parse(JSON.stringify(obj))).toEqual(obj);
@@ -1043,8 +1049,8 @@ function buretteWith(
 
 describe('8. Glassware kinds, gauge and optical loupe seam', () => {
   it('adds the three glassware kinds with unique ids and neutral guidance lines', () => {
-    expect(LAB_OBJECT_KINDS).toHaveLength(15);
-    expect(new Set(LAB_OBJECT_KINDS).size).toBe(15);
+    expect(LAB_OBJECT_KINDS).toHaveLength(18);
+    expect(new Set(LAB_OBJECT_KINDS).size).toBe(18);
     for (const kind of ['burette', 'conical-flask', 'pipette'] as const) {
       expect(LAB_OBJECT_KINDS).toContain(kind);
       const line = carryGuidanceFor(kind);
@@ -1134,9 +1140,9 @@ describe('8. Glassware kinds, gauge and optical loupe seam', () => {
   });
 
   it('keeps the optical loupe seam scoped to the graduated instrument', () => {
-    expect(OPTICAL_LOUPE_KINDS).toEqual(['burette']);
+    expect(OPTICAL_LOUPE_KINDS).toEqual(['burette', 'thermometer']);
     for (const kind of LAB_OBJECT_KINDS) {
-      expect(opticalLoupeKind(kind), kind).toBe(kind === 'burette');
+      expect(opticalLoupeKind(kind), kind).toBe(kind === 'burette' || kind === 'thermometer');
     }
     expect(listLabTableGuardSweep()).toEqual([
       '#lt-scene',
@@ -1226,6 +1232,226 @@ describe('8. Glassware kinds, gauge and optical loupe seam', () => {
     }
     const meniscus: LabContents = { kind: 'solution', reagents: [], volumeMl: 1, meniscus: 'upper' };
     expect(meniscus.kind).toBe('solution');
+  });
+});
+
+/* ================================ group 9 ================================= */
+
+describe('9. Calorimeter instruments, optional reading and thermometer gauge', () => {
+  it('adds the three instrument kinds with neutral guidance, vessel rules and the optical seam', () => {
+    expect(LAB_OBJECT_KINDS).toHaveLength(18);
+    expect(new Set(LAB_OBJECT_KINDS).size).toBe(18);
+    const identityRe = /copper|zinc|lead|barium|calcium|magnesium|sodium/i;
+    for (const kind of ['calorimeter', 'thermometer', 'stopclock'] as const) {
+      expect(LAB_OBJECT_KINDS).toContain(kind);
+      const line = carryGuidanceFor(kind);
+      expect(typeof line, kind).toBe('string');
+      expect(line.length, kind).toBeGreaterThan(0);
+      expect(line.length, kind).toBeLessThanOrEqual(90);
+      expect(line.endsWith('.'), kind).toBe(true);
+      expect(/^[\x20-\x7E\u2014]+$/.test(line), kind).toBe(true);
+      expect(CHEMISTRY_WORDS.test(line), kind).toBe(false);
+      expect(identityRe.test(line), kind).toBe(false);
+    }
+    const make = (kind: LabObject['kind'], id: string) =>
+      createLabObject({ id, kind, label: id, slotId: 's' });
+    const bottle = make('reagent-bottle', 'bottle');
+    const wash = make('wash-bottle', 'wash');
+    const salt = make('salt-container', 'salt');
+    const tube = make('test-tube', 'tube');
+    const beaker = make('beaker', 'beaker');
+    const burner = createLabObject({
+      id: 'burner',
+      kind: 'burner',
+      label: 'burner',
+      slotId: 's',
+      lit: true,
+    });
+    const rod = make('glass-rod', 'rod');
+    const flask = make('conical-flask', 'flask');
+    const pipette = make('pipette', 'pipette');
+    const calorimeter = make('calorimeter', 'calorimeter');
+    const thermometer = make('thermometer', 'thermometer');
+    const stopclock = make('stopclock', 'stopclock');
+
+    expect(isVessel(calorimeter)).toBe(true);
+    expect(isHeatable(calorimeter)).toBe(true);
+    expect(isVessel(thermometer)).toBe(false);
+    expect(isVessel(stopclock)).toBe(false);
+    expect(isHeatable(thermometer)).toBe(false);
+    expect(resolvePairVerb(bottle, calorimeter)).toBe('pour');
+    expect(resolvePairVerb(rod, calorimeter)).toBe('stir');
+    expect(resolvePairVerb(burner, calorimeter)).toBe('heat');
+    /* Existing pairs stay exactly as shipped. */
+    expect(resolvePairVerb(bottle, tube)).toBe('pour');
+    expect(resolvePairVerb(wash, beaker)).toBe('pour');
+    expect(resolvePairVerb(salt, tube)).toBe('scoop');
+    expect(resolvePairVerb(burner, tube)).toBe('heat');
+    expect(resolvePairVerb(rod, bottle)).toBe('dip');
+    expect(resolvePairVerb(rod, tube)).toBe('stir');
+    expect(resolvePairVerb(bottle, flask)).toBe('pour');
+    expect(resolvePairVerb(pipette, flask)).toBe('pour');
+    expect(resolvePairVerb(pipette, bottle)).toBe('dip');
+    expect(resolvePairVerb(thermometer, calorimeter)).toBeNull();
+    expect(resolvePairVerb(stopclock, calorimeter)).toBeNull();
+    expect(OPTICAL_LOUPE_KINDS).toEqual(['burette', 'thermometer']);
+  });
+
+  it('carries an optional finite instrument reading that round-trips and defaults to zero', () => {
+    const withReading = createLabObject({
+      id: 'thermometer',
+      kind: 'thermometer',
+      label: 'Thermometer',
+      slotId: 'bench-thermometer',
+      reading: 78.3,
+    });
+    expect(withReading.reading).toBe(78.3);
+    expect(readingOf(withReading)).toBe(78.3);
+    expect(JSON.parse(JSON.stringify(withReading))).toEqual(withReading);
+
+    const plain = createLabObject({ id: 'plain', kind: 'thermometer', label: 'T', slotId: 's' });
+    expect('reading' in plain).toBe(false);
+    expect(Object.keys(plain)).toEqual([
+      'id',
+      'kind',
+      'label',
+      'slotId',
+      'contents',
+      'capped',
+      'hot',
+      'used',
+      'lit',
+    ]);
+    expect(readingOf(plain)).toBe(0);
+    expect(readingOf(null)).toBe(0);
+    expect(readingOf(undefined)).toBe(0);
+
+    for (const bad of [Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY]) {
+      const dropped = createLabObject({
+        id: 'bad',
+        kind: 'stopclock',
+        label: 'S',
+        slotId: 's',
+        reading: bad,
+      });
+      expect('reading' in dropped).toBe(false);
+      expect(readingOf({ ...dropped, reading: bad } as LabObject)).toBe(0);
+    }
+
+    const set = createTableObjectSet([withReading]);
+    const kept = updateObject(set, 'thermometer', { hot: true });
+    expect(objectById(kept, 'thermometer')?.reading).toBe(78.3);
+    const replaced = updateObject(set, 'thermometer', { reading: 42.5 });
+    expect(objectById(replaced, 'thermometer')?.reading).toBe(42.5);
+    const cleared = updateObject(set, 'thermometer', { reading: Number.NaN });
+    expect('reading' in (objectById(cleared, 'thermometer') ?? {})).toBe(false);
+  });
+
+  it('renders the thermometer gauge under SSR with the readout chip only when asked', () => {
+    const thermometer = createLabObject({
+      id: 'thermometer',
+      kind: 'thermometer',
+      label: 'Thermometer',
+      slotId: 'bench-thermometer',
+      reading: 78.3,
+    });
+    const withReadout = renderToStaticMarkup(
+      createElement(ThermometerGauge, { object: thermometer, showReadout: true }),
+    );
+    expect(withReadout).toContain('data-thermometer-gauge="true"');
+    expect(withReadout).toContain('data-gauge-readout="true"');
+    expect(withReadout).toContain('78.3 °C');
+    expect(withReadout).toMatch(/<text[^>]*>7[0-9]<\/text>/);
+
+    const scaleOnly = renderToStaticMarkup(
+      createElement(ThermometerGauge, { object: thermometer, showReadout: false }),
+    );
+    expect(scaleOnly.includes('°C')).toBe(false);
+    expect(scaleOnly.includes('78.3')).toBe(false);
+    expect(scaleOnly).not.toContain('data-gauge-readout');
+    expect(scaleOnly).toMatch(/<text[^>]*>7[0-9]<\/text>/);
+
+    for (const markup of [withReadout, scaleOnly]) {
+      const hexes = markup.match(/#[0-9a-fA-F]{6}\b/g) ?? [];
+      for (const hex of hexes) expect(isBlueDominantHex(hex), hex).toBe(false);
+    }
+
+    const nanObject = { ...thermometer, reading: Number.NaN } as LabObject;
+    const nanMarkup = renderToStaticMarkup(
+      createElement(ThermometerGauge, { object: nanObject, showReadout: true }),
+    );
+    expect(nanMarkup).toContain('0.0 °C');
+    const emptyMarkup = renderToStaticMarkup(
+      createElement(ThermometerGauge, {
+        object: createLabObject({ id: 'e', kind: 'thermometer', label: 'T', slotId: 's' }),
+        showReadout: false,
+      }),
+    );
+    expect(emptyMarkup).toContain('data-thermometer-gauge="true"');
+  });
+
+  it('renders the three instrument arts under SSR with warm colours only', () => {
+    const makeArt = (kind: LabObject['kind'], extra: Partial<LabObject> = {}) =>
+      createLabObject({ id: kind, kind, label: kind, slotId: 'bench', ...extra });
+    const cases: LabObject[] = [
+      makeArt('calorimeter'),
+      makeArt('calorimeter', {
+        contents: {
+          kind: 'solution',
+          reagents: ['hot-water'],
+          volumeMl: 80,
+          tintHex: '#FFB877',
+        },
+        hot: true,
+      }),
+      makeArt('thermometer', { reading: 82 }),
+      makeArt('stopclock', { reading: 0 }),
+      makeArt('stopclock', { reading: 3 }),
+    ];
+    const markups: string[] = [];
+    for (const object of cases) {
+      const markup = renderToStaticMarkup(
+        createElement(TableObjectArt, { object, x: 0, y: 0, size: 100, artScale: 1 }),
+      );
+      markups.push(markup);
+      expect(markup.length).toBeGreaterThan(50);
+      expect(markup).toContain('data-lt-object-art="' + object.kind + '"');
+      const hexes = markup.match(/#[0-9a-fA-F]{6}\b/g) ?? [];
+      expect(hexes.length).toBeGreaterThan(0);
+      for (const hex of hexes) expect(isBlueDominantHex(hex), hex).toBe(false);
+    }
+    expect(markups[1]).not.toBe(markups[0]);
+    expect(markups[4]).not.toBe(markups[3]);
+  });
+
+  it('keeps the edited kernel modules free of topic words and private references', () => {
+    const privateGovernanceRe = new RegExp('\\b(?:' + 'DEC' + '-\\d+|' + 'TASK' + '-\\d+|' + 'com' + 'ms' + '\\/)');
+    const privateFilesRe = new RegExp('AGEN' + 'TS\\.md|opencode\\.json' + 'c|\\.open' + 'code|scri' + 'pts\\/');
+    const topicRe = /Newton|rate of cooling|\u03b8|experiment/i;
+    const names = [
+      'objectModel.ts',
+      'verbs.ts',
+      'examGuard.ts',
+      'index.ts',
+      'scene/TableObjectArt.tsx',
+      'scene/LabTableScene.tsx',
+    ];
+    const files = Object.entries(RAW_SOURCE);
+    for (const suffix of names) {
+      const entry = files.find(([path]) => path.endsWith(suffix));
+      expect(entry, suffix).toBeDefined();
+      if (!entry) continue;
+      const content = entry[1];
+      expect(CHEMISTRY_WORDS.test(content), suffix).toBe(false);
+      expect(topicRe.test(content), suffix).toBe(false);
+      expect(content.includes(UNSEEDED_RANDOM), suffix).toBe(false);
+      expect(/https?:\/\//.test(content), suffix).toBe(false);
+      expect(privateGovernanceRe.test(content), suffix).toBe(false);
+      expect(privateFilesRe.test(content), suffix).toBe(false);
+      /* "excess" survives only in the pre-existing objectModel comment line. */
+      const excessHits = (content.match(/excess/gi) ?? []).length;
+      expect(excessHits, suffix).toBe(suffix === 'objectModel.ts' ? 1 : 0);
+    }
   });
 });
 

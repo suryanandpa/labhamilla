@@ -2789,7 +2789,7 @@ describe('24. Catalog, index and relabel parity', () => {
     ).toHaveLength(4);
     expect(
       syllabusIndex.labs.filter((entry) => entry.subject === 'physics' && entry.status === 'live'),
-    ).toHaveLength(18);
+    ).toHaveLength(19);
     expect(
       syllabusIndex.labs.filter((entry) => entry.subject === 'botany' && entry.status === 'live'),
     ).toHaveLength(5);

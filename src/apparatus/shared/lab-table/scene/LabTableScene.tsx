@@ -42,7 +42,7 @@ import {
   type TableBreakpoint,
   type TableLayoutEntry,
 } from './geometry';
-import { BuretteGauge, OutcomeGlyph, TableObjectArt } from './TableObjectArt';
+import { BuretteGauge, OutcomeGlyph, TableObjectArt, ThermometerGauge } from './TableObjectArt';
 
 export interface LabTableSceneProps {
   objectSet: TableObjectSet;
@@ -714,7 +714,11 @@ export function LabTableScene(props: LabTableSceneProps) {
                   className="rounded-full border-[3px] border-rim"
                 >
                   <rect x="0" y="0" width="100" height="100" fill={T.elevated} />
-                  <BuretteGauge object={loupeObject} showReadout={!examMode} />
+                  {loupeObject.kind === 'thermometer' ? (
+                    <ThermometerGauge object={loupeObject} showReadout />
+                  ) : (
+                    <BuretteGauge object={loupeObject} showReadout={!examMode} />
+                  )}
                 </svg>
                 <figcaption className="mono-num text-[11px] font-bold text-ink-2">Magnified scale</figcaption>
               </>

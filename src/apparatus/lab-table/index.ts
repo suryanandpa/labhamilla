@@ -12,3 +12,7 @@ export {
   type TitrationGateCardProps,
   type TitrationTablePanelProps,
 } from './TitrationTablePanel';
+export * from './coolingTableLab';
+export * from './coolingTableCoachSteps';
+export { default as CoolingLabTable } from './CoolingLabTable';
+export { CoolingTablePanel, type CoolingTablePanelProps } from './CoolingTablePanel';

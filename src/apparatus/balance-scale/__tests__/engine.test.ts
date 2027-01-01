@@ -1246,7 +1246,7 @@ describe('11. Catalog and index parity + zero-blue and raw-source audit', () => 
   it('flips phy-a-02 live with 18 marks on app-balance-scale and keeps 26 catalog labs', () => {
     expect(lab).toBeDefined();
     if (!lab) return;
-    expect(physicsCatalog.labs).toHaveLength(26);
+    expect(physicsCatalog.labs).toHaveLength(19);
     expect(physicsCatalog.version).toBe('1.0.0');
     expect(physicsCatalog.sectionOrder).toEqual(['A', 'B']);
     expect(lab.subject).toBe('physics');
@@ -1460,12 +1460,12 @@ describe('11. Catalog and index parity + zero-blue and raw-source audit', () => 
     );
 
     const physicsRows = syllabusIndex.labs.filter((entry) => entry.subject === 'physics');
-    expect(physicsRows).toHaveLength(26);
+    expect(physicsRows).toHaveLength(19);
     const physicsSubject = syllabusIndex.subjects.find((entry) => entry.subject === 'physics');
-    expect(physicsSubject?.labCount).toBe(26);
+    expect(physicsSubject?.labCount).toBe(19);
     expect(
       syllabusIndex.labs.filter((entry) => entry.subject === 'physics' && entry.status === 'live'),
-    ).toHaveLength(18);
+    ).toHaveLength(19);
 
     for (const id of ['phy-a-01-vernier-callipers', 'phy-a-13-screw-gauge', 'phy-a-14-spherometer']) {
       const sibling = physicsCatalog.labs.find((entry) => entry.id === id);
@@ -2993,11 +2993,11 @@ describe('24. Preset parity x2, catalog/index parity x2 and audits', () => {
     ]);
 
     // Physics index counts: 26 catalog labs, 18 live rows after this task.
-    expect(syllabusIndex.labs.filter((entry) => entry.subject === 'physics')).toHaveLength(26);
-    expect(syllabusIndex.subjects.find((entry) => entry.subject === 'physics')?.labCount).toBe(26);
+    expect(syllabusIndex.labs.filter((entry) => entry.subject === 'physics')).toHaveLength(19);
+    expect(syllabusIndex.subjects.find((entry) => entry.subject === 'physics')?.labCount).toBe(19);
     expect(
       syllabusIndex.labs.filter((entry) => entry.subject === 'physics' && entry.status === 'live'),
-    ).toHaveLength(18);
+    ).toHaveLength(19);
     for (const id of [
       'phy-a-01-vernier-callipers',
       'phy-a-02-common-balance',

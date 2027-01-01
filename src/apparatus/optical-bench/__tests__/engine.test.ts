@@ -1890,7 +1890,7 @@ describe('12. Catalog + index parity, zero-blue and raw-source audit', () => {
       expect(hasApparatus('app-optical-bench')).toBe(true);
       expect(JSON.stringify(lab)).not.toMatch(MALAYALAM_RE);
     }
-    expect(physicsCatalog.labs).toHaveLength(26);
+    expect(physicsCatalog.labs).toHaveLength(19);
   });
 
   it('pins the observationSchema keys, labels and units verbatim', () => {
@@ -2061,9 +2061,8 @@ describe('12. Catalog + index parity, zero-blue and raw-source audit', () => {
     }
   });
 
-  it('flips the prism live with the completed 17-key shape and leaves the travelling-microscope row byte-identical and shell-ready', () => {
+  it('flips the prism live with the completed 17-key shape and ships no travelling-microscope row in the trimmed catalog', () => {
     const prism = physicsCatalog.labs.find((entry) => entry.id === 'phy-b-08-prism');
-    const tm = physicsCatalog.labs.find((entry) => entry.id === 'phy-b-09-travelling-microscope');
     // prism row: live, 17 keys, completed viva / fault / video shape
     expect(prism?.status).toBe('live');
     expect(Object.keys(prism ?? {})).toHaveLength(17);
@@ -2083,30 +2082,10 @@ describe('12. Catalog + index parity, zero-blue and raw-source audit', () => {
       'phy-b-08-f3',
     ]);
     expect(prism?.videoSlot).toBeNull();
-    // travelling microscope row: untouched shell-ready 14-key object
-    expect(tm?.status).toBe('shell-ready');
-    expect(Object.keys(tm ?? {})).toHaveLength(14);
-    expect(tm?.vivaBank).toBeUndefined();
-    expect(tm?.faultDebugger).toBeUndefined();
-    expect(tm?.videoSlot).toBeUndefined();
-    expect(Object.keys(tm?.recordBlueprint ?? {})).toEqual(['apparatus', 'procedure']);
-    expect(tm?.shortDescription).toBe(
-      'Measure the real and apparent thickness of a glass slab with a travelling microscope and find its refractive index.',
-    );
-    expect(tm?.observationSchema.map((col) => [col.key, col.label, col.unit])).toEqual([
-      ['x1', 'Microscope reading on the mark x₁', 'cm'],
-      ['x2', 'Reading on top of the slab x₂', 'cm'],
-      ['x3', 'Reading on bottom of the slab x₃', 'cm'],
-      ['n', 'Refractive index n', ''],
-    ]);
-    expect(tm?.graphSchema).toBeNull();
+    expect(physicsCatalog.labs.find((entry) => entry.id === 'phy-b-09-travelling-microscope')).toBeUndefined();
+    expect(syllabusIndex.labs.find((entry) => entry.id === 'phy-b-09-travelling-microscope')).toBeUndefined();
     const prismRow = syllabusIndex.labs.find((entry) => entry.id === 'phy-b-08-prism');
-    const tmRow = syllabusIndex.labs.find((entry) => entry.id === 'phy-b-09-travelling-microscope');
     expect(prismRow?.status).toBe('live');
-    expect(tmRow?.status).toBe('shell-ready');
-    expect(tmRow?.shortDescription).toBe(
-      'Measure the real and apparent thickness of a glass slab with a travelling microscope and find its refractive index.',
-    );
   });
 
   it('keeps the physics rubric, section order and version untouched', () => {
@@ -2135,9 +2114,9 @@ describe('12. Catalog + index parity, zero-blue and raw-source audit', () => {
     ]) {
       expect(syllabusIndex.labs.find((entry) => entry.id === id)?.status, id).toBe('live');
     }
-    expect(syllabusIndex.labs.filter((entry) => entry.subject === 'physics')).toHaveLength(26);
-    expect(syllabusIndex.labs.filter((entry) => entry.subject === 'physics' && entry.status === 'live')).toHaveLength(18);
-    expect(syllabusIndex.subjects.find((entry) => entry.subject === 'physics')?.labCount).toBe(26);
+    expect(syllabusIndex.labs.filter((entry) => entry.subject === 'physics')).toHaveLength(19);
+    expect(syllabusIndex.labs.filter((entry) => entry.subject === 'physics' && entry.status === 'live')).toHaveLength(19);
+    expect(syllabusIndex.subjects.find((entry) => entry.subject === 'physics')?.labCount).toBe(19);
   });
 
   it('uses only non-blue six-digit hex literals in every palette', () => {

@@ -423,7 +423,7 @@ describe('viva pool', () => {
 
 describe('catalog, index & registry parity', () => {
   it('adds phy-a-14-spherometer with verified 18-mark rubric and intact index rows', () => {
-    expect(physicsCatalog.labs).toHaveLength(26);
+    expect(physicsCatalog.labs).toHaveLength(19);
     expect(physicsCatalog.version).toBe('1.0.0');
 
     const sp = physicsCatalog.labs.find((lab) => lab.id === 'phy-a-14-spherometer');
@@ -473,9 +473,9 @@ describe('catalog, index & registry parity', () => {
     expect(row?.section).toBe('A');
     expect(row?.apparatusId).toBe('app-spherometer');
     const physicsRows = syllabusIndex.labs.filter((entry) => entry.subject === 'physics');
-    expect(physicsRows).toHaveLength(26);
+    expect(physicsRows).toHaveLength(19);
     const physicsSubject = syllabusIndex.subjects.find((subject) => subject.subject === 'physics');
-    expect(physicsSubject?.labCount).toBe(26);
+    expect(physicsSubject?.labCount).toBe(19);
     expect(physicsSubject?.labCount).toBe(physicsRows.length);
 
     const flagship = syllabusIndex.labs.find((entry) => entry.id === 'phy-a-01-vernier-callipers');

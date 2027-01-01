@@ -478,7 +478,7 @@
       "subject": "physics",
       "section": "A",
       "marks": 18,
-      "status": "shell-ready",
+      "status": "live",
       "apparatusId": "app-oscillation-rig",
       "title": "Helical Spring — Load–Extension & Oscillation",
       "shortDescription": "Find the spring constant from load–extension readings and verify it from the oscillation period.",
@@ -537,25 +537,84 @@
         "analysisHint": "The straight line shows Hooke's law; its slope gives the spring constant k."
       },
       "recordBlueprint": {
+        "aim": "To determine the spring constant of a helical spring by the load–extension method and by the oscillation method, and to compare the two values.",
         "apparatus": [
           "Helical spring with rigid support",
           "Slotted weights with hanger",
           "Metre scale, pointer and stopwatch"
         ],
+        "principle": "Within the elastic limit, the extension of a spring is directly proportional to the load applied (Hooke's law). For small vertical oscillations the time period depends only on the oscillating mass and the spring constant, independent of amplitude.",
+        "formulas": [
+          "F = k x",
+          "k = m g / x",
+          "T = 2π √(m / k)",
+          "k = 4π² m / T²"
+        ],
+        "diagramNote": "Draw the helical spring hanging from the rigid support with the hanger and slotted weights, the vertical metre scale beside it and the horizontal pointer tip; mark the resting pointer position (hanger alone) and show the extension x measured downward from it.",
         "procedure": [
           "Suspend the spring from the rigid support and note the position of the pointer with the hanger alone.",
           "Add loads one by one and record the extension for each load, then unload carefully.",
           "For the oscillation method, pull the load slightly down and time 10 oscillations; repeat for different loads.",
           "Plot load against extension and compute k; also compute k from T² and compare."
-        ]
-      }
+        ],
+        "tabularNote": "Tabulate the load m (g), the extension x (cm), the time for 10 oscillations (s) and the period T (s) for each trial; plot load (g wt) against extension (cm).",
+        "calculation": "From the load–extension graph read the slope in g per cm and convert with g = 9.8 m/s²: k = 0.98 × slope in N/m (equivalently k = mg/x with m in kg and x in m). From the oscillation rows compute k = 4π²m/T² for each load and take the mean; compare the two values.",
+        "result": "Spring constant from the load–extension method k = ______ N/m; spring constant from the oscillation method k = ______ N/m; the two values agree within ______ %."
+      },
+      "vivaBank": [
+        {
+          "id": "phy-a-05-v1",
+          "difficulty": "easy",
+          "question": "Why is the extension measured from the pointer's position with the hanger alone?",
+          "answer": "The hanger's own weight already stretches the spring a little; measuring every extension from the hanger-alone pointer position subtracts that initial stretch, so x corresponds to the added load m and k = mg/x comes out correct."
+        },
+        {
+          "id": "phy-a-05-v2",
+          "difficulty": "easy",
+          "question": "State Hooke's law and the limit in which it holds.",
+          "answer": "Within the elastic limit the extension of a spring is directly proportional to the load applied: F = kx. Beyond the elastic limit the spring deforms permanently and F = kx no longer holds."
+        },
+        {
+          "id": "phy-a-05-v3",
+          "difficulty": "medium",
+          "question": "A 100 g load stretches a spring by 2.00 cm. Find the spring constant (g = 9.8 m/s²).",
+          "answer": "k = mg/x = (0.100 × 9.8)/0.0200 = 49 N/m."
+        },
+        {
+          "id": "phy-a-05-v4",
+          "difficulty": "medium",
+          "question": "The same spring, loaded with 100 g, oscillates with a period of about 0.284 s. Verify the spring constant by the oscillation method.",
+          "answer": "k = 4π²m/T² = 4π² × 0.100/0.284² ≈ 49 N/m — the same value as the load–extension method, which is the comparison the experiment asks for."
+        }
+      ],
+      "faultDebugger": [
+        {
+          "id": "phy-a-05-f1",
+          "symptom": "The load–extension points do not lie on one straight line",
+          "cause": "extensions were measured from a shifting reference, or the spring was stretched past its elastic limit",
+          "fix": "measure every extension from the hanger-alone pointer position, keep the loads within the elastic limit and re-plot — the line must rise steadily through the extension origin"
+        },
+        {
+          "id": "phy-a-05-f2",
+          "symptom": "k from the oscillation method disagrees badly with k from the graph",
+          "cause": "each to-and-fro swing was counted as two oscillations, or the mass was left in grams inside k = 4π²m/T²",
+          "fix": "count one complete to-and-fro as one oscillation, and convert the load to kilograms before substituting"
+        },
+        {
+          "id": "phy-a-05-f3",
+          "symptom": "k comes out in the hundreds or thousands",
+          "cause": "grams and centimetres were substituted directly in k = mg/x without converting to SI",
+          "fix": "convert m to kg and x to m before k = mg/x (equivalently, multiply the g-per-cm slope by 0.98 to get N/m with g = 9.8 m/s²)"
+        }
+      ],
+      "videoSlot": null
     },
     {
       "id": "phy-a-06-simple-pendulum",
       "subject": "physics",
       "section": "A",
       "marks": 18,
-      "status": "shell-ready",
+      "status": "live",
       "apparatusId": "app-oscillation-rig",
       "title": "Simple Pendulum — L–T² Graph for g",
       "shortDescription": "Find the acceleration due to gravity by plotting the length L against the square of the period T².",
@@ -613,18 +672,76 @@
         "analysisHint": "Slope = 4π² / g, so g = 4π² / slope (convert L to metre first)."
       },
       "recordBlueprint": {
+        "aim": "To determine the acceleration due to gravity at a place using a simple pendulum by plotting a graph of length L against the square of the time period T².",
         "apparatus": [
           "Simple pendulum (bob and thread) with clamp stand",
           "Metre scale",
           "Stopwatch"
         ],
+        "principle": "For small angular displacements the bob executes simple harmonic motion with a period depending on the effective length L (suspension point to centre of the bob) and g. A graph of L against T² is a straight line through the origin whose slope is 4π² / g.",
+        "formulas": [
+          "T = 2π √(L / g)",
+          "T² = (4π² / g) L",
+          "g = 4π² / slope"
+        ],
+        "diagramNote": "Draw the clamp stand with the thread and bob, the vertical metre scale beside the thread, and mark the effective length L from the point of suspension to the centre of the bob; show the small displacement angle (less than 10°) at release.",
         "procedure": [
           "Suspend the bob by a thread of length about 1 m and measure the effective length L from the clamp to the centre of the bob.",
           "Displace the bob slightly (less than 10°) and time 10 oscillations with a stopwatch; repeat for the same length.",
           "Change the length in steps and record T for each length.",
           "Plot L against T², draw the best straight line and find g from its slope."
-        ]
-      }
+        ],
+        "tabularNote": "Tabulate the effective length L (cm), the time for 10 oscillations (s), the period T = time10/10 (s) and T² = T × T (s²) for each length; plot T² against L.",
+        "calculation": "Plot the T² values against the lengths with L converted to metre; the points lie on a straight line through the origin. Read its slope in s² per metre and compute g = 4π² / slope.",
+        "result": "Slope of the L–T² line = ______ s²/m; acceleration due to gravity g = ______ m/s²."
+      },
+      "vivaBank": [
+        {
+          "id": "phy-a-06-v1",
+          "difficulty": "easy",
+          "question": "Why should the amplitude of the swing be kept small (less than about 10°)?",
+          "answer": "The formula T = 2π√(L/g) holds for simple harmonic motion, which requires small angular displacements; for large amplitudes the period grows beyond the formula's value."
+        },
+        {
+          "id": "phy-a-06-v2",
+          "difficulty": "easy",
+          "question": "What is the effective length of a simple pendulum?",
+          "answer": "The distance from the point of suspension to the centre of the bob — the thread length plus the radius of the bob."
+        },
+        {
+          "id": "phy-a-06-v3",
+          "difficulty": "medium",
+          "question": "Why is the time for 10 oscillations measured instead of a single swing?",
+          "answer": "The personal error of starting and stopping the watch is shared across ten swings; the mean period T = (time for 10)/10 is far more accurate than a single timing."
+        },
+        {
+          "id": "phy-a-06-v4",
+          "difficulty": "hard",
+          "question": "The L–T² graph gives a slope of 4.03 s² per metre. Find g.",
+          "answer": "g = 4π²/slope = 39.48/4.03 ≈ 9.80 m/s²."
+        }
+      ],
+      "faultDebugger": [
+        {
+          "id": "phy-a-06-f1",
+          "symptom": "g comes out around four times too large (near 39 m/s²)",
+          "cause": "the watch was stopped after only five complete swings — each to-and-fro was counted as two — so the typed T is half the true period and the slope a quarter of its true value",
+          "fix": "count one complete to-and-fro as one oscillation and re-time the ten swings"
+        },
+        {
+          "id": "phy-a-06-f2",
+          "symptom": "The L–T² points scatter and the line misses the origin",
+          "cause": "L was measured to the top or bottom of the bob instead of its centre, or the thread slipped between trials",
+          "fix": "measure the effective length from the suspension point to the centre of the bob for every trial"
+        },
+        {
+          "id": "phy-a-06-f3",
+          "symptom": "g comes out near 980 instead of 9.8",
+          "cause": "the slope was taken with L still in centimetres (s² per cm) and substituted directly",
+          "fix": "convert L to metre first — the slope must be in s² per metre before g = 4π²/slope"
+        }
+      ],
+      "videoSlot": null
     },
     {
       "id": "phy-a-07-resonance-column",

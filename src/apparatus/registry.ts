@@ -170,3 +170,11 @@ registerApparatus({
     'Interactive 2D SVG common balance with a beam, hanging pointer, graduated scale and a standard weight box, serving the mass of a given solid by the oscillation method — rest positions from the swing extremes, bracketing weighings and interpolation — with seeded exams and 18-mark DHSE grading.',
   loader: () => import('./balance-scale/BalanceScale'),
 });
+
+registerApparatus({
+  id: 'app-oscillation-rig',
+  name: 'Oscillation Rig',
+  description:
+    'Interactive 2D SVG oscillation bench with a helical spring, a simple pendulum and a gated 10-oscillation stopwatch, serving the load–extension and oscillation methods for the spring constant and the L–T² graph for the acceleration due to gravity, with seeded exams and 18-mark DHSE grading.',
+  loader: () => import('./oscillation-rig/OscillationRig'),
+});

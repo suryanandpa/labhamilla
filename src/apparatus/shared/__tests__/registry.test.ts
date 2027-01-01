@@ -22,7 +22,7 @@ afterEach(() => {
 
 describe('apparatus registry and ApparatusContract', () => {
   it('registers live apparatus lazily and returns undefined for unregistered IDs', () => {
-    expect(REGISTERED_APPARATUS.size).toBe(11);
+    expect(REGISTERED_APPARATUS.size).toBe(12);
     expect(listApparatusIds()).toEqual([
       'app-vernier-callipers',
       'app-titration-rig',
@@ -35,6 +35,7 @@ describe('apparatus registry and ApparatusContract', () => {
       'app-optical-bench',
       'app-test-tube-rack',
       'app-balance-scale',
+      'app-oscillation-rig',
     ]);
     expect(hasApparatus('app-vernier-callipers')).toBe(true);
     expect(getApparatusRegistration('app-vernier-callipers')?.name).toBe('Vernier Callipers');
@@ -80,6 +81,10 @@ describe('apparatus registry and ApparatusContract', () => {
     expect(getApparatusRegistration('app-balance-scale')?.name).toBe('Balance & Scale Bench');
     expect(getApparatusLoader('app-balance-scale')).toBeTypeOf('function');
     expect(getLazyApparatus('app-balance-scale')).toBeDefined();
+    expect(hasApparatus('app-oscillation-rig')).toBe(true);
+    expect(getApparatusRegistration('app-oscillation-rig')?.name).toBe('Oscillation Rig');
+    expect(getApparatusLoader('app-oscillation-rig')).toBeTypeOf('function');
+    expect(getLazyApparatus('app-oscillation-rig')).toBeDefined();
     expect(hasApparatus('app-unknown')).toBe(false);
     expect(getLazyApparatus(null)).toBeUndefined();
   });
@@ -132,6 +137,7 @@ describe('apparatus registry and ApparatusContract', () => {
     expect(getApparatusLabel('app-optical-bench', 'Fallback')).toBe('Optical Bench');
     expect(getApparatusLabel('app-test-tube-rack', 'Fallback')).toBe('Test Tube Rack & Reagent Bench');
     expect(getApparatusLabel('app-balance-scale', 'Fallback')).toBe('Balance & Scale Bench');
+    expect(getApparatusLabel('app-oscillation-rig', 'Fallback')).toBe('Oscillation Rig');
     expect(getApparatusLabel('custom-id', 'Fallback')).toBe('custom-id');
     expect(getApparatusLabel(null, 'Fallback')).toBe('Fallback');
   });

@@ -299,7 +299,7 @@
    "subject": "physics",
    "section": "A",
    "marks": 18,
-   "status": "shell-ready",
+   "status": "live",
    "apparatusId": "app-oscillation-rig",
    "title": "Helical Spring — Load–Extension & Oscillation",
    "shortDescription": "Find the spring constant from load–extension readings and verify it from the oscillation period."
@@ -309,7 +309,7 @@
    "subject": "physics",
    "section": "A",
    "marks": 18,
-   "status": "shell-ready",
+   "status": "live",
    "apparatusId": "app-oscillation-rig",
    "title": "Simple Pendulum — L–T² Graph for g",
    "shortDescription": "Find the acceleration due to gravity by plotting the length L against the square of the period T²."

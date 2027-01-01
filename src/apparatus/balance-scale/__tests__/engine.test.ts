@@ -1344,7 +1344,7 @@ describe('11. Catalog and index parity + zero-blue and raw-source audit', () => 
     ]);
   });
 
-  it('leaves the rubric block untouched and takes physics to its 14th live row', () => {
+  it('leaves the rubric block untouched and takes physics to its 16th live row', () => {
     expect(physicsCatalog.rubric.totalMarks).toBe(40);
     expect(physicsCatalog.rubric.recordMarks).toBe(4);
     expect(physicsCatalog.rubric.vivaMarks).toBeNull();
@@ -1379,7 +1379,7 @@ describe('11. Catalog and index parity + zero-blue and raw-source audit', () => 
     expect(physicsSubject?.labCount).toBe(26);
     expect(
       syllabusIndex.labs.filter((entry) => entry.subject === 'physics' && entry.status === 'live'),
-    ).toHaveLength(14);
+    ).toHaveLength(16);
 
     for (const id of ['phy-a-01-vernier-callipers', 'phy-a-13-screw-gauge', 'phy-a-14-spherometer']) {
       const sibling = physicsCatalog.labs.find((entry) => entry.id === id);

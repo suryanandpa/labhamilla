@@ -1,0 +1,653 @@
+﻿/**
+ * Lab-Table fullscreen scene shell (MIT License).
+ *
+ * Renders inside the workspace Bench tab: a tilted cartoon desktop (shelf band at the far
+ * edge, bench surface dominating the frame, dock strip at the near edge) with one shared,
+ * swappable clinical backdrop (`lt-backdrop`). Tap-to-pick is the primary path at 360 px;
+ * pointer drag and the keyboard resolve through the SAME verb function.
+ *
+ * Exam Test: the scene consults the exam-guard seams for every conditional render, so no
+ * outcome, hint, legend truth or reveal can appear before the student's own action.
+ */
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Maximize2, Minus, Plus } from 'lucide-react';
+import { APPARATUS_TOKENS as T } from '../../tokens';
+import type { LabObject, TableObjectSet } from '../objectModel';
+import { isVessel, objectById } from '../objectModel';
+import type { ReactionOutcome } from '../reactionTables';
+import { singleTargetVerbs, type TableVerbId } from '../verbs';
+import { hintSurfaceVisible, outcomeVisible } from '../examGuard';
+import {
+  TABLE_VIEWBOX,
+  ZOOM_LEVELS,
+  breakpointForWidth,
+  buildTableLayout,
+  clampPan,
+  clampZoom,
+  placementById,
+  stepZoom,
+  type TableBreakpoint,
+  type TableLayoutEntry,
+} from './geometry';
+import { OutcomeGlyph, TableObjectArt } from './TableObjectArt';
+
+export interface LabTableSceneProps {
+  objectSet: TableObjectSet;
+  layoutEntries: readonly TableLayoutEntry[];
+  /** Object currently in hand (tap-pick primary path), or null. */
+  carryId: string | null;
+  /** Outcome of the beat that just resolved; null before any action. */
+  outcome: ReactionOutcome | null;
+  /** Watching-partner quip for the last beat (outcome-blind flavour). */
+  quip: string | null;
+  quipNonce: number;
+  /** Stage rail: labels only, never advice text. */
+  stageOrder: readonly string[];
+  stageLabels: Readonly<Record<string, string>>;
+  stageCurrent: string;
+  shelfLegend: readonly { id: string; label: string }[];
+  examMode: boolean;
+  /** Watch How: the bench replays a frame and ignores input. */
+  demoMode: boolean;
+  /** Object the active demo frame points at. */
+  focusObjectId?: string | null;
+  onActivate: (objectId: string) => void;
+  onVerb: (verb: TableVerbId, actorId: string, targetId: string | null) => void;
+  onCancelCarry: () => void;
+}
+
+const FRAME_OUTLINE = 3;
+
+/** One shared, rig-independent backdrop layer: a calm, orderly lab setting. */
+function Backdrop(props: { farY: number; nearY: number; farHalfWidth: number; nearHalfWidth: number }) {
+  const { farY, nearY, farHalfWidth, nearHalfWidth } = props;
+  const cx = TABLE_VIEWBOX.width / 2;
+  const farL = cx - farHalfWidth;
+  const farR = cx + farHalfWidth;
+  const nearL = cx - nearHalfWidth;
+  const nearR = cx + nearHalfWidth;
+  return (
+    <g className="lt-backdrop">
+      {/* wall */}
+      <rect x="0" y="0" width="1200" height="760" fill={T.cream} />
+      <rect x="0" y="0" width="1200" height="300" fill={T.elevated} />
+      {/* tiled splash-back: quiet, disciplined, never busy */}
+      <g stroke={T.metalChampagne} strokeWidth={2} opacity={0.8}>
+        <path d="M0 246 H1200" />
+        <path d="M150 0 V246 M450 0 V246 M750 0 V246 M1050 0 V246" />
+        <path d="M0 124 H1200" />
+      </g>
+      {/* raised far shelf plank */}
+      <rect x="24" y="8" width="1152" height="232" rx="18" fill={T.sand} opacity={0.55} />
+      <rect x="24" y="8" width="1152" height="232" rx="18" fill="none" stroke={T.ink} strokeWidth={FRAME_OUTLINE} />
+      {/* the desk slab, tilted: far edge narrower than the near edge */}
+      <path
+        d={`M${farL} ${farY} L${farR} ${farY} L${nearR} ${nearY} L${nearL} ${nearY} Z`}
+        fill={T.card}
+        stroke={T.ink}
+        strokeWidth={FRAME_OUTLINE}
+      />
+      {/* desk shading bands (hard-edged, zero blur) */}
+      <path
+        d={`M${farL} ${farY} L${farR} ${farY} L${farR - 26} ${farY + 26} L${farL + 26} ${farY + 26} Z`}
+        fill={T.sand}
+        opacity={0.7}
+      />
+      <path
+        d={`M${nearL} ${nearY} L${nearR} ${nearY} L${nearR} ${nearY + 18} L${nearL} ${nearY + 18} Z`}
+        fill={T.ink}
+        opacity={0.85}
+      />
+      {/* bench lane seams */}
+      <g stroke={T.metalChampagne} strokeWidth={2} opacity={0.75}>
+        <path d={`M${farL + 60} ${farY + 90} L${nearR - 60} ${farY + 90}`} />
+        <path d={`M${farL + 24} ${nearY - 96} L${nearR - 24} ${nearY - 96}`} />
+      </g>
+    </g>
+  );
+}
+
+export function LabTableScene(props: LabTableSceneProps) {
+  const {
+    objectSet,
+    layoutEntries,
+    carryId,
+    outcome,
+    quip,
+    quipNonce,
+    stageOrder,
+    stageLabels,
+    stageCurrent,
+    shelfLegend,
+    examMode,
+    demoMode,
+    focusObjectId,
+    onActivate,
+    onVerb,
+    onCancelCarry,
+  } = props;
+
+  const sceneRef = useRef<HTMLDivElement>(null);
+  const pointersRef = useRef(new Map<number, { x: number; y: number }>());
+  const pinchStartRef = useRef<{ distance: number; zoom: number } | null>(null);
+  const dragRef = useRef<{ id: string; pointerId: number; moved: boolean } | null>(null);
+  const lastVesselRef = useRef<string | null>(null);
+
+  const [breakpoint, setBreakpoint] = useState<TableBreakpoint>(() =>
+    breakpointForWidth(typeof window === 'undefined' ? 1280 : window.innerWidth),
+  );
+  const [zoom, setZoom] = useState(1);
+  const [pan, setPan] = useState({ x: 0, y: 0 });
+  const [dismissedQuipNonce, setDismissedQuipNonce] = useState(0);
+  const [carryLoupeId, setCarryLoupeId] = useState<string | null>(null);
+
+  const fullscreenAvailable =
+    typeof document !== 'undefined' && Boolean(document.documentElement?.requestFullscreen);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    const onResize = () => setBreakpoint(breakpointForWidth(window.innerWidth));
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+
+  /* Transient quip: ~2s, dismissible, never announced (decorative flavour). */
+  useEffect(() => {
+    if (!quip) return undefined;
+    const nonce = quipNonce;
+    const timer = window.setTimeout(() => setDismissedQuipNonce(nonce), 2200);
+    return () => window.clearTimeout(timer);
+  }, [quip, quipNonce]);
+
+  const layout = useMemo(() => buildTableLayout(breakpoint, layoutEntries), [breakpoint, layoutEntries]);
+
+  const carried: LabObject | undefined = carryId ? objectById(objectSet, carryId) : undefined;
+  const outcomeAllowed = outcomeVisible(examMode ? 'exam' : 'learn', Boolean(outcome) && !demoMode);
+  const hintsAllowed = hintSurfaceVisible(examMode ? 'exam' : 'learn') && !demoMode;
+  const loupeId = carryLoupeId ?? (carryId && hintsAllowed ? carryId : null);
+  const loupePlacement = loupeId ? placementById(layout, loupeId) : undefined;
+
+  const applyZoom = useCallback((next: number) => {
+    const clamped = clampZoom(next);
+    setZoom(clamped);
+    setPan((current) => clampPan(current, clamped, layout.stageWidth, layout.stageHeight));
+  }, [layout.stageHeight, layout.stageWidth]);
+
+  const handleZoomStep = useCallback(
+    (direction: 1 | -1) => {
+      const next = stepZoom(zoom, direction);
+      setZoom(next);
+      setPan((current) => clampPan(current, next, layout.stageWidth, layout.stageHeight));
+    },
+    [layout.stageHeight, layout.stageWidth, zoom],
+  );
+
+  const handleFullscreen = useCallback(() => {
+    try {
+      const root = document.documentElement;
+      if (root.requestFullscreen) void root.requestFullscreen().catch(() => undefined);
+    } catch {
+      /* Fullscreen is a bonus, never a blocker. */
+    }
+  }, []);
+
+  /* ------------------------------- Activation ----------------------------- */
+  const activate = useCallback(
+    (objectId: string) => {
+      if (demoMode) return;
+      const object = objectById(objectSet, objectId);
+      if (object && isVessel(object)) lastVesselRef.current = objectId;
+      setCarryLoupeId(objectId);
+      onActivate(objectId);
+    },
+    [demoMode, objectSet, onActivate],
+  );
+
+  /* ------------------------------ Pointer drag ---------------------------- */
+  const handlePointerDown = useCallback(
+    (objectId: string) => (event: React.PointerEvent<HTMLButtonElement>) => {
+      if (demoMode) return;
+      const object = objectById(objectSet, objectId);
+      if (!object) return;
+      pointersRef.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      if (pointersRef.current.size === 2) {
+        const [a, b] = [...pointersRef.current.values()];
+        const distance = Math.hypot(a.x - b.x, a.y - b.y);
+        pinchStartRef.current = { distance, zoom };
+        return;
+      }
+      if (object.kind === 'reagent-bottle' || object.kind === 'wash-bottle' || object.kind === 'salt-container') {
+        dragRef.current = { id: objectId, pointerId: event.pointerId, moved: false };
+        try {
+          event.currentTarget.setPointerCapture(event.pointerId);
+        } catch {
+          /* capture is a progressive enhancement */
+        }
+      }
+    },
+    [demoMode, objectSet, zoom],
+  );
+
+  const handlePointerMove = useCallback(
+    (event: React.PointerEvent<HTMLButtonElement>) => {
+      if (demoMode) return;
+      if (!pointersRef.current.has(event.pointerId)) return;
+      pointersRef.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      if (pointersRef.current.size === 2 && pinchStartRef.current) {
+        const [a, b] = [...pointersRef.current.values()];
+        const distance = Math.hypot(a.x - b.x, a.y - b.y);
+        const ratio = distance / Math.max(1, pinchStartRef.current.distance);
+        applyZoom(pinchStartRef.current.zoom * ratio);
+        return;
+      }
+      if (dragRef.current && dragRef.current.pointerId === event.pointerId) {
+        dragRef.current.moved = true;
+      }
+    },
+    [applyZoom, demoMode],
+  );
+
+  const handlePointerUp = useCallback(
+    (objectId: string) => (event: React.PointerEvent<HTMLButtonElement>) => {
+      pointersRef.current.delete(event.pointerId);
+      if (pointersRef.current.size < 2) pinchStartRef.current = null;
+      const drag = dragRef.current;
+      dragRef.current = null;
+      if (demoMode || !drag || drag.pointerId !== event.pointerId) return;
+      if (!drag.moved) return;
+      const element = document.elementFromPoint(event.clientX, event.clientY);
+      const targetEl = element?.closest('[data-lt-object]') as HTMLElement | null;
+      const targetId = targetEl?.getAttribute('data-lt-object') ?? null;
+      if (targetId && targetId !== objectId) {
+        /* Drag resolves through the same verb function as tap. */
+        activate(objectId);
+        onActivate(targetId);
+      }
+    },
+    [activate, demoMode, onActivate],
+  );
+
+  const handleKeyDown = useCallback(
+    (event: React.KeyboardEvent<HTMLDivElement>) => {
+      if (event.key === 'Escape') {
+        setCarryLoupeId(null);
+        onCancelCarry();
+      }
+    },
+    [onCancelCarry],
+  );
+
+  /** Arrow keys rove focus across the bench in layout order (Enter resolves the pair). */
+  const handleObjectKeyDown = useCallback(
+    (objectId: string) => (event: React.KeyboardEvent<HTMLButtonElement>) => {
+      const step =
+        event.key === 'ArrowRight' || event.key === 'ArrowDown'
+          ? 1
+          : event.key === 'ArrowLeft' || event.key === 'ArrowUp'
+            ? -1
+            : 0;
+      if (step === 0) return;
+      event.preventDefault();
+      const ids = layout.placements.map((placement) => placement.id);
+      const index = ids.indexOf(objectId);
+      if (index < 0) return;
+      const nextId = ids[(index + step + ids.length) % ids.length];
+      const next = document.getElementById('lt-obj-' + nextId);
+      if (next instanceof HTMLElement) next.focus();
+    },
+    [layout.placements],
+  );
+
+  /* Panning the zoomed tabletop: drag the desk background (never an object button). */
+  const panStartRef = useRef<{ pointerId: number; x: number; y: number; pan: { x: number; y: number } } | null>(
+    null,
+  );
+
+  const handleStagePointerDown = useCallback(
+    (event: React.PointerEvent<HTMLDivElement>) => {
+      if (demoMode || zoom <= ZOOM_LEVELS[0]) return;
+      const target = event.target as HTMLElement | null;
+      if (target?.closest('[data-lt-object]')) return;
+      panStartRef.current = {
+        pointerId: event.pointerId,
+        x: event.clientX,
+        y: event.clientY,
+        pan,
+      };
+    },
+    [demoMode, pan, zoom],
+  );
+
+  const handleStagePointerMove = useCallback(
+    (event: React.PointerEvent<HTMLDivElement>) => {
+      const start = panStartRef.current;
+      if (!start || start.pointerId !== event.pointerId) return;
+      setPan(
+        clampPan(
+          {
+            x: start.pan.x + (event.clientX - start.x),
+            y: start.pan.y + (event.clientY - start.y),
+          },
+          zoom,
+          layout.stageWidth,
+          layout.stageHeight,
+        ),
+      );
+    },
+    [layout.stageHeight, layout.stageWidth, zoom],
+  );
+
+  const handleStagePointerUp = useCallback(() => {
+    panStartRef.current = null;
+  }, []);
+
+  const toolbar = useMemo(() => {
+    if (!carried) return [] as TableVerbId[];
+    const verbs = singleTargetVerbs(carried);
+    if (carried.kind === 'burner') return ['heat'] as TableVerbId[];
+    if (carried.kind === 'glass-rod') return ['stir', 'dip'] as TableVerbId[];
+    return verbs;
+  }, [carried]);
+
+  const handleToolbarVerb = useCallback(
+    (verb: TableVerbId) => {
+      if (!carried) return;
+      if (verb === 'heat' || verb === 'stir' || verb === 'dip') {
+        const target = lastVesselRef.current ?? 'tube-1';
+        onVerb(verb, carried.id, target);
+        return;
+      }
+      onVerb(verb, carried.id, null);
+    },
+    [carried, onVerb],
+  );
+
+  const captionVisible = Boolean(outcome) && outcomeAllowed;
+  const quipShowing = Boolean(quip) && quipNonce > dismissedQuipNonce;
+
+  return (
+    <div
+      id="lt-scene"
+      data-lt-scene="true"
+      ref={sceneRef}
+      onKeyDown={handleKeyDown}
+      className={
+        'relative flex flex-col gap-2.5 ' + (demoMode ? 'pointer-events-none select-none' : '')
+      }
+    >
+      {/* Stage rail: labels only — a progress strip, never advice */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <ol id="lt-stage-rail" aria-label="Analysis stage" className="flex flex-wrap items-center gap-1.5">
+          {stageOrder.map((stage, index) => {
+            const currentIndex = Math.max(0, stageOrder.indexOf(stageCurrent));
+            const done = index < currentIndex;
+            const current = index === currentIndex;
+            return (
+              <li key={stage}>
+                <span
+                  aria-current={current ? 'step' : undefined}
+                  className={
+                    'inline-flex items-center gap-1.5 rounded-full border-2 px-2.5 py-1 font-display text-xs font-semibold leading-5 ' +
+                    (current
+                      ? 'border-rim bg-mango text-[#1A1412]'
+                      : done
+                        ? 'border-rim bg-palm text-[#1A1412]'
+                        : 'border-line bg-card text-ink-2')
+                  }
+                >
+                  <span className="mono-num font-bold" aria-hidden="true">
+                    {done ? '✓' : index + 1}
+                  </span>
+                  {stageLabels[stage] ?? stage}
+                </span>
+              </li>
+            );
+          })}
+        </ol>
+        <div className="flex flex-wrap items-center gap-1.5">
+          <button
+            id="lt-zoom-out"
+            type="button"
+            aria-label="Zoom out of the tabletop"
+            onClick={() => handleZoomStep(-1)}
+            disabled={zoom <= ZOOM_LEVELS[0]}
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-btn border-[2.5px] border-rim bg-card text-ink shadow-[0_3px_0_var(--shadow-ink)] transition-transform active:translate-y-[2px] disabled:opacity-50"
+          >
+            <Minus className="h-4 w-4" aria-hidden="true" />
+          </button>
+          <span className="mono-num text-xs font-bold text-ink-2" aria-live="off">
+            {zoom.toFixed(2)}×
+          </span>
+          <button
+            id="lt-zoom-in"
+            type="button"
+            aria-label="Zoom in on the tabletop"
+            onClick={() => handleZoomStep(1)}
+            disabled={zoom >= ZOOM_LEVELS[ZOOM_LEVELS.length - 1]}
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-btn border-[2.5px] border-rim bg-card text-ink shadow-[0_3px_0_var(--shadow-ink)] transition-transform active:translate-y-[2px] disabled:opacity-50"
+          >
+            <Plus className="h-4 w-4" aria-hidden="true" />
+          </button>
+          {fullscreenAvailable ? (
+            <button
+              id="lt-fullscreen-btn"
+              type="button"
+              aria-label="Open the lab table fullscreen"
+              onClick={handleFullscreen}
+              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-btn border-[2.5px] border-rim bg-card text-ink shadow-[0_3px_0_var(--shadow-ink)] transition-transform active:translate-y-[2px]"
+            >
+              <Maximize2 className="h-4 w-4" aria-hidden="true" />
+            </button>
+          ) : null}
+        </div>
+      </div>
+
+      {/* The tilted desk stage */}
+      <div
+        className="relative overflow-hidden rounded-card border-[2.5px] border-rim bg-canvas shadow-[0_5px_0_var(--shadow-ink)]"
+        style={{ touchAction: zoom > 1 ? 'none' : 'pan-y' }}
+        onPointerDown={handleStagePointerDown}
+        onPointerMove={handleStagePointerMove}
+        onPointerUp={handleStagePointerUp}
+        onPointerCancel={handleStagePointerUp}
+      >
+        <div
+          className="origin-center"
+          style={{
+            transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`,
+          }}
+        >
+          <svg
+            viewBox={`0 0 ${TABLE_VIEWBOX.width} ${TABLE_VIEWBOX.height}`}
+            className="block h-auto w-full select-none"
+            role="img"
+            aria-label="Lab table with reagent shelf, given salt, test tubes and burner"
+          >
+            <Backdrop
+              farY={layout.desk.farY}
+              nearY={layout.desk.nearY}
+              farHalfWidth={layout.desk.farHalfWidth}
+              nearHalfWidth={layout.desk.nearHalfWidth}
+            />
+            {layout.placements.map((placement) => {
+              const object = objectById(objectSet, placement.id);
+              if (!object) return null;
+              return (
+                <TableObjectArt
+                  key={placement.id}
+                  object={object}
+                  x={placement.x}
+                  y={placement.y}
+                  size={placement.size}
+                  artScale={placement.artScale}
+                  highlight={carryId === placement.id || focusObjectId === placement.id}
+                  demoted={Boolean(carryId) && carryId !== placement.id}
+                />
+              );
+            })}
+          </svg>
+
+          {/* DOM hit layer: every object is a real button in tab order */}
+          <div className="absolute inset-0">
+            {layout.placements.map((placement) => {
+              const object = objectById(objectSet, placement.id);
+              if (!object) return null;
+              const left = (placement.x / TABLE_VIEWBOX.width) * 100;
+              const top = (placement.y / TABLE_VIEWBOX.height) * 100;
+              const width = (placement.size / TABLE_VIEWBOX.width) * 100;
+              const height = (placement.size / TABLE_VIEWBOX.height) * 100;
+              return (
+                <button
+                  key={placement.id}
+                  id={'lt-obj-' + placement.id}
+                  type="button"
+                  data-lt-object={placement.id}
+                  aria-label={object.label}
+                  aria-pressed={carryId === placement.id}
+                  disabled={demoMode}
+                  onClick={() => activate(placement.id)}
+                  onKeyDown={handleObjectKeyDown(placement.id)}
+                  onPointerDown={handlePointerDown(placement.id)}
+                  onPointerMove={handlePointerMove}
+                  onPointerUp={handlePointerUp(placement.id)}
+                  onFocus={() => setCarryLoupeId(placement.id)}
+                  className="absolute rounded-[10px] border-2 border-transparent bg-transparent transition-transform active:scale-[0.97]"
+                  style={{
+                    left: `${left}%`,
+                    top: `${top}%`,
+                    width: `${width}%`,
+                    height: `${height}%`,
+                    minWidth: '44px',
+                    minHeight: '44px',
+                  }}
+                />
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      {/* Carry chip, outcome caption, quip, loupe */}
+      <div className="flex flex-wrap items-start justify-between gap-2.5">
+        <div className="flex min-w-0 flex-col gap-2">
+          {carryId && carried ? (
+            <p
+              id="lt-carry-chip"
+              className="inline-flex max-w-full items-center gap-2 rounded-full border-[2.5px] border-rim bg-mango px-3 py-1.5 font-display text-xs font-bold leading-snug text-[#1A1412] shadow-[0_3px_0_var(--shadow-ink)]"
+            >
+              <span className="truncate">In hand: {carried.label}</span>
+            </p>
+          ) : null}
+
+          {captionVisible && outcome ? (
+            <p
+              id="lt-outcome-caption"
+              role="status"
+              className="flex max-w-xl items-start gap-2 rounded-btn border-[2.5px] border-rim bg-card px-3 py-2 text-xs font-bold leading-relaxed text-ink shadow-[0_3px_0_var(--shadow-ink)]"
+            >
+              <OutcomeGlyph glyph={outcome.glyph} size={44} />
+              <span className="min-w-0">{outcome.caption}</span>
+            </p>
+          ) : null}
+
+          {quipShowing && quip ? (
+            <button
+              id="lt-quip"
+              type="button"
+              aria-hidden="true"
+              tabIndex={-1}
+              onClick={() => setDismissedQuipNonce(quipNonce)}
+              className="max-w-xs rounded-full border-2 border-rim bg-elevated px-3 py-1.5 text-left text-xs font-semibold italic leading-snug text-ink shadow-[0_2px_0_var(--shadow-ink)]"
+            >
+              {quip}
+            </button>
+          ) : null}
+        </div>
+
+        {loupeId && loupePlacement && hintsAllowed ? (
+          <figure
+            id="lt-loupe"
+            className="m-0 inline-flex flex-col items-center gap-1.5 rounded-card border-[2.5px] border-rim bg-elevated p-2 shadow-[0_3px_0_var(--shadow-ink)]"
+          >
+            <svg
+              width={148}
+              height={148}
+              viewBox={`${loupePlacement.x} ${loupePlacement.y} ${loupePlacement.size} ${loupePlacement.size}`}
+              role="img"
+              aria-label="Magnified view of the object in hand"
+              className="rounded-full border-[3px] border-rim"
+            >
+              <rect
+                x={loupePlacement.x}
+                y={loupePlacement.y}
+                width={loupePlacement.size}
+                height={loupePlacement.size}
+                fill={T.elevated}
+              />
+              {(() => {
+                const object = objectById(objectSet, loupeId);
+                if (!object) return null;
+                return (
+                  <TableObjectArt
+                    object={object}
+                    x={loupePlacement.x}
+                    y={loupePlacement.y}
+                    size={loupePlacement.size}
+                    artScale={1}
+                    highlight={false}
+                  />
+                );
+              })()}
+            </svg>
+            <figcaption className="mono-num text-[11px] font-bold text-ink-2">2.5× loupe</figcaption>
+          </figure>
+        ) : null}
+      </div>
+
+      {/* Single-target verb toolbar (keyboard + tap reachable) */}
+      {toolbar.length > 0 ? (
+        <div id="lt-verb-toolbar" className="flex flex-wrap items-center gap-1.5">
+          {toolbar.map((verb) => (
+            <button
+              key={verb}
+              id={'lt-verb-' + verb}
+              type="button"
+              aria-label={verb + ' the object in hand'}
+              onClick={() => handleToolbarVerb(verb)}
+              className="inline-flex min-h-11 items-center rounded-full border-[2.5px] border-rim bg-card px-3 font-display text-xs font-semibold leading-none text-ink shadow-[0_3px_0_var(--shadow-ink)] transition-transform active:translate-y-[2px]"
+            >
+              {verb.charAt(0).toUpperCase() + verb.slice(1)}
+            </button>
+          ))}
+        </div>
+      ) : null}
+
+      {/* Shelf legend: horizontally scrollable, always legible, labels >= 12 px */}
+      <div
+        id="lt-shelf-legend"
+        className="scrollbar-thin flex snap-x items-center gap-1.5 overflow-x-auto rounded-card border-[2.5px] border-rim bg-elevated px-2 py-2 shadow-[0_3px_0_var(--shadow-ink)]"
+        aria-label="Reagent shelf"
+      >
+        {shelfLegend.map((bottle) => (
+          <button
+            key={bottle.id}
+            id={'lt-legend-' + bottle.id}
+            type="button"
+            aria-label={bottle.label}
+            aria-pressed={carryId === bottle.id}
+            disabled={demoMode}
+            onClick={() => activate(bottle.id)}
+            className={
+              'inline-flex min-h-11 shrink-0 snap-start items-center whitespace-normal rounded-full border-2 px-3 py-1 text-xs font-semibold leading-snug ' +
+              (carryId === bottle.id
+                ? 'border-rim bg-mango text-[#1A1412]'
+                : 'border-line bg-card text-ink')
+            }
+          >
+            {bottle.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}

@@ -57,6 +57,7 @@ const APPARATUS_ICONS: Readonly<Record<string, LucideIcon>> = {
   'app-timed-spotter': Timer,
   'app-balance-scale': Gauge,
   'app-thermal-fluid-rig': TestTube,
+  'app-lab-table': Table2,
 };
 
 const noop = () => undefined;

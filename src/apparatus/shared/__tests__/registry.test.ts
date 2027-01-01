@@ -22,7 +22,7 @@ afterEach(() => {
 
 describe('apparatus registry and ApparatusContract', () => {
   it('registers live apparatus lazily and returns undefined for unregistered IDs', () => {
-    expect(REGISTERED_APPARATUS.size).toBe(12);
+    expect(REGISTERED_APPARATUS.size).toBe(13);
     expect(listApparatusIds()).toEqual([
       'app-vernier-callipers',
       'app-titration-rig',
@@ -36,6 +36,7 @@ describe('apparatus registry and ApparatusContract', () => {
       'app-test-tube-rack',
       'app-balance-scale',
       'app-oscillation-rig',
+      'app-lab-table',
     ]);
     expect(hasApparatus('app-vernier-callipers')).toBe(true);
     expect(getApparatusRegistration('app-vernier-callipers')?.name).toBe('Vernier Callipers');
@@ -85,6 +86,10 @@ describe('apparatus registry and ApparatusContract', () => {
     expect(getApparatusRegistration('app-oscillation-rig')?.name).toBe('Oscillation Rig');
     expect(getApparatusLoader('app-oscillation-rig')).toBeTypeOf('function');
     expect(getLazyApparatus('app-oscillation-rig')).toBeDefined();
+    expect(hasApparatus('app-lab-table')).toBe(true);
+    expect(getApparatusRegistration('app-lab-table')?.name).toBe('Lab Table');
+    expect(getApparatusLoader('app-lab-table')).toBeTypeOf('function');
+    expect(getLazyApparatus('app-lab-table')).toBeDefined();
     expect(hasApparatus('app-unknown')).toBe(false);
     expect(getLazyApparatus(null)).toBeUndefined();
   });
@@ -138,6 +143,7 @@ describe('apparatus registry and ApparatusContract', () => {
     expect(getApparatusLabel('app-test-tube-rack', 'Fallback')).toBe('Test Tube Rack & Reagent Bench');
     expect(getApparatusLabel('app-balance-scale', 'Fallback')).toBe('Balance & Scale Bench');
     expect(getApparatusLabel('app-oscillation-rig', 'Fallback')).toBe('Oscillation Rig');
+    expect(getApparatusLabel('app-lab-table', 'Fallback')).toBe('Lab Table');
     expect(getApparatusLabel('custom-id', 'Fallback')).toBe('custom-id');
     expect(getApparatusLabel(null, 'Fallback')).toBe('Fallback');
   });

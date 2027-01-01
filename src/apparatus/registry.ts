@@ -23,6 +23,7 @@ export const APPARATUS_LABELS: Readonly<Record<string, string>> = {
   'app-timed-spotter': 'Timed Spotter Stage',
   'app-balance-scale': 'Balance & Scale Bench',
   'app-thermal-fluid-rig': 'Thermal & Fluid Rig',
+  'app-lab-table': 'Lab Table',
 };
 
 const registrations = new Map<string, ApparatusRegistration>();
@@ -177,4 +178,12 @@ registerApparatus({
   description:
     'Interactive 2D SVG oscillation bench with a helical spring, a simple pendulum and a gated 10-oscillation stopwatch, serving the load–extension and oscillation methods for the spring constant and the L–T² graph for the acceleration due to gravity, with seeded exams and 18-mark DHSE grading.',
   loader: () => import('./oscillation-rig/OscillationRig'),
+});
+
+registerApparatus({
+  id: 'app-lab-table',
+  name: 'Lab Table',
+  description:
+    'Fullscreen hands-on 2D SVG lab tabletop — reagent bottles on a shelf, the given sample, test tubes in a rack and a burner — where students pick, pour, scoop, heat and stir with honest consequences, serving the systematic water-soluble salt analysis first, with seeded unknowns and honest DHSE grading.',
+  loader: () => import('./lab-table/LabTable'),
 });

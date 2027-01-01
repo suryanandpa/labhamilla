@@ -1197,8 +1197,8 @@ describe('11. Catalog, index and zero-blue/raw-source audit', () => {
     expect(lab.status).toBe('live');
     expect(lab.marks).toBeNull();
     expect(lab.section).toBe('qualitative');
-    expect(lab.apparatusId).toBe('app-test-tube-rack');
-    expect(hasApparatus('app-test-tube-rack')).toBe(true);
+    expect(lab.apparatusId).toBe('app-lab-table');
+    expect(hasApparatus('app-lab-table')).toBe(true);
     expect(lab.imperfectionsSupported).toEqual(['reactionDelay']);
     expect(lab.observationSchema).toEqual([
       { key: 'test', label: 'Test / experiment', unit: '', inputType: 'text' },

@@ -1,0 +1,351 @@
+/**
+ * Lab-Table procedural object art (MIT License).
+ *
+ * One memoised render function per object kind, drawn in a local 100 x 100 box so the
+ * scene can place it anywhere on the tilted desk. Every colour is a shared instrument
+ * token (warm / neutral only — the files carry no palette of their own) plus the object's
+ * own contents tint. Thick ink outlines, hard offset shadows, zero idle motion: only
+ * honest bench state (a lit flame, hot vapour) animates.
+ */
+import { memo } from 'react';
+import { APPARATUS_TOKENS as T } from '../../tokens';
+import type { LabObject } from '../objectModel';
+import type { ReactionGlyph } from '../reactionTables';
+
+const INK = T.ink;
+const OUTLINE = 3.2;
+
+export interface TableObjectArtProps {
+  object: LabObject;
+  /** World-unit cell origin and size. */
+  x: number;
+  y: number;
+  size: number;
+  artScale: number;
+  /** True when the object is in hand or keyboard-focused. */
+  highlight?: boolean;
+  /** True while something else is in hand (the rest of the bench recedes). */
+  demoted?: boolean;
+}
+
+function liquidLevel(volumeMl: number): number {
+  const ratio = Math.max(0, Math.min(1, volumeMl / 120));
+  return Math.round(ratio * 54);
+}
+
+function GlassTube(props: { object: LabObject }) {
+  const { object } = props;
+  const contents = object.contents;
+  const level = contents.kind === 'solution' ? liquidLevel(contents.volumeMl) : contents.kind === 'powder' ? 14 : 0;
+  const fill = contents.kind === 'solution' ? contents.tintHex ?? T.glassTint : T.card;
+  return (
+    <g transform="rotate(-5 50 50)">
+      {/* hard comic shadow */}
+      <path d="M40 18 L40 72 A18 18 0 0 0 76 72 L76 18 Z" fill={INK} />
+      {/* glass */}
+      <path
+        d="M32 14 L32 68 A18 18 0 0 0 68 68 L68 14 Z"
+        fill={T.glassTint}
+        stroke={INK}
+        strokeWidth={OUTLINE}
+      />
+      {level > 0 ? (
+        <path
+          d={`M36 ${86 - level} L36 68 A14 14 0 0 0 64 68 L64 ${86 - level} Z`}
+          fill={fill}
+          stroke={INK}
+          strokeWidth={2}
+        />
+      ) : null}
+      {contents.kind === 'powder' ? (
+        <path d="M37 82 Q50 74 63 82 L63 84 L37 84 Z" fill={T.card} stroke={INK} strokeWidth={2} />
+      ) : null}
+      {/* rim */}
+      <ellipse cx="50" cy="14" rx="18" ry="5.5" fill={T.elevated} stroke={INK} strokeWidth={OUTLINE} />
+      {/* glass shine */}
+      <path d="M38 30 L38 60" stroke={T.glassShine} strokeWidth={3} strokeLinecap="round" />
+      {object.hot ? (
+        <g stroke={T.accent} strokeWidth={2.4} strokeLinecap="round" fill="none" opacity={0.9}>
+          <path d="M42 4 Q46 -4 42 -10" />
+          <path d="M58 4 Q62 -4 58 -10" />
+        </g>
+      ) : null}
+      {object.capped ? (
+        <rect x="30" y="2" width="40" height="10" rx="4" fill={T.metalChampagne} stroke={INK} strokeWidth={2.6} />
+      ) : null}
+    </g>
+  );
+}
+
+function ReagentBottle(props: { object: LabObject }) {
+  const { object } = props;
+  void object;
+  return (
+    <g>
+      <rect x="19" y="28" width="64" height="62" rx="10" fill={INK} />
+      <rect x="12" y="20" width="64" height="62" rx="10" fill={T.glassTint} stroke={INK} strokeWidth={OUTLINE} />
+      {/* visible top face — the desk is seen at a gentle tilt */}
+      <ellipse cx="44" cy="22" rx="32" ry="8" fill={T.elevated} stroke={INK} strokeWidth={OUTLINE} />
+      {/* amber reagent body */}
+      <path d="M16 52 L72 52 L72 74 Q72 78 68 78 L20 78 Q16 78 16 74 Z" fill={T.brass} stroke={INK} strokeWidth={2.4} />
+      <path d="M20 56 L30 56 L30 74 L20 74 Z" fill={T.liquidGold} opacity={0.55} />
+      {/* neck + cap */}
+      <rect x="34" y="6" width="20" height="16" fill={T.metalChampagne} stroke={INK} strokeWidth={2.6} />
+      <rect x="30" y="0" width="28" height="9" rx="4" fill={T.metalShade} stroke={INK} strokeWidth={2.6} />
+      {/* label plate */}
+      <rect x="24" y="38" width="40" height="18" rx="4" fill={T.card} stroke={INK} strokeWidth={2.2} />
+      <path d="M29 45 L59 45 M29 50 L52 50" stroke={INK} strokeWidth={2} strokeLinecap="round" opacity={0.5} />
+    </g>
+  );
+}
+
+function WashBottleArt() {
+  return (
+    <g>
+      <rect x="19" y="34" width="58" height="56" rx="12" fill={INK} />
+      <rect x="12" y="26" width="58" height="56" rx="12" fill={T.elevated} stroke={INK} strokeWidth={OUTLINE} />
+      <ellipse cx="41" cy="28" rx="29" ry="7" fill={T.card} stroke={INK} strokeWidth={OUTLINE} />
+      <path d="M18 58 L64 58 L64 74 Q64 80 58 80 L24 80 Q18 80 18 74 Z" fill={T.liquidPale} stroke={INK} strokeWidth={2.2} />
+      {/* spout */}
+      <path
+        d="M56 30 Q86 22 88 4"
+        fill="none"
+        stroke={INK}
+        strokeWidth={7}
+        strokeLinecap="round"
+      />
+      <path
+        d="M56 30 Q86 22 88 4"
+        fill="none"
+        stroke={T.metalChampagne}
+        strokeWidth={3}
+        strokeLinecap="round"
+      />
+      <rect x="30" y="14" width="16" height="12" rx="4" fill={T.metalShade} stroke={INK} strokeWidth={2.4} />
+    </g>
+  );
+}
+
+function SaltContainer() {
+  return (
+    <g>
+      <rect x="17" y="34" width="68" height="56" rx="12" fill={INK} />
+      <rect x="10" y="26" width="68" height="56" rx="12" fill={T.glassTint} stroke={INK} strokeWidth={OUTLINE} />
+      <ellipse cx="44" cy="28" rx="34" ry="9" fill={T.elevated} stroke={INK} strokeWidth={OUTLINE} />
+      {/* the sample: a neutral white solid, never a species colour */}
+      <path d="M16 60 Q44 50 72 60 L72 74 Q72 78 68 78 L20 78 Q16 78 16 74 Z" fill={T.card} stroke={INK} strokeWidth={2.2} />
+      <rect x="24" y="40" width="36" height="16" rx="4" fill={T.card} stroke={INK} strokeWidth={2.2} />
+      <path d="M29 47 L55 47" stroke={INK} strokeWidth={2} strokeLinecap="round" opacity={0.5} />
+      <rect x="30" y="14" width="28" height="14" rx="5" fill={T.metalShade} stroke={INK} strokeWidth={2.6} />
+    </g>
+  );
+}
+
+function Burner(props: { object: LabObject }) {
+  const lit = props.object.lit;
+  return (
+    <g>
+      <ellipse cx="52" cy="86" rx="34" ry="12" fill={INK} />
+      <ellipse cx="46" cy="78" rx="34" ry="12" fill={T.metalShade} stroke={INK} strokeWidth={OUTLINE} />
+      <rect x="38" y="42" width="16" height="36" rx="5" fill={T.metalChampagne} stroke={INK} strokeWidth={OUTLINE} />
+      <rect x="30" y="34" width="32" height="12" rx="4" fill={T.metalSand} stroke={INK} strokeWidth={2.6} />
+      {lit ? (
+        <g className="animate-pulse">
+          <path
+            d="M46 34 Q34 22 46 6 Q58 22 46 34 Z"
+            fill={T.accent}
+            stroke={INK}
+            strokeWidth={2.4}
+          />
+          <path d="M46 32 Q40 24 46 14 Q52 24 46 32 Z" fill={T.mango} />
+        </g>
+      ) : null}
+    </g>
+  );
+}
+
+function WireGauze() {
+  return (
+    <g>
+      <rect x="14" y="24" width="72" height="52" rx="4" fill={INK} />
+      <rect x="8" y="16" width="72" height="52" rx="4" fill={T.metalChampagne} stroke={INK} strokeWidth={OUTLINE} />
+      <path
+        d="M20 20 L20 64 M32 20 L32 64 M44 20 L44 64 M56 20 L56 64 M68 20 L68 64 M8 30 L80 30 M8 42 L80 42 M8 54 L80 54"
+        stroke={INK}
+        strokeWidth={1.4}
+        opacity={0.55}
+      />
+    </g>
+  );
+}
+
+function GlassRod() {
+  return (
+    <g transform="rotate(-28 50 50)">
+      <rect x="42" y="6" width="14" height="88" rx="7" fill={INK} />
+      <rect x="36" y="2" width="14" height="88" rx="7" fill={T.glassTint} stroke={INK} strokeWidth={OUTLINE} />
+      <path d="M40 14 L40 74" stroke={T.glassShine} strokeWidth={3} strokeLinecap="round" />
+    </g>
+  );
+}
+
+function Dropper() {
+  return (
+    <g>
+      <rect x="40" y="20" width="20" height="70" rx="8" fill={INK} />
+      <rect x="34" y="14" width="20" height="70" rx="8" fill={T.glassTint} stroke={INK} strokeWidth={OUTLINE} />
+      <ellipse cx="44" cy="14" rx="13" ry="10" fill={T.metalShade} stroke={INK} strokeWidth={OUTLINE} />
+      <path d="M34 40 Q44 46 54 40 L54 66 L34 66 Z" fill={T.liquidGold} opacity={0.5} />
+    </g>
+  );
+}
+
+function WatchGlass() {
+  return (
+    <g>
+      <path d="M14 44 Q50 92 86 44 Z" fill={INK} />
+      <path d="M8 36 Q50 84 92 36 Z" fill={T.glassTint} stroke={INK} strokeWidth={OUTLINE} />
+      <path d="M24 44 Q50 74 74 44" fill="none" stroke={T.glassShine} strokeWidth={3} strokeLinecap="round" />
+    </g>
+  );
+}
+
+function TubeHolder() {
+  return (
+    <g transform="rotate(14 50 50)">
+      <rect x="20" y="28" width="54" height="14" rx="7" fill={INK} />
+      <rect x="14" y="20" width="54" height="14" rx="7" fill={T.metalSand} stroke={INK} strokeWidth={OUTLINE} />
+      <rect x="24" y="40" width="14" height="54" rx="7" fill={T.metalShade} stroke={INK} strokeWidth={2.6} />
+      <ellipse cx="31" cy="92" rx="10" ry="6" fill={T.metalChampagne} stroke={INK} strokeWidth={2.4} />
+    </g>
+  );
+}
+
+/**
+ * Memoised object art. Props are the object identity plus its layout cell, so a pointer
+ * frame that only moves the carry chip never re-renders the whole bench.
+ */
+export const TableObjectArt = memo(function TableObjectArt(props: TableObjectArtProps) {
+  const { object, x, y, size, artScale, highlight, demoted } = props;
+  const draw = size * artScale;
+  const scale = draw / 100;
+  const originX = x + (size - draw) / 2;
+  const originY = y + (size - draw) / 2;
+
+  let art: React.ReactNode = null;
+  switch (object.kind) {
+    case 'reagent-bottle':
+      art = <ReagentBottle object={object} />;
+      break;
+    case 'wash-bottle':
+      art = <WashBottleArt />;
+      break;
+    case 'salt-container':
+      art = <SaltContainer />;
+      break;
+    case 'test-tube':
+    case 'beaker':
+      art = <GlassTube object={object} />;
+      break;
+    case 'burner':
+      art = <Burner object={object} />;
+      break;
+    case 'wire-gauze':
+      art = <WireGauze />;
+      break;
+    case 'glass-rod':
+      art = <GlassRod />;
+      break;
+    case 'dropper':
+      art = <Dropper />;
+      break;
+    case 'watch-glass':
+      art = <WatchGlass />;
+      break;
+    case 'tube-holder':
+    case 'tube-rack':
+      art = <TubeHolder />;
+      break;
+  }
+
+  return (
+    <g
+      transform={`translate(${originX} ${originY}) scale(${scale})`}
+      opacity={demoted && !highlight ? 0.72 : 1}
+      data-lt-object-art={object.kind}
+    >
+      {art}
+      {highlight ? (
+        <rect
+          x="2"
+          y="-6"
+          width="96"
+          height="102"
+          rx="14"
+          fill="none"
+          stroke={T.mango}
+          strokeWidth={5}
+        />
+      ) : null}
+    </g>
+  );
+});
+
+export interface OutcomeGlyphProps {
+  glyph: ReactionGlyph;
+  /** Rendered size in CSS px. */
+  size?: number;
+}
+
+/** Outcome pictograms: bubbles, precipitate clusters, fume plumes, swatches, squiggles. */
+export const OutcomeGlyph = memo(function OutcomeGlyph(props: OutcomeGlyphProps) {
+  const { glyph, size = 48 } = props;
+  const tint = glyph.tintHex;
+  return (
+    <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true" className="shrink-0">
+      {glyph.shape === 'bubbles' ? (
+        <g stroke={T.ink} strokeWidth={2.4}>
+          <circle cx="20" cy="42" r="9" fill={tint} />
+          <circle cx="40" cy="30" r="7" fill={tint} />
+          <circle cx="44" cy="48" r="5" fill={tint} />
+          <circle cx="24" cy="22" r="4" fill={tint} />
+        </g>
+      ) : null}
+      {glyph.shape === 'ppt-cluster' ? (
+        <g stroke={T.ink} strokeWidth={2.2}>
+          <circle cx="20" cy="40" r="8" fill={tint} />
+          <circle cx="38" cy="44" r="7" fill={tint} />
+          <circle cx="30" cy="24" r="6" fill={tint} />
+          <circle cx="46" cy="26" r="5" fill={tint} />
+        </g>
+      ) : null}
+      {glyph.shape === 'fume-plume' ? (
+        <g fill={tint} stroke={T.ink} strokeWidth={2.2}>
+          <path d="M24 54 Q14 38 26 26 Q36 16 30 4" fill="none" strokeWidth={7} strokeLinecap="round" />
+          <path d="M40 54 Q30 38 42 26 Q52 16 46 4" fill="none" strokeWidth={7} strokeLinecap="round" />
+        </g>
+      ) : null}
+      {glyph.shape === 'swatch' ? (
+        <g>
+          <rect x="8" y="16" width="52" height="38" rx="10" fill={T.ink} />
+          <rect x="4" y="10" width="52" height="38" rx="10" fill={tint} stroke={T.ink} strokeWidth={2.6} />
+        </g>
+      ) : null}
+      {glyph.shape === 'smell-squiggle' ? (
+        <g fill="none" stroke={tint} strokeWidth={5} strokeLinecap="round">
+          <path d="M10 40 Q18 26 26 40 Q34 54 42 40 Q50 26 56 38" />
+          <path d="M10 22 Q18 8 26 22 Q34 36 42 22" strokeWidth={3.4} />
+        </g>
+      ) : null}
+      {glyph.shape === 'flame-tongue' ? (
+        <g>
+          <path d="M32 58 Q14 44 32 8 Q50 44 32 58 Z" fill={tint} stroke={T.ink} strokeWidth={2.6} />
+          <path d="M32 52 Q22 42 32 22 Q42 42 32 52 Z" fill={T.mango} />
+        </g>
+      ) : null}
+      {glyph.shape === 'clear' ? (
+        <circle cx="32" cy="32" r="18" fill="none" stroke={tint} strokeWidth={3} strokeDasharray="6 6" />
+      ) : null}
+    </svg>
+  );
+});

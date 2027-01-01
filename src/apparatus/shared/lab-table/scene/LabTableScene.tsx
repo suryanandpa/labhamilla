@@ -15,7 +15,14 @@ import { APPARATUS_TOKENS as T } from '../../tokens';
 import type { LabObject, TableObjectSet } from '../objectModel';
 import { isVessel, objectById } from '../objectModel';
 import type { ReactionOutcome } from '../reactionTables';
-import { singleTargetVerbs, type TableVerbId } from '../verbs';
+import type { TableBeatRef } from '../eventLog';
+import {
+  IDLE_PROMPT_TEXT,
+  carryGuidanceFor,
+  dockSurfaceFor,
+  singleTargetVerbs,
+  type TableVerbId,
+} from '../verbs';
 import { hintSurfaceVisible, outcomeVisible } from '../examGuard';
 import {
   TABLE_VIEWBOX,
@@ -24,8 +31,14 @@ import {
   buildTableLayout,
   clampPan,
   clampZoom,
+  closeUpCssTransition,
+  closeUpFocusRect,
+  closeUpTimeline,
+  composeCloseUpTransform,
+  isCloseUpVerb,
   placementById,
   stepZoom,
+  type CloseUpFocus,
   type TableBreakpoint,
   type TableLayoutEntry,
 } from './geometry';
@@ -51,16 +64,25 @@ export interface LabTableSceneProps {
   demoMode: boolean;
   /** Object the active demo frame points at. */
   focusObjectId?: string | null;
+  /** The latest logged beat — drives the action close-up camera. */
+  lastBeat: TableBeatRef | null;
+  /** Post-submit: the bench accepts no taps, so the dock stays quiet. */
+  locked?: boolean;
   onActivate: (objectId: string) => void;
   onVerb: (verb: TableVerbId, actorId: string, targetId: string | null) => void;
-  onCancelCarry: () => void;
 }
 
 const FRAME_OUTLINE = 3;
 
 /** One shared, rig-independent backdrop layer: a calm, orderly lab setting. */
-function Backdrop(props: { farY: number; nearY: number; farHalfWidth: number; nearHalfWidth: number }) {
-  const { farY, nearY, farHalfWidth, nearHalfWidth } = props;
+function Backdrop(props: {
+  farY: number;
+  nearY: number;
+  farHalfWidth: number;
+  nearHalfWidth: number;
+  viewBoxHeight: number;
+}) {
+  const { farY, nearY, farHalfWidth, nearHalfWidth, viewBoxHeight } = props;
   const cx = TABLE_VIEWBOX.width / 2;
   const farL = cx - farHalfWidth;
   const farR = cx + farHalfWidth;
@@ -69,8 +91,8 @@ function Backdrop(props: { farY: number; nearY: number; farHalfWidth: number; ne
   return (
     <g className="lt-backdrop">
       {/* wall */}
-      <rect x="0" y="0" width="1200" height="760" fill={T.cream} />
-      <rect x="0" y="0" width="1200" height="300" fill={T.elevated} />
+      <rect x="0" y="0" width="1200" height={viewBoxHeight} fill={T.cream} />
+      <rect x="0" y="0" width="1200" height={Math.max(300, farY + 24)} fill={T.elevated} />
       {/* tiled splash-back: quiet, disciplined, never busy */}
       <g stroke={T.metalChampagne} strokeWidth={2} opacity={0.8}>
         <path d="M0 246 H1200" />
@@ -78,8 +100,8 @@ function Backdrop(props: { farY: number; nearY: number; farHalfWidth: number; ne
         <path d="M0 124 H1200" />
       </g>
       {/* raised far shelf plank */}
-      <rect x="24" y="8" width="1152" height="232" rx="18" fill={T.sand} opacity={0.55} />
-      <rect x="24" y="8" width="1152" height="232" rx="18" fill="none" stroke={T.ink} strokeWidth={FRAME_OUTLINE} />
+      <rect x="24" y="8" width="1152" height={Math.max(232, farY - 16)} rx="18" fill={T.sand} opacity={0.55} />
+      <rect x="24" y="8" width="1152" height={Math.max(232, farY - 16)} rx="18" fill="none" stroke={T.ink} strokeWidth={FRAME_OUTLINE} />
       {/* the desk slab, tilted: far edge narrower than the near edge */}
       <path
         d={`M${farL} ${farY} L${farR} ${farY} L${nearR} ${nearY} L${nearL} ${nearY} Z`}
@@ -122,9 +144,10 @@ export function LabTableScene(props: LabTableSceneProps) {
     examMode,
     demoMode,
     focusObjectId,
+    lastBeat,
+    locked,
     onActivate,
     onVerb,
-    onCancelCarry,
   } = props;
 
   const sceneRef = useRef<HTMLDivElement>(null);
@@ -140,6 +163,14 @@ export function LabTableScene(props: LabTableSceneProps) {
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const [dismissedQuipNonce, setDismissedQuipNonce] = useState(0);
   const [carryLoupeId, setCarryLoupeId] = useState<string | null>(null);
+  const [reducedMotion, setReducedMotion] = useState(
+    () =>
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  );
+  /** The last beat whose close-up already finished its hold (identity-keyed, one per beat). */
+  const [releasedBeat, setReleasedBeat] = useState<TableBeatRef | null>(null);
 
   const fullscreenAvailable =
     typeof document !== 'undefined' && Boolean(document.documentElement?.requestFullscreen);
@@ -151,6 +182,14 @@ export function LabTableScene(props: LabTableSceneProps) {
     return () => window.removeEventListener('resize', onResize);
   }, []);
 
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return undefined;
+    const query = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const onChange = (event: MediaQueryListEvent) => setReducedMotion(event.matches);
+    query.addEventListener('change', onChange);
+    return () => query.removeEventListener('change', onChange);
+  }, []);
+
   /* Transient quip: ~2s, dismissible, never announced (decorative flavour). */
   useEffect(() => {
     if (!quip) return undefined;
@@ -160,11 +199,59 @@ export function LabTableScene(props: LabTableSceneProps) {
   }, [quip, quipNonce]);
 
   const layout = useMemo(() => buildTableLayout(breakpoint, layoutEntries), [breakpoint, layoutEntries]);
+  const viewBoxHeight = layout.viewBoxHeight;
+
+  /* Action close-up: hold the push for the beat's frame length, then release. */
+  const closeUpForBeat =
+    lastBeat && isCloseUpVerb(lastBeat.verb) ? closeUpTimeline(lastBeat.verb, reducedMotion) : null;
+  const closeUpFocus: CloseUpFocus | null = closeUpForBeat && lastBeat
+    ? closeUpFocusRect(layout, lastBeat.targetId ?? lastBeat.actorId)
+    : null;
+
+  useEffect(() => {
+    if (!lastBeat || !isCloseUpVerb(lastBeat.verb)) return undefined;
+    if (releasedBeat === lastBeat) return undefined;
+    const timeline = closeUpTimeline(lastBeat.verb, reducedMotion);
+    const focus = closeUpFocusRect(layout, lastBeat.targetId ?? lastBeat.actorId);
+    if (!focus) return undefined;
+    const timer = window.setTimeout(() => {
+      setReleasedBeat(lastBeat);
+    }, timeline.easeMs + timeline.holdMs);
+    return () => window.clearTimeout(timer);
+  }, [lastBeat, releasedBeat, reducedMotion, layout]);
+
+  const pushActive = Boolean(
+    closeUpForBeat && closeUpFocus && lastBeat && releasedBeat !== lastBeat,
+  );
+  const camera = pushActive && closeUpForBeat && closeUpFocus
+    ? composeCloseUpTransform({
+        zoom,
+        pan,
+        stageWidth: layout.stageWidth,
+        stageHeight: layout.stageHeight,
+        viewBoxWidth: TABLE_VIEWBOX.width,
+        viewBoxHeight,
+        focus: closeUpFocus,
+        magnification: closeUpForBeat.magnification,
+      })
+    : { scale: 1, x: 0, y: 0 };
+  let cameraTransition: string | undefined;
+  if (closeUpForBeat && closeUpForBeat.mode === 'eased') {
+    if (pushActive) {
+      cameraTransition = closeUpCssTransition(closeUpForBeat.easeMs, closeUpForBeat.easeCurve);
+    } else if (lastBeat && releasedBeat === lastBeat) {
+      cameraTransition = closeUpCssTransition(closeUpForBeat.returnMs, closeUpForBeat.returnCurve);
+    }
+  }
 
   const carried: LabObject | undefined = carryId ? objectById(objectSet, carryId) : undefined;
+  const dockSurface = dockSurfaceFor({ carryId, demoMode, locked });
   const outcomeAllowed = outcomeVisible(examMode ? 'exam' : 'learn', Boolean(outcome) && !demoMode);
   const hintsAllowed = hintSurfaceVisible(examMode ? 'exam' : 'learn') && !demoMode;
-  const loupeId = carryLoupeId ?? (carryId && hintsAllowed ? carryId : null);
+  const loupeAllowed = hintsAllowed || demoMode;
+  const loupeId = demoMode
+    ? (focusObjectId ?? null)
+    : (carryLoupeId ?? (carryId && hintsAllowed ? carryId : null));
   const loupePlacement = loupeId ? placementById(layout, loupeId) : undefined;
 
   const applyZoom = useCallback((next: number) => {
@@ -271,10 +358,10 @@ export function LabTableScene(props: LabTableSceneProps) {
     (event: React.KeyboardEvent<HTMLDivElement>) => {
       if (event.key === 'Escape') {
         setCarryLoupeId(null);
-        onCancelCarry();
+        if (carryId) onActivate(carryId);
       }
     },
-    [onCancelCarry],
+    [carryId, onActivate],
   );
 
   /** Arrow keys rove focus across the bench in layout order (Enter resolves the pair). */
@@ -452,93 +539,128 @@ export function LabTableScene(props: LabTableSceneProps) {
         onPointerCancel={handleStagePointerUp}
       >
         <div
+          data-lt-camera="true"
           className="origin-center"
           style={{
-            transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`,
+            transform: `translate(${camera.x}px, ${camera.y}px) scale(${camera.scale})`,
+            transition: cameraTransition,
           }}
         >
-          <svg
-            viewBox={`0 0 ${TABLE_VIEWBOX.width} ${TABLE_VIEWBOX.height}`}
-            className="block h-auto w-full select-none"
-            role="img"
-            aria-label="Lab table with reagent shelf, given salt, test tubes and burner"
+          <div
+            className="origin-center"
+            style={{
+              transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`,
+            }}
           >
-            <Backdrop
-              farY={layout.desk.farY}
-              nearY={layout.desk.nearY}
-              farHalfWidth={layout.desk.farHalfWidth}
-              nearHalfWidth={layout.desk.nearHalfWidth}
-            />
-            {layout.placements.map((placement) => {
-              const object = objectById(objectSet, placement.id);
-              if (!object) return null;
-              return (
-                <TableObjectArt
-                  key={placement.id}
-                  object={object}
-                  x={placement.x}
-                  y={placement.y}
-                  size={placement.size}
-                  artScale={placement.artScale}
-                  highlight={carryId === placement.id || focusObjectId === placement.id}
-                  demoted={Boolean(carryId) && carryId !== placement.id}
-                />
-              );
-            })}
-          </svg>
+            <svg
+              viewBox={`0 0 ${TABLE_VIEWBOX.width} ${viewBoxHeight}`}
+              className="block h-auto w-full select-none"
+              role="img"
+              aria-label="Lab table with reagent shelf, given salt, test tubes and burner"
+            >
+              <Backdrop
+                farY={layout.desk.farY}
+                nearY={layout.desk.nearY}
+                farHalfWidth={layout.desk.farHalfWidth}
+                nearHalfWidth={layout.desk.nearHalfWidth}
+                viewBoxHeight={viewBoxHeight}
+              />
+              {layout.placements.map((placement) => {
+                const object = objectById(objectSet, placement.id);
+                if (!object) return null;
+                return (
+                  <TableObjectArt
+                    key={placement.id}
+                    object={object}
+                    x={placement.x}
+                    y={placement.y}
+                    size={placement.size}
+                    artScale={placement.artScale}
+                    highlight={carryId === placement.id || focusObjectId === placement.id}
+                    demoted={Boolean(carryId) && carryId !== placement.id}
+                  />
+                );
+              })}
+            </svg>
 
-          {/* DOM hit layer: every object is a real button in tab order */}
-          <div className="absolute inset-0">
-            {layout.placements.map((placement) => {
-              const object = objectById(objectSet, placement.id);
-              if (!object) return null;
-              const left = (placement.x / TABLE_VIEWBOX.width) * 100;
-              const top = (placement.y / TABLE_VIEWBOX.height) * 100;
-              const width = (placement.size / TABLE_VIEWBOX.width) * 100;
-              const height = (placement.size / TABLE_VIEWBOX.height) * 100;
-              return (
-                <button
-                  key={placement.id}
-                  id={'lt-obj-' + placement.id}
-                  type="button"
-                  data-lt-object={placement.id}
-                  aria-label={object.label}
-                  aria-pressed={carryId === placement.id}
-                  disabled={demoMode}
-                  onClick={() => activate(placement.id)}
-                  onKeyDown={handleObjectKeyDown(placement.id)}
-                  onPointerDown={handlePointerDown(placement.id)}
-                  onPointerMove={handlePointerMove}
-                  onPointerUp={handlePointerUp(placement.id)}
-                  onFocus={() => setCarryLoupeId(placement.id)}
-                  className="absolute rounded-[10px] border-2 border-transparent bg-transparent transition-transform active:scale-[0.97]"
-                  style={{
-                    left: `${left}%`,
-                    top: `${top}%`,
-                    width: `${width}%`,
-                    height: `${height}%`,
-                    minWidth: '44px',
-                    minHeight: '44px',
-                  }}
-                />
-              );
-            })}
+            {/* DOM hit layer: every object is a real button in tab order */}
+            <div className="absolute inset-0">
+              {layout.placements.map((placement) => {
+                const object = objectById(objectSet, placement.id);
+                if (!object) return null;
+                const left = (placement.x / TABLE_VIEWBOX.width) * 100;
+                const top = (placement.y / viewBoxHeight) * 100;
+                const width = (placement.size / TABLE_VIEWBOX.width) * 100;
+                const height = (placement.size / viewBoxHeight) * 100;
+                return (
+                  <button
+                    key={placement.id}
+                    id={'lt-obj-' + placement.id}
+                    type="button"
+                    data-lt-object={placement.id}
+                    aria-label={object.label}
+                    aria-pressed={carryId === placement.id}
+                    disabled={demoMode}
+                    onClick={() => activate(placement.id)}
+                    onKeyDown={handleObjectKeyDown(placement.id)}
+                    onPointerDown={handlePointerDown(placement.id)}
+                    onPointerMove={handlePointerMove}
+                    onPointerUp={handlePointerUp(placement.id)}
+                    onFocus={() => setCarryLoupeId(placement.id)}
+                    className="absolute rounded-[10px] border-2 border-transparent bg-transparent transition-transform active:scale-[0.97]"
+                    style={{
+                      left: `${left}%`,
+                      top: `${top}%`,
+                      width: `${width}%`,
+                      height: `${height}%`,
+                      minWidth: '44px',
+                      minHeight: '44px',
+                    }}
+                  />
+                );
+              })}
+            </div>
           </div>
         </div>
       </div>
 
-      {/* Carry chip, outcome caption, quip, loupe */}
+      {/* Dock surface (tray / idle prompt), outcome caption, quip, loupe */}
       <div className="flex flex-wrap items-start justify-between gap-2.5">
-        <div className="flex min-w-0 flex-col gap-2">
-          {carryId && carried ? (
-            <p
-              id="lt-carry-chip"
-              className="inline-flex max-w-full items-center gap-2 rounded-full border-[2.5px] border-rim bg-mango px-3 py-1.5 font-display text-xs font-bold leading-snug text-[#1A1412] shadow-[0_3px_0_var(--shadow-ink)]"
+        <div className="basis-full">
+          {dockSurface === 'tray' && carried ? (
+            <section
+              id="lt-tray"
+              aria-label="In hand"
+              className="flex flex-col gap-2 rounded-card border-[2.5px] border-rim bg-mango px-3 py-2 text-[#1A1412] shadow-[0_3px_0_var(--shadow-ink)] sm:flex-row sm:items-center sm:justify-between"
             >
-              <span className="truncate">In hand: {carried.label}</span>
+              <div className="flex min-w-0 flex-col gap-1">
+                <p id="lt-tray-label" className="whitespace-normal break-words font-display text-sm font-bold leading-snug">
+                  In hand: {carried.label}
+                </p>
+                <p id="lt-tray-hint" className="whitespace-normal text-xs font-semibold leading-snug">
+                  {carryGuidanceFor(carried.kind)}
+                </p>
+              </div>
+              <button
+                id="lt-tray-putback"
+                type="button"
+                onClick={() => onActivate(carried.id)}
+                className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center whitespace-normal rounded-btn border-[2.5px] border-rim bg-card px-3 font-display text-xs font-semibold leading-snug text-ink shadow-[0_3px_0_var(--shadow-ink)] transition-transform active:translate-y-[2px]"
+              >
+                Put back
+              </button>
+            </section>
+          ) : dockSurface === 'idle-prompt' ? (
+            <p
+              id="lt-idle-prompt"
+              className="w-full rounded-card border-[2.5px] border-rim bg-elevated px-3 py-2 text-center text-xs font-semibold leading-snug text-ink-2 shadow-[0_2px_0_var(--shadow-ink)]"
+            >
+              {IDLE_PROMPT_TEXT}
             </p>
           ) : null}
+        </div>
 
+        <div className="flex min-w-0 flex-col gap-2">
           {captionVisible && outcome ? (
             <p
               id="lt-outcome-caption"
@@ -551,20 +673,19 @@ export function LabTableScene(props: LabTableSceneProps) {
           ) : null}
 
           {quipShowing && quip ? (
-            <button
+            <span
               id="lt-quip"
-              type="button"
               aria-hidden="true"
-              tabIndex={-1}
+              role="presentation"
               onClick={() => setDismissedQuipNonce(quipNonce)}
-              className="max-w-xs rounded-full border-2 border-rim bg-elevated px-3 py-1.5 text-left text-xs font-semibold italic leading-snug text-ink shadow-[0_2px_0_var(--shadow-ink)]"
+              className="inline-block max-w-xs cursor-pointer whitespace-normal rounded-full border-2 border-rim bg-elevated px-3 py-1.5 text-left text-xs font-semibold italic leading-snug text-ink shadow-[0_2px_0_var(--shadow-ink)]"
             >
               {quip}
-            </button>
+            </span>
           ) : null}
         </div>
 
-        {loupeId && loupePlacement && hintsAllowed ? (
+        {loupeId && loupePlacement && loupeAllowed ? (
           <figure
             id="lt-loupe"
             className="m-0 inline-flex flex-col items-center gap-1.5 rounded-card border-[2.5px] border-rim bg-elevated p-2 shadow-[0_3px_0_var(--shadow-ink)]"
@@ -574,7 +695,7 @@ export function LabTableScene(props: LabTableSceneProps) {
               height={148}
               viewBox={`${loupePlacement.x} ${loupePlacement.y} ${loupePlacement.size} ${loupePlacement.size}`}
               role="img"
-              aria-label="Magnified view of the object in hand"
+              aria-label={demoMode ? 'Magnified view of the object on the bench' : 'Magnified view of the object in hand'}
               className="rounded-full border-[3px] border-rim"
             >
               <rect

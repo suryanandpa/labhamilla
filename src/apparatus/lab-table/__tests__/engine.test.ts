@@ -32,9 +32,32 @@ import {
   type SaltStationId,
 } from '../../test-tube-rack/engine';
 import { SALT_PRESET, NOT_IDENTIFIED_YET } from '../../test-tube-rack/saltAnalysisPresets';
-import { applyVerb, singleTargetVerbs, type TableVerbId } from '@/apparatus/shared/lab-table/verbs';
+import {
+  IDLE_PROMPT_TEXT,
+  applyVerb,
+  carryGuidanceFor,
+  singleTargetVerbs,
+  type TableVerbId,
+} from '@/apparatus/shared/lab-table/verbs';
 import type { LabObject, TableObjectSet } from '@/apparatus/shared/lab-table/objectModel';
-import { replayTableEvents, pickLabTableQuip, appendTableEvent } from '@/apparatus/shared/lab-table/eventLog';
+import {
+  replayTableEvents,
+  pickLabTableQuip,
+  appendTableEvent,
+  lastTableBeat,
+} from '@/apparatus/shared/lab-table/eventLog';
+import { LAB_TABLE_FORBIDDEN_ATTRS, listLabTableGuardSweep } from '@/apparatus/shared/lab-table/examGuard';
+import {
+  CLOSE_UP_MAGNIFICATION,
+  STAGE_WIDTH,
+  buildTableLayout,
+  closeUpFocusRect,
+  closeUpTimeline,
+  composeCloseUpTransform,
+  hitTest,
+  isCloseUpVerb,
+  placementById,
+} from '@/apparatus/shared/lab-table/scene/geometry';
 import type { ReactionOutcome } from '@/apparatus/shared/lab-table/reactionTables';
 import { SALT_TABLE_COACH_STEPS, SALT_TABLE_QUIPS } from '../saltTableCoachSteps';
 import {
@@ -1169,5 +1192,134 @@ describe('14. Watching-partner quip surface (outcome-blind)', () => {
       return picks;
     };
     expect(collect(a)).toEqual(collect(b));
+  });
+});
+
+/* ================================ group 16 ================================ */
+
+const SHELF_IDENTITY_RE = /copper|zinc|lead|barium|calcium|magnesium|blue vitriol/i;
+const SALT_IDENTITY_RE = /copper|sulphate|carbonate|chloride|nitrate|acetate|ammonium|CuSO/i;
+
+describe('16. Experience pass — measured 360 bench, close-up beats, dock coherence', () => {
+  it('fits the real 27-object bench at the measured 360 stage width with zero overlap', () => {
+    expect(SALT_TABLE_OBJECT_IDS).toHaveLength(27);
+    expect(STAGE_WIDTH[360]).toBe(272);
+    const layout = buildTableLayout(360, SALT_TABLE_LAYOUT_ENTRIES);
+    expect(layout.cell).toBe(200);
+    expect(layout.placements).toHaveLength(27);
+    expect(layout.hits).toHaveLength(27);
+    for (const hit of layout.hits) {
+      expect(hit.width, hit.id).toBeGreaterThanOrEqual(44);
+      expect(hit.height, hit.id).toBeGreaterThanOrEqual(44);
+    }
+    for (let i = 0; i < layout.hits.length; i += 1) {
+      for (let j = i + 1; j < layout.hits.length; j += 1) {
+        const a = layout.hits[i];
+        const b = layout.hits[j];
+        const overlapX = Math.min(a.left + a.width, b.left + b.width) - Math.max(a.left, b.left);
+        const overlapY = Math.min(a.top + a.height, b.top + b.height) - Math.max(a.top, b.top);
+        expect(overlapX > 0.001 && overlapY > 0.001, a.id + ' vs ' + b.id).toBe(false);
+      }
+    }
+    for (const hit of layout.hits) {
+      expect(hitTest(layout, hit.left + hit.width / 2, hit.top + hit.height / 2), hit.id).toBe(hit.id);
+    }
+    for (const placement of layout.placements) {
+      expect(placement.x).toBeGreaterThanOrEqual(0);
+      expect(placement.y).toBeGreaterThanOrEqual(0);
+      expect(placement.x + placement.size).toBeLessThanOrEqual(1200);
+      expect(placement.y + placement.size).toBeLessThanOrEqual(layout.viewBoxHeight);
+    }
+  });
+
+  it('aims every close-up at the action vessel and replays Watch How pushes identically', () => {
+    const beats: Array<{ verb: TableVerbId; actorId: string; targetId: string }> = [
+      { verb: 'scoop', actorId: 'given-salt', targetId: 'tube-1' },
+      { verb: 'pour', actorId: R_BACL2, targetId: 'tube-1' },
+      { verb: 'heat', actorId: 'burner', targetId: 'tube-1' },
+    ];
+    for (const breakpoint of [360, 1280] as const) {
+      const layout = buildTableLayout(breakpoint, SALT_TABLE_LAYOUT_ENTRIES);
+      for (const beat of beats) {
+        const targetId = beat.targetId ?? beat.actorId;
+        const focus = closeUpFocusRect(layout, targetId);
+        const placement = placementById(layout, targetId);
+        expect(focus, breakpoint + ' ' + targetId).not.toBeNull();
+        expect(placement, breakpoint + ' ' + targetId).toBeDefined();
+        if (!focus || !placement) return;
+        expect(focus.x).toBeLessThanOrEqual(placement.x + 1e-9);
+        expect(focus.y).toBeLessThanOrEqual(placement.y + 1e-9);
+        expect(focus.x + focus.width).toBeGreaterThanOrEqual(placement.x + placement.size - 1e-9);
+        expect(focus.y + focus.height).toBeGreaterThanOrEqual(placement.y + placement.size - 1e-9);
+      }
+    }
+    expect(SALT_TABLE_DEMO_FRAMES).toHaveLength(7);
+    for (const frame of SALT_TABLE_DEMO_FRAMES) {
+      const beat = lastTableBeat(frame.events);
+      expect(beat, frame.id).not.toBeNull();
+      if (!beat) continue;
+      expect(isCloseUpVerb(beat.verb), frame.id).toBe(true);
+      const focusId = beat.targetId ?? beat.actorId;
+      expect(focusId, frame.id).toMatch(/^tube-[1-6]$/);
+      for (const breakpoint of [360, 1280] as const) {
+        const layout = buildTableLayout(breakpoint, SALT_TABLE_LAYOUT_ENTRIES);
+        const focus = closeUpFocusRect(layout, focusId);
+        expect(focus, frame.id + ' ' + breakpoint).not.toBeNull();
+        if (!focus) continue;
+        const timeline = closeUpTimeline(beat.verb, false);
+        const input = {
+          zoom: 1,
+          pan: { x: 0, y: 0 },
+          stageWidth: layout.stageWidth,
+          stageHeight: layout.stageHeight,
+          viewBoxWidth: 1200,
+          viewBoxHeight: layout.viewBoxHeight,
+          focus,
+          magnification: timeline.magnification,
+        };
+        const first = composeCloseUpTransform(input);
+        const second = composeCloseUpTransform(input);
+        expect(first, frame.id + ' ' + breakpoint).toEqual(second);
+        expect(first.scale).toBe(CLOSE_UP_MAGNIFICATION);
+      }
+    }
+  });
+
+  it('delivers every guard-sweep id in source and never ships the removed chip', () => {
+    const combined =
+      Object.values(RIG_SOURCE).join('\n') + '\n' + Object.values(KERNEL_SOURCE).join('\n');
+    const scene = KERNEL_SOURCE['../../shared/lab-table/scene/LabTableScene.tsx'] ?? '';
+    expect(combined.includes('lt-carry-chip')).toBe(false);
+    const sweep = listLabTableGuardSweep();
+    for (const id of sweep) {
+      if (!id.startsWith('#lt-')) continue;
+      expect(combined.includes('id="' + id.slice(1) + '"'), id).toBe(true);
+    }
+    expect(sweep).toContain('#lt-log-panel');
+    expect(KERNEL_SOURCE['../../shared/lab-table/verbs.ts'] ?? '').toContain(IDLE_PROMPT_TEXT);
+    expect(scene).toContain('Put back');
+    expect(scene).toContain('lt-tray-putback');
+    expect(scene).toContain('data-lt-camera');
+  });
+
+  it('keeps the tray and idle prompt exam-neutral', () => {
+    const set = createSaltTableObjectSet();
+    const sample = set.objects.find((object) => object.id === 'given-salt');
+    expect(sample?.label).toBe('Given salt');
+    for (const bottle of SALT_TABLE_SHELF_BOTTLES) {
+      expect(SHELF_IDENTITY_RE.test(bottle.label), bottle.label).toBe(false);
+    }
+    for (const object of set.objects) {
+      const line = carryGuidanceFor(object.kind);
+      expect(SHELF_IDENTITY_RE.test(line), object.kind).toBe(false);
+      expect(SALT_IDENTITY_RE.test(line), object.kind).toBe(false);
+      expect(MALAYALAM_RE.test(line), object.kind).toBe(false);
+    }
+    expect(SHELF_IDENTITY_RE.test(IDLE_PROMPT_TEXT)).toBe(false);
+    expect(SALT_IDENTITY_RE.test(IDLE_PROMPT_TEXT)).toBe(false);
+    expect(MALAYALAM_RE.test(IDLE_PROMPT_TEXT)).toBe(false);
+    expect(carryGuidanceFor.length).toBe(1);
+    const sweep = listLabTableGuardSweep();
+    for (const attr of LAB_TABLE_FORBIDDEN_ATTRS) expect(sweep).toContain(attr);
   });
 });

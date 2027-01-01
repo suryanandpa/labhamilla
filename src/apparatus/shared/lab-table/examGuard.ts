@@ -37,7 +37,11 @@ export const LAB_TABLE_FORBIDDEN_ATTRS: readonly string[] = [
 export function listLabTableGuardSweep(): readonly string[] {
   return [
     '#lt-scene',
-    '#lt-carry-chip',
+    '#lt-tray',
+    '#lt-tray-label',
+    '#lt-tray-putback',
+    '#lt-tray-hint',
+    '#lt-idle-prompt',
     '#lt-outcome-caption',
     '#lt-quip',
     '#lt-loupe',

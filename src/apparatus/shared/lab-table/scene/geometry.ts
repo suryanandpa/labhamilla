@@ -1,10 +1,12 @@
 /**
  * Lab-Table scene geometry (MIT License). Pure functions only.
  *
- * A 1200 x 760 world with three zones (shelf band, bench band, dock strip) laid out per
- * breakpoint so that EVERY object keeps a >= 44 px hit area and no two hit areas overlap.
- * Also owns the zoom / pan clamps, the loupe crop math and the floating-text face contract.
+ * A 1200 x 760 desktop world (taller on the 360 layout: see `VIEWBOX_HEIGHT`) with three
+ * zones (shelf band, bench band, dock strip) laid out per breakpoint so that EVERY object
+ * keeps a >= 44 px hit area and no two hit areas overlap. Also owns the zoom / pan clamps,
+ * the loupe crop math, the action close-up camera math and the floating-text face contract.
  */
+import { beatFor, type TableVerbId } from '../verbs';
 
 export const TABLE_VIEWBOX = { width: 1200, height: 760 } as const;
 
@@ -20,16 +22,23 @@ export type TableZoom = (typeof ZOOM_LEVELS)[number];
 
 /** CSS px width of the scene stage box per breakpoint (page padding already removed). */
 export const STAGE_WIDTH: Readonly<Record<TableBreakpoint, number>> = {
-  360: 344,
+  360: 272,
   768: 720,
   1280: 1120,
 };
 
 /** World-unit cell per breakpoint, chosen so `cell * scale >= MIN_HIT_PX`. */
 const CELL_SIZE: Readonly<Record<TableBreakpoint, number>> = {
-  360: 160,
+  360: 200,
   768: 80,
   1280: 72,
+};
+
+/** World-box height per breakpoint: the 360 grid needs three 200-unit rows per zone. */
+export const VIEWBOX_HEIGHT: Readonly<Record<TableBreakpoint, number>> = {
+  360: 1320,
+  768: 760,
+  1280: 760,
 };
 
 const SHELF_TOP = 24;
@@ -69,9 +78,9 @@ export interface TableLayoutEntry {
 }
 
 export interface TablePlacement extends TableLayoutEntry {
-  /** World-unit left edge inside the 1200 x 760 viewBox. */
+  /** World-unit left edge inside the 1200-wide viewBox. */
   x: number;
-  /** World-unit top edge inside the 1200 x 760 viewBox. */
+  /** World-unit top edge inside the breakpoint's viewBox height. */
   y: number;
   /** World-unit square cell edge (also the hit cell). */
   size: number;
@@ -92,6 +101,8 @@ export interface TableLayout {
   /** CSS px width of the scene stage box. */
   stageWidth: number;
   stageHeight: number;
+  /** World-box height (760 on desktop, taller on the 360 layout: see `VIEWBOX_HEIGHT`). */
+  viewBoxHeight: number;
   /** CSS px per world unit. */
   scale: number;
   cell: number;
@@ -179,8 +190,9 @@ export function buildTableLayout(
 
   const rows = shelfRows.length + benchRows.length;
   const contentBottom = placements.reduce((max, placement) => Math.max(max, placement.y + placement.size), 0);
+  const viewBoxHeight = Math.max(VIEWBOX_HEIGHT[breakpoint], contentBottom + 8);
   const stageHeight = Math.max(
-    STAGE_WIDTH[breakpoint] * (TABLE_VIEWBOX.height / TABLE_VIEWBOX.width),
+    STAGE_WIDTH[breakpoint] * (viewBoxHeight / TABLE_VIEWBOX.width),
     contentBottom * scale,
   );
 
@@ -195,6 +207,7 @@ export function buildTableLayout(
     breakpoint,
     stageWidth: STAGE_WIDTH[breakpoint],
     stageHeight,
+    viewBoxHeight,
     scale,
     cell,
     placements,
@@ -270,14 +283,167 @@ export interface LoupeCrop {
 }
 
 /** Crops a centred window on an object for the magnifier inset. */
-export function loupeCropFor(placement: TablePlacement, factor = 2.5): LoupeCrop {
+export function loupeCropFor(
+  placement: TablePlacement,
+  factor = 2.5,
+  viewBoxHeight: number = TABLE_VIEWBOX.height,
+): LoupeCrop {
   const safeFactor = Number.isFinite(factor) && factor > 1 ? factor : 2.5;
+  const safeHeight =
+    Number.isFinite(viewBoxHeight) && viewBoxHeight > 0 ? viewBoxHeight : TABLE_VIEWBOX.height;
   const size = Math.max(MIN_HIT_PX, placement.size * 1.6);
   const centreX = placement.x + placement.size / 2;
   const centreY = placement.y + placement.size / 2;
   const x = Math.min(Math.max(0, centreX - size / 2), TABLE_VIEWBOX.width - size);
-  const y = Math.min(Math.max(0, centreY - size / 2), TABLE_VIEWBOX.height - size);
+  const y = Math.min(Math.max(0, centreY - size / 2), Math.max(0, safeHeight - size));
   return { id: placement.id, x, y, size, factor: safeFactor };
+}
+
+/* ---------------------------- Action close-up ---------------------------- */
+
+/** Close-up verbs: the reference-video action beat set (pour, scoop, heat). */
+export const CLOSE_UP_VERBS: readonly TableVerbId[] = ['pour', 'scoop', 'heat'];
+/** Extra camera magnification on top of the student zoom. */
+export const CLOSE_UP_MAGNIFICATION = 1.35;
+/** Push-in duration (house spring, within the 140-180 ms pop-in band). */
+export const CLOSE_UP_EASE_MS = 160;
+/** Ease-back duration (house punch curve, within the 180-220 ms band). */
+export const CLOSE_UP_RETURN_MS = 200;
+/** Frame length used to turn a beat's stepped frames into a hold duration. */
+export const BEAT_FRAME_MS = 40;
+export const CLOSE_UP_EASE_CURVE = 'cubic-bezier(0.34, 1.56, 0.64, 1)';
+export const CLOSE_UP_RETURN_CURVE = 'cubic-bezier(0.16, 1, 0.3, 1)';
+/** Padding around the focused cell, as a fraction of the cell edge. */
+export const CLOSE_UP_PAD_FACTOR = 0.28;
+
+export interface CloseUpFocus {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+/** CSS px translate + scale of the camera layer. */
+export interface CameraLayerTransform {
+  scale: number;
+  x: number;
+  y: number;
+}
+
+/** Focus rect around ONE object's cell, padded and clamped inside [0,1200] x [0,layout.viewBoxHeight]. Unknown id -> null. */
+export function closeUpFocusRect(layout: TableLayout, objectId: string): CloseUpFocus | null {
+  const placement = placementById(layout, objectId);
+  if (!placement) return null;
+  const boxWidth = TABLE_VIEWBOX.width;
+  const boxHeight = layout.viewBoxHeight;
+  const pad = placement.size * CLOSE_UP_PAD_FACTOR;
+  const span = Math.min(placement.size + pad * 2, boxWidth);
+  const height = Math.min(placement.size + pad * 2, boxHeight);
+  const x = Math.min(Math.max(0, placement.x - pad), Math.max(0, boxWidth - span));
+  const y = Math.min(Math.max(0, placement.y - pad), Math.max(0, boxHeight - height));
+  return { x, y, width: span, height };
+}
+
+export function isCloseUpVerb(verb: TableVerbId): boolean {
+  return CLOSE_UP_VERBS.includes(verb);
+}
+
+export interface CloseUpTimeline {
+  /** Verb is a close-up verb. */
+  active: boolean;
+  /** `CLOSE_UP_MAGNIFICATION` when active, 1 when inactive. */
+  magnification: number;
+  /** `CLOSE_UP_EASE_MS` (eased) | 0 (reduced motion). */
+  easeMs: number;
+  /** `beatFor(verb).frames * BEAT_FRAME_MS` when active, 0 when inactive. */
+  holdMs: number;
+  /** `CLOSE_UP_RETURN_MS` (eased) | 0 (reduced motion). */
+  returnMs: number;
+  mode: 'eased' | 'cut';
+  easeCurve: string;
+  returnCurve: string;
+}
+
+/** Deterministic timeline of one beat: same (verb, reducedMotion) -> deep-equal result. Instant cut under reduced motion. */
+export function closeUpTimeline(verb: TableVerbId, reducedMotion: boolean): CloseUpTimeline {
+  const active = isCloseUpVerb(verb);
+  const cut = Boolean(reducedMotion);
+  return {
+    active,
+    magnification: active ? CLOSE_UP_MAGNIFICATION : 1,
+    easeMs: active && !cut ? CLOSE_UP_EASE_MS : 0,
+    holdMs: active ? beatFor(verb).frames * BEAT_FRAME_MS : 0,
+    returnMs: active && !cut ? CLOSE_UP_RETURN_MS : 0,
+    mode: cut ? 'cut' : 'eased',
+    easeCurve: cut ? 'linear' : CLOSE_UP_EASE_CURVE,
+    returnCurve: cut ? 'linear' : CLOSE_UP_RETURN_CURVE,
+  };
+}
+
+/** `transform 160ms cubic-bezier(0.34, 1.56, 0.64, 1)` — the CSS transition shorthand for one phase. */
+export function closeUpCssTransition(ms: number, curve: string): string {
+  const safeMs = Number.isFinite(ms) && ms >= 0 ? ms : 0;
+  return `transform ${safeMs}ms ${curve}`;
+}
+
+export interface CloseUpComposeInput {
+  zoom: number;
+  pan: StagePan;
+  stageWidth: number;
+  stageHeight: number;
+  viewBoxWidth: number;
+  viewBoxHeight: number;
+  focus: CloseUpFocus;
+  magnification: number;
+}
+
+/**
+ * Camera-layer transform so that  final(p) = c + Z.(p - c) + tTarget  (Z = k.zoom, c = stage centre):
+ *   tTarget = clampPan({ x: Z.(W/2 - fx), y: Z.(H/2 - fy) }, Z, W, H),  fx/fy = focus centre in stage px
+ *   camera  = { scale: k, x: tTarget.x - k.panSafe.x, y: tTarget.y - k.panSafe.y }
+ * The camera layer wraps the untouched student zoom layer: final = camera then zoom.
+ * magnification <= 1 or any non-finite input -> identity { scale: 1, x: 0, y: 0 }.
+ */
+export function composeCloseUpTransform(input: CloseUpComposeInput): CameraLayerTransform {
+  const identity: CameraLayerTransform = { scale: 1, x: 0, y: 0 };
+  const { zoom, pan, stageWidth, stageHeight, viewBoxWidth, viewBoxHeight, focus, magnification } =
+    input;
+  const finite = [
+    magnification,
+    zoom,
+    pan.x,
+    pan.y,
+    stageWidth,
+    stageHeight,
+    viewBoxWidth,
+    viewBoxHeight,
+    focus.x,
+    focus.y,
+    focus.width,
+    focus.height,
+  ].every((value) => Number.isFinite(value));
+  if (!finite) return identity;
+  if (magnification <= 1) return identity;
+  if (stageWidth <= 0 || stageHeight <= 0 || viewBoxWidth <= 0 || viewBoxHeight <= 0) return identity;
+  if (focus.width <= 0 || focus.height <= 0) return identity;
+
+  const k = magnification;
+  const safeZoom = clampZoom(zoom);
+  const panSafe = clampPan(pan, safeZoom, stageWidth, stageHeight);
+  const z = k * safeZoom;
+  const fx = ((focus.x + focus.width / 2) / viewBoxWidth) * stageWidth;
+  const fy = ((focus.y + focus.height / 2) / viewBoxHeight) * stageHeight;
+  const target = clampPan(
+    { x: z * (stageWidth / 2 - fx), y: z * (stageHeight / 2 - fy) },
+    z,
+    stageWidth,
+    stageHeight,
+  );
+  return {
+    scale: k,
+    x: target.x - k * panSafe.x,
+    y: target.y - k * panSafe.y,
+  };
 }
 
 /* --------------------------- Floating text contract ---------------------- */

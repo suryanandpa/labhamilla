@@ -11,7 +11,12 @@ import { Lightbulb } from 'lucide-react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { createObservationId } from '@/apparatus/shared/observationModel';
 import { LabTableScene } from '@/apparatus/shared/lab-table/scene/LabTableScene';
-import { appendTableEvent, pickLabTableQuip, replayTableEvents } from '@/apparatus/shared/lab-table/eventLog';
+import {
+  appendTableEvent,
+  lastTableBeat,
+  pickLabTableQuip,
+  replayTableEvents,
+} from '@/apparatus/shared/lab-table/eventLog';
 import { applyVerb, type TableVerbId } from '@/apparatus/shared/lab-table/verbs';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
@@ -155,6 +160,9 @@ function LabTableInner(props: ApparatusContract) {
       stationId: result.event.reactionRuleId,
     };
   }, [activeLog, initialSet, reactions]);
+
+  /** The latest logged beat (identity-stable per log change): drives the scene close-up camera. */
+  const beatRef = useMemo(() => lastTableBeat(activeLog), [activeLog]);
 
   const stationId = lastBeat?.stationId && stationMenuFor(lastBeat.stationId) ? lastBeat.stationId : null;
   const stationMenu: SaltTableStationMenu | null = stationId ? stationMenuFor(stationId) : null;
@@ -516,9 +524,10 @@ function LabTableInner(props: ApparatusContract) {
         examMode={isExam}
         demoMode={isDemo}
         focusObjectId={isDemo ? demoFrame.focusObjectId : null}
+        lastBeat={beatRef}
+        locked={submittedResult !== null}
         onActivate={handleActivate}
         onVerb={handleVerb}
-        onCancelCarry={() => setCarryId(null)}
       />
 
       <div className="flex flex-wrap items-center justify-between gap-2">

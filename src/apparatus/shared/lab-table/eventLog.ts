@@ -35,6 +35,28 @@ export function appendTableEvent(log: TableLog, event: Omit<TableEvent, 'seq'>):
   return [...log, next];
 }
 
+/** The most recent beat of a log — the camera/dock derivation input (pure, no wall-clock). */
+export interface TableBeatRef {
+  seq: number;
+  verb: TableVerbId;
+  actorId: string;
+  targetId: string | null;
+}
+
+/** Resolves the last beat of a log; an empty or malformed log yields null (never throws). */
+export function lastTableBeat(log: TableLog): TableBeatRef | null {
+  if (!Array.isArray(log) || log.length === 0) return null;
+  const last = log[log.length - 1] as Partial<TableEvent> | null | undefined;
+  if (!last || typeof last !== 'object') return null;
+  if (typeof last.verb !== 'string' || typeof last.actorId !== 'string') return null;
+  return {
+    seq: typeof last.seq === 'number' && Number.isFinite(last.seq) ? last.seq : 0,
+    verb: last.verb as TableVerbId,
+    actorId: last.actorId,
+    targetId: typeof last.targetId === 'string' ? last.targetId : null,
+  };
+}
+
 /** Pure fold over `applyVerb`: replaying a log reproduces the incrementally built state. */
 export function replayTableEvents(
   initial: TableObjectSet,

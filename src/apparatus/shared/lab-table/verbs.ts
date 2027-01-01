@@ -23,6 +23,7 @@ import {
   withContents,
   withObject,
   type LabObject,
+  type LabObjectKind,
   type TableObjectSet,
 } from './objectModel';
 import {
@@ -169,6 +170,47 @@ export function singleTargetVerbs(obj: LabObject | null | undefined): TableVerbI
   if (!isEmpty(obj)) verbs.push('drain');
   verbs.push('cap');
   return verbs;
+}
+
+/* --------------------------- Held-item dock surface ----------------------- */
+
+/** The undecorated idle-dock prompt (constant interface text — safe in every mode incl. Exam Test). */
+export const IDLE_PROMPT_TEXT = 'Tap anything on the bench to pick it up';
+
+const CARRY_GUIDANCE: Readonly<Record<LabObjectKind, string>> = {
+  'reagent-bottle': 'Tap a test tube or beaker to pour it.',
+  'wash-bottle': 'Tap a test tube or beaker to pour it.',
+  'salt-container': 'Tap a test tube to scoop a pinch into it.',
+  'test-tube': 'Tap a bottle, the burner or the rod to use it — or put it back.',
+  'beaker': 'Tap a bottle, the burner or the rod to use it — or put it back.',
+  'watch-glass': 'Tap a bottle, the burner or the rod to use it — or put it back.',
+  'burner': 'Tap a test tube or beaker to heat it.',
+  'glass-rod': 'Tap a bottle to dip it, or a tube to stir it.',
+  'dropper': 'Tap another object to use it — or put it back.',
+  'tube-rack': 'Tap another object to use it — or put it back.',
+  'tube-holder': 'Tap another object to use it — or put it back.',
+  'wire-gauze': 'Tap another object to use it — or put it back.',
+};
+
+/** Held-object guidance: one neutral line per object kind (never identity, never chemistry). */
+export function carryGuidanceFor(kind: LabObjectKind): string {
+  return CARRY_GUIDANCE[kind] ?? 'Tap another object to use it — or put it back.';
+}
+
+export interface DockSurfaceInput {
+  /** Object currently in hand, or null. */
+  carryId: string | null;
+  /** Watch How: the bench replays a frame and ignores input. */
+  demoMode: boolean;
+  /** Post-submit: the bench no longer accepts taps. */
+  locked?: boolean;
+}
+export type DockSurface = 'tray' | 'idle-prompt' | 'none';
+/** ONE derivation: the tray replaces the prompt while carrying; nothing shows in Watch How or after submit. */
+export function dockSurfaceFor(input: DockSurfaceInput): DockSurface {
+  if (input.demoMode || input.locked) return 'none';
+  if (input.carryId) return 'tray';
+  return 'idle-prompt';
 }
 
 export interface VerbContext {

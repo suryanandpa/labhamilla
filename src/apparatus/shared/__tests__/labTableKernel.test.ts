@@ -16,10 +16,13 @@ import {
   type TableObjectSet,
 } from '../lab-table/objectModel';
 import {
+  IDLE_PROMPT_TEXT,
   TABLE_VERBS,
   VERB_SFX,
   applyVerb,
   beatFor,
+  carryGuidanceFor,
+  dockSurfaceFor,
   resolvePairVerb,
   singleTargetVerbs,
   type TableVerbId,
@@ -33,6 +36,7 @@ import {
 } from '../lab-table/reactionTables';
 import {
   appendTableEvent,
+  lastTableBeat,
   replayTableEvents,
   tableLogFromJson,
   tableLogToJson,
@@ -49,18 +53,36 @@ import {
   revealVisible,
 } from '../lab-table/examGuard';
 import {
+  BEAT_FRAME_MS,
+  CLOSE_UP_EASE_CURVE,
+  CLOSE_UP_EASE_MS,
+  CLOSE_UP_MAGNIFICATION,
+  CLOSE_UP_PAD_FACTOR,
+  CLOSE_UP_RETURN_CURVE,
+  CLOSE_UP_RETURN_MS,
+  CLOSE_UP_VERBS,
   FLOATING_TEXT_PLACEMENTS,
   MIN_HIT_PX,
+  STAGE_WIDTH,
   TABLE_BREAKPOINTS,
   TEXT_FACES,
+  VIEWBOX_HEIGHT,
   ZOOM_LEVELS,
   buildTableLayout,
   clampPan,
   clampZoom,
+  closeUpCssTransition,
+  closeUpFocusRect,
+  closeUpTimeline,
+  composeCloseUpTransform,
   hitTest,
+  isCloseUpVerb,
   loupeCropFor,
   placementById,
   stepZoom,
+  type CloseUpComposeInput,
+  type CloseUpFocus,
+  type TableBreakpoint,
   type TableLayoutEntry,
 } from '../lab-table/scene/geometry';
 import { SFX_NAMES } from '@/utils/sfx';
@@ -515,6 +537,12 @@ describe('4. Event log determinism', () => {
 
 /* ================================ group 5 ================================= */
 
+/** 13 shelf + 14 bench entries — the frozen layout fixture for the geometry groups. */
+const faceEntries: TableLayoutEntry[] = [
+  ...Array.from({ length: 13 }, (_, index) => ({ id: 'bottle-' + index, zone: 'shelf' as const })),
+  ...Array.from({ length: 14 }, (_, index) => ({ id: 'bench-' + index, zone: 'bench' as const })),
+];
+
 describe('5. Exam-guard seams and geometry', () => {
   it('gates outcomes, hints and reveals from one seam set', () => {
     expect(outcomeVisible('exam', false)).toBe(false);
@@ -533,11 +561,6 @@ describe('5. Exam-guard seams and geometry', () => {
     expect(sweep).toContain('[data-lt-option-set]');
     for (const attr of LAB_TABLE_FORBIDDEN_ATTRS) expect(sweep).toContain(attr);
   });
-
-  const faceEntries: TableLayoutEntry[] = [
-    ...Array.from({ length: 13 }, (_, index) => ({ id: 'bottle-' + index, zone: 'shelf' as const })),
-    ...Array.from({ length: 14 }, (_, index) => ({ id: 'bench-' + index, zone: 'bench' as const })),
-  ];
 
   it('keeps every hit rect at least 44 px and non-overlapping at 360 / 768 / 1280', () => {
     for (const breakpoint of TABLE_BREAKPOINTS) {
@@ -564,8 +587,64 @@ describe('5. Exam-guard seams and geometry', () => {
         expect(placement.x + placement.size).toBeLessThanOrEqual(1200);
       }
       const last = layout.placements[layout.placements.length - 1];
-      expect(last.y + last.size).toBeLessThanOrEqual(760);
+      expect(last.y + last.size).toBeLessThanOrEqual(layout.viewBoxHeight);
     }
+  });
+
+  it('lays out the 360 bench at the measured 272 px stage: 200-unit cells, 1320-tall box, ≥44 px, zero overlap, centre-hits-self', () => {
+    expect(STAGE_WIDTH[360]).toBe(272);
+    expect(VIEWBOX_HEIGHT[360]).toBe(1320);
+    expect(VIEWBOX_HEIGHT[768]).toBe(760);
+    expect(VIEWBOX_HEIGHT[1280]).toBe(760);
+    const expectedCells: Record<TableBreakpoint, number> = { 360: 200, 768: 80, 1280: 72 };
+    for (const breakpoint of TABLE_BREAKPOINTS) {
+      const layout = buildTableLayout(breakpoint, faceEntries);
+      expect(layout.cell, 'cell ' + breakpoint).toBe(expectedCells[breakpoint]);
+      expect(layout.scale, 'scale ' + breakpoint).toBeCloseTo(STAGE_WIDTH[breakpoint] / 1200, 10);
+      expect(layout.viewBoxHeight, 'viewBoxHeight ' + breakpoint).toBe(
+        Math.max(VIEWBOX_HEIGHT[breakpoint], layout.placements.reduce((max, placement) => Math.max(max, placement.y + placement.size), 0) + 8),
+      );
+      expect(layout.viewBoxHeight, 'floor ' + breakpoint).toBeGreaterThanOrEqual(VIEWBOX_HEIGHT[breakpoint]);
+      for (const hit of layout.hits) {
+        expect(hit.width, breakpoint + ' ' + hit.id).toBeGreaterThanOrEqual(MIN_HIT_PX);
+        expect(hit.height, breakpoint + ' ' + hit.id).toBeGreaterThanOrEqual(MIN_HIT_PX);
+      }
+      for (let i = 0; i < layout.hits.length; i += 1) {
+        for (let j = i + 1; j < layout.hits.length; j += 1) {
+          const a = layout.hits[i];
+          const b = layout.hits[j];
+          const overlapX = Math.min(a.left + a.width, b.left + b.width) - Math.max(a.left, b.left);
+          const overlapY = Math.min(a.top + a.height, b.top + b.height) - Math.max(a.top, b.top);
+          expect(overlapX > 0.001 && overlapY > 0.001, breakpoint + ' ' + a.id + ' vs ' + b.id).toBe(false);
+        }
+      }
+      for (const hit of layout.hits) {
+        expect(hitTest(layout, hit.left + hit.width / 2, hit.top + hit.height / 2), breakpoint + ' ' + hit.id).toBe(
+          hit.id,
+        );
+      }
+      for (const placement of layout.placements) {
+        expect(placement.x).toBeGreaterThanOrEqual(0);
+        expect(placement.y).toBeGreaterThanOrEqual(0);
+        expect(placement.x + placement.size).toBeLessThanOrEqual(1200);
+        expect(placement.y + placement.size).toBeLessThanOrEqual(layout.viewBoxHeight);
+      }
+    }
+    const layout360 = buildTableLayout(360, faceEntries);
+    expect(layout360.viewBoxHeight).toBeGreaterThanOrEqual(1264);
+    expect(layout360.viewBoxHeight).toBe(1320);
+    expect(layout360.stageHeight).toBeCloseTo(299.2, 5);
+    expect(layout360.desk.farY).toBe(644);
+    expect(layout360.desk.nearY).toBe(1272);
+    const bottom = placementById(layout360, 'bench-13');
+    expect(bottom).toBeDefined();
+    if (!bottom) return;
+    const crop = loupeCropFor(bottom, 2.5, layout360.viewBoxHeight);
+    expect(crop.y).toBeGreaterThanOrEqual(0);
+    expect(crop.y).toBeLessThanOrEqual(layout360.viewBoxHeight - crop.size);
+    const centreY = bottom.y + bottom.size / 2;
+    expect(centreY).toBeGreaterThanOrEqual(crop.y);
+    expect(centreY).toBeLessThanOrEqual(crop.y + crop.size);
   });
 
   it('hit-tests the layout and centres the loupe crop on an object', () => {
@@ -609,6 +688,330 @@ describe('5. Exam-guard seams and geometry', () => {
       expect(Number.isFinite(placement.x)).toBe(true);
       expect(Number.isFinite(placement.y)).toBe(true);
     }
+  });
+});
+
+/* ================================ group 6 ================================= */
+
+describe('6. Action close-up camera (pure)', () => {
+  it('frames one object with a padded, clamped focus rect', () => {
+    for (const breakpoint of [360, 1280] as const) {
+      const layout = buildTableLayout(breakpoint, faceEntries);
+      const placement = placementById(layout, 'bottle-0');
+      expect(placement, 'placement ' + breakpoint).toBeDefined();
+      if (!placement) continue;
+      const focus = closeUpFocusRect(layout, 'bottle-0');
+      expect(focus, 'focus ' + breakpoint).not.toBeNull();
+      if (!focus) continue;
+      const pad = CLOSE_UP_PAD_FACTOR * placement.size;
+      expect(focus.width, 'pad ' + breakpoint).toBeCloseTo(placement.size + pad * 2, 6);
+      expect(focus.height, 'pad ' + breakpoint).toBeCloseTo(placement.size + pad * 2, 6);
+      /* contains the placement square */
+      expect(focus.x).toBeLessThanOrEqual(placement.x + 1e-9);
+      expect(focus.y).toBeLessThanOrEqual(placement.y + 1e-9);
+      expect(focus.x + focus.width).toBeGreaterThanOrEqual(placement.x + placement.size - 1e-9);
+      expect(focus.y + focus.height).toBeGreaterThanOrEqual(placement.y + placement.size - 1e-9);
+      /* stays inside the world box */
+      expect(focus.x).toBeGreaterThanOrEqual(0);
+      expect(focus.y).toBeGreaterThanOrEqual(0);
+      expect(focus.x + focus.width).toBeLessThanOrEqual(1200);
+      expect(focus.y + focus.height).toBeLessThanOrEqual(layout.viewBoxHeight);
+    }
+    /* An edge placement clamps to the box edge; an unknown id is null. */
+    const edgeLayout = buildTableLayout(360, faceEntries);
+    const edge = closeUpFocusRect(edgeLayout, 'bottle-0');
+    expect(edge?.x).toBe(0);
+    expect(edge?.y).toBe(0);
+    expect(closeUpFocusRect(edgeLayout, 'no-such-object')).toBeNull();
+  });
+
+  it('triggers only on the pour, scoop and heat beats', () => {
+    expect([...CLOSE_UP_VERBS]).toEqual(['pour', 'scoop', 'heat']);
+    for (const verb of TABLE_VERBS) {
+      expect(isCloseUpVerb(verb), verb).toBe(CLOSE_UP_VERBS.includes(verb));
+    }
+    expect(TABLE_VERBS.filter((verb) => isCloseUpVerb(verb))).toEqual(['pour', 'scoop', 'heat']);
+    for (const verb of ['pick', 'place', 'stir', 'swirl', 'dip', 'drain', 'cap'] as const) {
+      expect(isCloseUpVerb(verb), verb).toBe(false);
+      const timeline = closeUpTimeline(verb, false);
+      expect(timeline.active, verb).toBe(false);
+      expect(timeline.magnification, verb).toBe(1);
+      expect(timeline.easeMs, verb).toBe(0);
+      expect(timeline.holdMs, verb).toBe(0);
+      expect(timeline.returnMs, verb).toBe(0);
+    }
+  });
+
+  it('eases in with the house spring, holds for the beat frames and eases back; reduced motion is an instant cut', () => {
+    expect(CLOSE_UP_MAGNIFICATION).toBe(1.35);
+    for (const verb of CLOSE_UP_VERBS) {
+      const frameMs = beatFor(verb).frames * BEAT_FRAME_MS;
+      expect(frameMs, verb).toBeGreaterThan(0);
+      const eased = closeUpTimeline(verb, false);
+      expect(eased.active).toBe(true);
+      expect(eased.magnification).toBe(CLOSE_UP_MAGNIFICATION);
+      expect(eased.holdMs).toBe(frameMs);
+      expect(eased.easeMs).toBe(CLOSE_UP_EASE_MS);
+      expect(eased.easeMs).toBeGreaterThan(0);
+      expect(eased.returnMs).toBe(CLOSE_UP_RETURN_MS);
+      expect(eased.returnMs).toBeGreaterThan(0);
+      expect(eased.mode).toBe('eased');
+      expect(eased.easeCurve).toBe('cubic-bezier(0.34, 1.56, 0.64, 1)');
+      expect(eased.returnCurve).toBe('cubic-bezier(0.16, 1, 0.3, 1)');
+
+      const cut = closeUpTimeline(verb, true);
+      expect(cut.active).toBe(true);
+      expect(cut.easeMs).toBe(0);
+      expect(cut.returnMs).toBe(0);
+      expect(cut.mode).toBe('cut');
+      expect(cut.magnification).toBe(CLOSE_UP_MAGNIFICATION);
+      expect(cut.holdMs).toBe(frameMs);
+    }
+    expect(closeUpCssTransition(160, CLOSE_UP_EASE_CURVE)).toBe(
+      'transform 160ms cubic-bezier(0.34, 1.56, 0.64, 1)',
+    );
+    expect(closeUpCssTransition(CLOSE_UP_RETURN_MS, CLOSE_UP_RETURN_CURVE)).toBe(
+      'transform 200ms cubic-bezier(0.16, 1, 0.3, 1)',
+    );
+  });
+
+  it('composes the push over the student zoom and pan inside the stage clamp', () => {
+    const layout360 = buildTableLayout(360, faceEntries);
+    const focus = closeUpFocusRect(layout360, 'bottle-0') as CloseUpFocus;
+    const k = CLOSE_UP_MAGNIFICATION;
+    const baseInput = {
+      zoom: 1,
+      pan: { x: 0, y: 0 },
+      stageWidth: layout360.stageWidth,
+      stageHeight: layout360.stageHeight,
+      viewBoxWidth: 1200,
+      viewBoxHeight: layout360.viewBoxHeight,
+      focus,
+    };
+    expect(composeCloseUpTransform({ ...baseInput, magnification: 1 })).toEqual({
+      scale: 1,
+      x: 0,
+      y: 0,
+    });
+    const centred: CloseUpFocus = {
+      x: 600 - 100,
+      y: layout360.viewBoxHeight / 2 - 100,
+      width: 200,
+      height: 200,
+    };
+    const centredTransform = composeCloseUpTransform({
+      ...baseInput,
+      focus: centred,
+      magnification: k,
+    });
+    expect(centredTransform.scale).toBe(k);
+    expect(centredTransform.x).toBeCloseTo(0, 9);
+    expect(centredTransform.y).toBeCloseTo(0, 9);
+
+    for (const breakpoint of [360, 1280] as const) {
+      const layout = buildTableLayout(breakpoint, faceEntries);
+      const rects = layout.placements
+        .map((placement) => closeUpFocusRect(layout, placement.id))
+        .filter((rect): rect is CloseUpFocus => Boolean(rect));
+      expect(rects.length, 'rects ' + breakpoint).toBe(layout.placements.length);
+      for (const zoom of ZOOM_LEVELS) {
+        const rng = mulberry32(2027 + breakpoint + zoom * 100);
+        for (let step = 0; step < 60; step += 1) {
+          const pan = clampPan(
+            { x: (rng() - 0.5) * 4000, y: (rng() - 0.5) * 4000 },
+            zoom,
+            layout.stageWidth,
+            layout.stageHeight,
+          );
+          const rect = rects[step % rects.length];
+          const camera = composeCloseUpTransform({
+            zoom,
+            pan,
+            stageWidth: layout.stageWidth,
+            stageHeight: layout.stageHeight,
+            viewBoxWidth: 1200,
+            viewBoxHeight: layout.viewBoxHeight,
+            focus: rect,
+            magnification: k,
+          });
+          expect(camera.scale, 'scale ' + breakpoint).toBe(k);
+          expect(Number.isFinite(camera.x)).toBe(true);
+          expect(Number.isFinite(camera.y)).toBe(true);
+          const tFinal = { x: k * pan.x + camera.x, y: k * pan.y + camera.y };
+          const z = k * zoom;
+          expect(Math.abs(tFinal.x)).toBeLessThanOrEqual(((z - 1) * layout.stageWidth) / 2 + 1e-9);
+          expect(Math.abs(tFinal.y)).toBeLessThanOrEqual(((z - 1) * layout.stageHeight) / 2 + 1e-9);
+        }
+      }
+    }
+  });
+
+  it('is a pure deterministic function of the beat (replay-stable) and never NaN', () => {
+    const layout = buildTableLayout(360, faceEntries);
+    const focus = closeUpFocusRect(layout, 'bottle-0') as CloseUpFocus;
+    const base: CloseUpComposeInput = {
+      zoom: 1.75,
+      pan: { x: 12, y: -8 },
+      stageWidth: layout.stageWidth,
+      stageHeight: layout.stageHeight,
+      viewBoxWidth: 1200,
+      viewBoxHeight: layout.viewBoxHeight,
+      focus,
+      magnification: CLOSE_UP_MAGNIFICATION,
+    };
+    const first = composeCloseUpTransform(base);
+    expect(composeCloseUpTransform(base)).toEqual(first);
+    expect(JSON.parse(JSON.stringify(first))).toEqual(first);
+
+    const rng = mulberry32(99);
+    for (let index = 0; index < 60; index += 1) {
+      const verb = CLOSE_UP_VERBS[Math.floor(rng() * CLOSE_UP_VERBS.length)];
+      const zoom = ZOOM_LEVELS[Math.floor(rng() * ZOOM_LEVELS.length)];
+      const pan = clampPan(
+        { x: (rng() - 0.5) * 500, y: (rng() - 0.5) * 500 },
+        zoom,
+        layout.stageWidth,
+        layout.stageHeight,
+      );
+      const rect = closeUpFocusRect(layout, 'bench-' + (index % 14)) as CloseUpFocus;
+      const timeline = closeUpTimeline(verb, index % 2 === 0);
+      const input: CloseUpComposeInput = {
+        zoom,
+        pan,
+        stageWidth: layout.stageWidth,
+        stageHeight: layout.stageHeight,
+        viewBoxWidth: 1200,
+        viewBoxHeight: layout.viewBoxHeight,
+        focus: rect,
+        magnification: timeline.magnification,
+      };
+      const a = composeCloseUpTransform(input);
+      expect(composeCloseUpTransform(input)).toEqual(a);
+      expect(Number.isFinite(a.scale) && Number.isFinite(a.x) && Number.isFinite(a.y)).toBe(true);
+    }
+
+    const badInputs: CloseUpComposeInput[] = [
+      { ...base, magnification: Number.NaN },
+      { ...base, magnification: Number.POSITIVE_INFINITY },
+      { ...base, stageWidth: Number.NaN },
+      { ...base, stageHeight: Number.POSITIVE_INFINITY },
+      { ...base, viewBoxHeight: Number.NaN },
+      { ...base, zoom: Number.NaN },
+      { ...base, pan: { x: Number.NaN, y: 0 } },
+      { ...base, focus: { x: Number.NaN, y: 0, width: 10, height: 10 } },
+      { ...base, focus: { x: 0, y: 0, width: Number.POSITIVE_INFINITY, height: 10 } },
+    ];
+    for (const bad of badInputs) {
+      const out = composeCloseUpTransform(bad);
+      expect(Number.isFinite(out.scale)).toBe(true);
+      expect(Number.isFinite(out.x)).toBe(true);
+      expect(Number.isFinite(out.y)).toBe(true);
+      expect(out).toEqual({ scale: 1, x: 0, y: 0 });
+    }
+  });
+});
+
+/* ================================ group 7 ================================= */
+
+describe('7. Held-item tray, idle prompt and guard-sweep coherence', () => {
+  it('derives exactly one dock surface: tray while carrying, prompt otherwise', () => {
+    expect(dockSurfaceFor({ carryId: 'tube-1', demoMode: false })).toBe('tray');
+    expect(dockSurfaceFor({ carryId: null, demoMode: false })).toBe('idle-prompt');
+    expect(dockSurfaceFor({ carryId: 'tube-1', demoMode: true })).toBe('none');
+    expect(dockSurfaceFor({ carryId: null, demoMode: true })).toBe('none');
+    expect(dockSurfaceFor({ carryId: 'tube-1', demoMode: false, locked: true })).toBe('none');
+    expect(dockSurfaceFor({ carryId: null, demoMode: false, locked: true })).toBe('none');
+    /* A single input object: no mode/exam parameter, so Exam Test visibility is by construction. */
+    expect(dockSurfaceFor.length).toBe(1);
+  });
+
+  it('ships neutral chemistry-free guidance for every kind and the verbatim idle prompt', () => {
+    expect(IDLE_PROMPT_TEXT).toBe('Tap anything on the bench to pick it up');
+    const identityRe = /copper|zinc|lead|barium|calcium|magnesium|sodium/i;
+    for (const kind of LAB_OBJECT_KINDS) {
+      const line = carryGuidanceFor(kind);
+      expect(typeof line, kind).toBe('string');
+      expect(line.length, kind).toBeGreaterThan(0);
+      expect(line.length, kind).toBeLessThanOrEqual(90);
+      expect(MALAYALAM_RE.test(line), kind).toBe(false);
+      expect(CHEMISTRY_WORDS.test(line), kind).toBe(false);
+      expect(identityRe.test(line), kind).toBe(false);
+      expect(line.endsWith('.'), kind).toBe(true);
+      expect(/^[\x20-\x7E\u2014]+$/.test(line), kind).toBe(true);
+    }
+    expect(carryGuidanceFor('salt-container')).toContain('scoop');
+    expect(carryGuidanceFor('burner')).toContain('heat');
+    expect(carryGuidanceFor('glass-rod')).toContain('stir');
+    expect(carryGuidanceFor('reagent-bottle')).toBe(carryGuidanceFor('wash-bottle'));
+    expect(carryGuidanceFor('reagent-bottle')).toContain('pour');
+  });
+
+  it('keeps the guard sweep coherent with the new dock surfaces', () => {
+    const sweep = listLabTableGuardSweep();
+    for (const id of ['#lt-tray', '#lt-tray-label', '#lt-tray-putback', '#lt-tray-hint', '#lt-idle-prompt', '#lt-quip']) {
+      expect(sweep).toContain(id);
+    }
+    expect(sweep).not.toContain('#lt-carry-chip');
+    expect(new Set(sweep).size).toBe(sweep.length);
+    expect(sweep).toContain('[data-lt-option-set]');
+    expect(sweep).toContain('[data-lt-scene]');
+    for (const attr of LAB_TABLE_FORBIDDEN_ATTRS) expect(sweep).toContain(attr);
+    const source = Object.values(RAW_SOURCE).join('\n');
+    const kernelIds = [
+      '#lt-scene',
+      '#lt-tray',
+      '#lt-tray-label',
+      '#lt-tray-putback',
+      '#lt-tray-hint',
+      '#lt-idle-prompt',
+      '#lt-outcome-caption',
+      '#lt-quip',
+      '#lt-loupe',
+      '#lt-stage-rail',
+      '#lt-shelf-legend',
+      '#lt-verb-toolbar',
+    ];
+    for (const id of kernelIds) {
+      expect(sweep).toContain(id);
+      expect(source.includes('id="' + id.slice(1) + '"'), id).toBe(true);
+    }
+    expect(source).toContain('data-lt-camera');
+  });
+
+  it('resolves the last beat from the log and round-trips the camera inputs', () => {
+    expect(lastTableBeat([])).toBeNull();
+    const log = seededSequence(31, 30);
+    const last = log[log.length - 1];
+    const beat = lastTableBeat(log);
+    expect(beat).toEqual({
+      seq: last.seq,
+      verb: last.verb,
+      actorId: last.actorId,
+      targetId: last.targetId,
+    });
+    expect(beat).toEqual(lastTableBeat(log));
+    expect(JSON.parse(JSON.stringify(beat))).toEqual(beat);
+    expect(Object.keys(beat as object)).toEqual(['seq', 'verb', 'actorId', 'targetId']);
+    /* Unknown shapes never throw. */
+    expect(lastTableBeat(null as unknown as TableLog)).toBeNull();
+    expect(lastTableBeat(undefined as unknown as TableLog)).toBeNull();
+    expect(lastTableBeat([null as unknown as TableEvent])).toBeNull();
+    expect(lastTableBeat([{ seq: 0 } as unknown as TableEvent])).toBeNull();
+    /* Camera inputs round-trip through JSON. */
+    const layout = buildTableLayout(360, faceEntries);
+    const focus = closeUpFocusRect(layout, 'bottle-0');
+    expect(focus).not.toBeNull();
+    const roundTripped = JSON.parse(
+      JSON.stringify({
+        focus,
+        timeline: closeUpTimeline('pour', false),
+        stageWidth: layout.stageWidth,
+        stageHeight: layout.stageHeight,
+        viewBoxHeight: layout.viewBoxHeight,
+      }),
+    );
+    expect(roundTripped.focus).toEqual(focus);
+    expect(roundTripped.timeline).toEqual(closeUpTimeline('pour', false));
   });
 });
 

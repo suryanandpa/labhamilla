@@ -3,11 +3,13 @@ import { APPARATUS_TOKENS as T } from '@/apparatus/shared/tokens';
 import {
   BS_SCALE_MAX_DIV,
   BS_SCALE_MIN_DIV,
+  PLG_MB_PALETTE_ADDITIONS,
   type BalanceWeightChip,
 } from './engine';
 import type { BalanceScaleScaleSpec } from './balanceScalePresets';
 
-export interface BalanceScaleSvgProps {
+export interface CommonBalanceSvgProps {
+  benchVariant?: 'common-balance';
   scaleSpec: BalanceScaleScaleSpec;
   examMode: boolean;
   /** Watch How walkthrough: controls are locked while the demo plays. */
@@ -22,6 +24,69 @@ export interface BalanceScaleSvgProps {
   extremes: { leftDiv: number; rightDiv: number } | null;
   className?: string;
 }
+
+/** Force-board scene state (phy-a-03). */
+export interface ForceBoardScene {
+  /** Composed force on the left hanger (P), in g wt. */
+  forcePGwt: number;
+  /** Composed force on the right hanger (Q), in g wt. */
+  forceQGwt: number;
+  /** True when a steady state is captured (the threads settle at alpha / beta). */
+  steady: boolean;
+  /** Equilibrium angle between the P and Q threads (deg); null when un-steady. */
+  thetaDeg: number | null;
+  /** P thread angle from the vertical (deg); null when un-steady. */
+  alphaDeg: number | null;
+  /** Q thread angle from the vertical (deg); null when un-steady. */
+  betaDeg: number | null;
+  /** Ink dots along the three thread directions (the marked-directions action). */
+  marked: boolean;
+  /** True when a load is hung on the P hanger. */
+  pHung: boolean;
+  /** True when a load is hung on the Q hanger. */
+  qHung: boolean;
+}
+
+export interface ForceBoardSvgProps {
+  benchVariant: 'force-board';
+  examMode: boolean;
+  disabled?: boolean;
+  className?: string;
+  scene: ForceBoardScene;
+}
+
+/** Moment-bar scene state (phy-a-04). */
+export interface MomentBarScene {
+  /** True when the captured bar state is level; false tips it. */
+  level: boolean;
+  /** Visual tilt in degrees (clamped); 0 = horizontal. */
+  tiltDeg: number;
+  /** Hook positions on the printed metre scale (cm); null when that hook is empty. */
+  w1PosCm: number | null;
+  w2PosCm: number | null;
+  unknownPosCm: number | null;
+  /** Hooked mass totals (g) driving the stack glyphs; 0 = no load. */
+  w1G: number;
+  w2G: number;
+  unknownG: number;
+  /** Knife-edge (pivot) position in cm. */
+  pivotCm: number;
+  /** True once the bar has been steadied (instrument output shown by the bench). */
+  captured: boolean;
+}
+
+export interface MomentBarSvgProps {
+  benchVariant: 'moment-bar';
+  examMode: boolean;
+  disabled?: boolean;
+  className?: string;
+  scene: MomentBarScene;
+}
+
+export type BalanceScaleSvgProps =
+  | CommonBalanceSvgProps
+  | ForceBoardSvgProps
+  | MomentBarSvgProps;
 
 const VIEW_W = 760;
 const VIEW_H = 540;
@@ -317,7 +382,7 @@ function Pan({ end, rimY }: { end: Point; rimY: number }) {
  * turning-point markers, and the two pans. The app NEVER prints a rest position: the printed
  * readouts are the turning points only — the student takes the mean themselves.
  */
-export function BalanceScaleSvg({
+function CommonBalanceScene({
   scaleSpec,
   examMode,
   disabled = false,
@@ -326,7 +391,7 @@ export function BalanceScaleSvg({
   pointerDiv,
   extremes,
   className,
-}: BalanceScaleSvgProps) {
+}: CommonBalanceSvgProps) {
   const swingDeg = swingDegFor(pointerDiv);
   const beamDeg = swingDeg * BEAM_TILT_FACTOR;
   const beamRad = -beamDeg * DEG;
@@ -600,4 +665,930 @@ export function BalanceScaleSvg({
       />
     </svg>
   );
+}
+
+/* ========================================================================== */
+/* FORCE BOARD — parallelogram law scene (phy-a-03, procedural 2D SVG)         */
+/* ========================================================================== */
+
+const [PL_PAPER_FILL, PL_PULLEY_FILL, PL_THREAD_FILL, PL_PROTRACTOR_FILL] =
+  PLG_MB_PALETTE_ADDITIONS;
+
+const PL_PAPER = { x: 150, y: 96, w: 460, h: 410 };
+const PL_RAIL_Y = 88;
+const PL_RING_X = 380;
+const PL_RING_Y = 300;
+const PL_THREAD_LEN = 214;
+const PL_UNSTEADY_RING = { x: 452, y: 356 };
+
+interface PlPoint {
+  x: number;
+  y: number;
+}
+
+function plClampPoint(point: PlPoint): PlPoint {
+  return {
+    x: Math.min(590, Math.max(170, point.x)),
+    y: Math.min(300, Math.max(112, point.y)),
+  };
+}
+
+function plPulleyAt(px: number, py: number, key: string) {
+  return (
+    <g key={key}>
+      <line x1={px} y1={py} x2={px} y2={PL_RAIL_Y} stroke={T.ink} strokeWidth={6} strokeLinecap="round" />
+      <line
+        x1={px}
+        y1={py}
+        x2={px}
+        y2={PL_RAIL_Y}
+        stroke={T.metalSand}
+        strokeWidth={2.4}
+        strokeLinecap="round"
+      />
+      <circle cx={px + 3} cy={py + 3} r={17} fill={T.ink} />
+      <circle cx={px} cy={py} r={17} fill={PL_PULLEY_FILL} stroke={T.ink} strokeWidth={3.6} />
+      <circle cx={px} cy={py} r={5} fill={T.ink} />
+    </g>
+  );
+}
+
+/** Weight-stack bars hanging under a pulley (P / Q hanger). */
+function plHangerStack(cx: number, topY: number, bars: number, key: string) {
+  const count = Math.max(0, Math.min(4, bars));
+  if (count === 0) return null;
+  return (
+    <g key={key}>
+      {Array.from({ length: count }, (_, index) => {
+        const y = topY + index * 15;
+        return (
+          <g key={key + '-' + index}>
+            <rect x={cx - 25} y={y + 3} width={52} height={14} rx={6} fill={T.ink} />
+            <rect
+              x={cx - 27}
+              y={y}
+              width={52}
+              height={14}
+              rx={6}
+              fill={index % 2 === 0 ? T.mango : T.metalLight}
+              stroke={T.ink}
+              strokeWidth={2.2}
+            />
+          </g>
+        );
+      })}
+    </g>
+  );
+}
+
+/** The unknown given-body glyph hanging from the central ring. */
+function plUnknownBody(cx: number, topY: number) {
+  return (
+    <g>
+      <rect x={cx - 20} y={topY + 3} width={44} height={32} rx={9} fill={T.ink} />
+      <rect
+        x={cx - 22}
+        y={topY}
+        width={44}
+        height={30}
+        rx={9}
+        fill={T.metalSand}
+        stroke={T.ink}
+        strokeWidth={3}
+      />
+      <path
+        d={'M ' + (cx - 18) + ' ' + (topY + 20) + ' L ' + (cx + 14) + ' ' + (topY + 8)}
+        fill="none"
+        stroke={T.accentDeep}
+        strokeWidth={4}
+        strokeLinecap="round"
+      />
+      <circle cx={cx - 11} cy={topY + 8} r={2.6} fill={T.ink} />
+    </g>
+  );
+}
+
+function plBarsFor(forceGwt: number, hung: boolean): number {
+  if (!hung) return 0;
+  if (!Number.isFinite(forceGwt) || forceGwt <= 0) return 1;
+  return Math.max(1, Math.min(4, Math.round(forceGwt / 22)));
+}
+
+function ForceBoardSceneSvg({
+  examMode,
+  scene,
+  className,
+}: {
+  examMode: boolean;
+  scene: ForceBoardScene;
+  className?: string;
+}) {
+  const DEG_RAD = Math.PI / 180;
+  const steadyGeometry =
+    scene.steady && scene.alphaDeg !== null && scene.betaDeg !== null;
+  const alpha = steadyGeometry ? (scene.alphaDeg as number) : 0;
+  const beta = steadyGeometry ? (scene.betaDeg as number) : 0;
+
+  const leftPulley = steadyGeometry
+    ? plClampPoint({
+        x: PL_RING_X - PL_THREAD_LEN * Math.sin(alpha * DEG_RAD),
+        y: PL_RING_Y - PL_THREAD_LEN * Math.cos(alpha * DEG_RAD),
+      })
+    : { x: 252, y: 138 };
+  const rightPulley = steadyGeometry
+    ? plClampPoint({
+        x: PL_RING_X + PL_THREAD_LEN * Math.sin(beta * DEG_RAD),
+        y: PL_RING_Y - PL_THREAD_LEN * Math.cos(beta * DEG_RAD),
+      })
+    : { x: 508, y: 138 };
+
+  const ring = steadyGeometry ? { x: PL_RING_X, y: PL_RING_Y } : PL_UNSTEADY_RING;
+  const bodyTop = steadyGeometry ? ring.y + 112 : 464;
+
+  const leftHangerTop = Math.min(478, leftPulley.y + 108);
+  const rightHangerTop = Math.min(478, rightPulley.y + 108);
+  const leftBars = plBarsFor(scene.forcePGwt, scene.pHung);
+  const rightBars = plBarsFor(scene.forceQGwt, scene.qHung);
+
+  // Protractor: semicircle graduations centred at the ring (ticks every 15 degrees).
+  const protractorTicks: Array<{ x1: number; y1: number; x2: number; y2: number; key: string }> = [];
+  for (let k = -6; k <= 6; k += 1) {
+    const phi = k * 15 * DEG_RAD;
+    const major = k % 3 === 0;
+    const outer = 92;
+    const inner = major ? 78 : 84;
+    protractorTicks.push({
+      x1: PL_RING_X + inner * Math.sin(phi),
+      y1: PL_RING_Y - inner * Math.cos(phi),
+      x2: PL_RING_X + outer * Math.sin(phi),
+      y2: PL_RING_Y - outer * Math.cos(phi),
+      key: 'pl-pro-' + k,
+    });
+  }
+
+  const arcEndpoint = (angleDeg: number, radius: number): PlPoint => ({
+    x: ring.x - radius * Math.sin(angleDeg * DEG_RAD),
+    y: ring.y - radius * Math.cos(angleDeg * DEG_RAD),
+  });
+  const arcStart = arcEndpoint(steadyGeometry ? alpha : 0, 70);
+  const arcEnd = arcEndpoint(steadyGeometry ? -beta : 0, 70);
+  const arcMidAngle = steadyGeometry ? (beta - alpha) / 2 : 0;
+  const thetaLabel = {
+    x: ring.x + 54 * Math.sin(arcMidAngle * DEG_RAD),
+    y: ring.y - 54 * Math.cos(arcMidAngle * DEG_RAD),
+  };
+
+  const pMid = {
+    x: (ring.x + leftPulley.x) / 2,
+    y: (ring.y + leftPulley.y) / 2,
+  };
+  const qMid = {
+    x: (ring.x + rightPulley.x) / 2,
+    y: (ring.y + rightPulley.y) / 2,
+  };
+
+  const markOn = (from: PlPoint, to: PlPoint, fractions: readonly number[], key: string) =>
+    fractions.map((fraction, index) => (
+      <circle
+        key={key + '-' + index}
+        cx={from.x + (to.x - from.x) * fraction}
+        cy={from.y + (to.y - from.y) * fraction}
+        r={3.4}
+        fill={PL_THREAD_FILL}
+      />
+    ));
+
+  return (
+    <svg
+      id="bs-pl-bench-svg"
+      viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
+      role="img"
+      aria-label="Vertical force board with two smooth pulleys, three threads, a central ring, a protractor arc and hanging weights"
+      className={className}
+      data-bs-pl-bench-apparatus="true"
+      style={{ width: '100%', height: 'auto', display: 'block' }}
+    >
+      <BenchBoard />
+
+      {/* Top rail clamped with the two pulleys */}
+      <g aria-hidden="true">
+        <rect x={PL_PAPER.x - 8} y={66} width={PL_PAPER.w + 16} height={22} rx={8} fill={T.ink} />
+        <rect
+          x={PL_PAPER.x - 8}
+          y={62}
+          width={PL_PAPER.w + 16}
+          height={22}
+          rx={8}
+          fill={WOOD}
+          stroke={T.ink}
+          strokeWidth={T.outerStroke}
+        />
+        <line
+          x1={PL_PAPER.x + 14}
+          y1={70}
+          x2={PL_PAPER.x + PL_PAPER.w - 14}
+          y2={70}
+          stroke={T.metalLight}
+          strokeWidth={3}
+          strokeLinecap="round"
+          opacity="0.8"
+        />
+      </g>
+
+      {/* Fixed white paper on the board */}
+      <g aria-hidden="true">
+        <rect
+          x={PL_PAPER.x + 4}
+          y={PL_PAPER.y + 4}
+          width={PL_PAPER.w}
+          height={PL_PAPER.h}
+          rx={10}
+          fill={T.ink}
+        />
+        <rect
+          x={PL_PAPER.x}
+          y={PL_PAPER.y}
+          width={PL_PAPER.w}
+          height={PL_PAPER.h}
+          rx={10}
+          fill={PL_PAPER_FILL}
+          stroke={T.ink}
+          strokeWidth={T.outerStroke}
+        />
+        <circle cx={PL_PAPER.x + 22} cy={PL_PAPER.y + 22} r={5} fill={T.ink} />
+        <circle cx={PL_PAPER.x + PL_PAPER.w - 22} cy={PL_PAPER.y + 22} r={5} fill={T.ink} />
+      </g>
+
+      {/* Threads (ring to pulley, pulley to hanger, ring to body) */}
+      <g aria-hidden="true">
+        <line
+          x1={ring.x}
+          y1={ring.y}
+          x2={leftPulley.x}
+          y2={leftPulley.y}
+          stroke={PL_THREAD_FILL}
+          strokeWidth={3.4}
+          strokeLinecap="round"
+        />
+        <line
+          x1={ring.x}
+          y1={ring.y}
+          x2={rightPulley.x}
+          y2={rightPulley.y}
+          stroke={PL_THREAD_FILL}
+          strokeWidth={3.4}
+          strokeLinecap="round"
+        />
+        <line
+          x1={leftPulley.x}
+          y1={leftPulley.y}
+          x2={leftPulley.x}
+          y2={leftHangerTop}
+          stroke={PL_THREAD_FILL}
+          strokeWidth={3.4}
+          strokeLinecap="round"
+        />
+        <line
+          x1={rightPulley.x}
+          y1={rightPulley.y}
+          x2={rightPulley.x}
+          y2={rightHangerTop}
+          stroke={PL_THREAD_FILL}
+          strokeWidth={3.4}
+          strokeLinecap="round"
+        />
+        <line
+          x1={ring.x}
+          y1={ring.y + 12}
+          x2={ring.x}
+          y2={bodyTop}
+          stroke={PL_THREAD_FILL}
+          strokeWidth={3.4}
+          strokeLinecap="round"
+        />
+      </g>
+
+      {/* Protractor semicircle at the ring (instrument graduations) */}
+      <g aria-hidden="true">
+        <path
+          d={
+            'M ' +
+            (PL_RING_X - 92) +
+            ' ' +
+            PL_RING_Y +
+            ' A 92 92 0 0 1 ' +
+            (PL_RING_X + 92) +
+            ' ' +
+            PL_RING_Y +
+            ' L ' +
+            PL_RING_X +
+            ' ' +
+            PL_RING_Y +
+            ' Z'
+          }
+          fill={PL_PROTRACTOR_FILL}
+          stroke={T.ink}
+          strokeWidth={3}
+          strokeLinejoin="round"
+        />
+        {protractorTicks.map((tick) => (
+          <line
+            key={tick.key}
+            x1={tick.x1}
+            y1={tick.y1}
+            x2={tick.x2}
+            y2={tick.y2}
+            stroke={T.ink}
+            strokeWidth={2}
+            strokeLinecap="round"
+          />
+        ))}
+        <text
+          x={PL_RING_X}
+          y={PL_RING_Y - 98}
+          textAnchor="middle"
+          fill={T.ink}
+          fontSize="11"
+          fontWeight="700"
+          style={{ fontFamily: T.tickFont }}
+        >
+          0°
+        </text>
+        <text
+          x={PL_RING_X - 104}
+          y={PL_RING_Y + 6}
+          textAnchor="middle"
+          fill={T.ink}
+          fontSize="11"
+          fontWeight="700"
+          style={{ fontFamily: T.tickFont }}
+        >
+          90°
+        </text>
+        <text
+          x={PL_RING_X + 104}
+          y={PL_RING_Y + 6}
+          textAnchor="middle"
+          fill={T.ink}
+          fontSize="11"
+          fontWeight="700"
+          style={{ fontFamily: T.tickFont }}
+        >
+          90°
+        </text>
+      </g>
+
+      {/* Angle arc between the P and Q threads */}
+      {steadyGeometry && scene.thetaDeg !== null ? (
+        <g aria-hidden="true">
+          <path
+            d={
+              'M ' +
+              arcStart.x +
+              ' ' +
+              arcStart.y +
+              ' A 70 70 0 0 1 ' +
+              arcEnd.x +
+              ' ' +
+              arcEnd.y
+            }
+            fill="none"
+            stroke={T.accentDeep}
+            strokeWidth={5}
+            strokeLinecap="round"
+          />
+          <text
+            x={thetaLabel.x}
+            y={thetaLabel.y + 5}
+            textAnchor="middle"
+            fill={T.ink}
+            fontSize="16"
+            fontWeight="700"
+            style={{ fontFamily: T.displayFont }}
+          >
+            θ
+          </text>
+        </g>
+      ) : null}
+
+      {/* Pulleys and hanger stacks */}
+      {plPulleyAt(leftPulley.x, leftPulley.y, 'pl-pulley-left')}
+      {plPulleyAt(rightPulley.x, rightPulley.y, 'pl-pulley-right')}
+      {plHangerStack(leftPulley.x, leftHangerTop, leftBars, 'pl-hanger-left')}
+      {plHangerStack(rightPulley.x, rightHangerTop, rightBars, 'pl-hanger-right')}
+
+      {/* Central ring and the unknown body */}
+      <g aria-hidden="true">
+        <circle cx={ring.x + 3} cy={ring.y + 3} r={14} fill={T.ink} />
+        <circle cx={ring.x} cy={ring.y} r={14} fill={T.metalSand} stroke={T.ink} strokeWidth={3.4} />
+        <circle cx={ring.x} cy={ring.y} r={5} fill={T.ink} />
+      </g>
+      {plUnknownBody(ring.x, bodyTop)}
+
+      {/* Thread labels */}
+      <g aria-hidden="true">
+        <text
+          x={pMid.x - 16}
+          y={pMid.y - 2}
+          textAnchor="middle"
+          fill={T.ink}
+          fontSize="15"
+          fontWeight="700"
+          style={{ fontFamily: T.displayFont }}
+        >
+          P
+        </text>
+        <text
+          x={qMid.x + 16}
+          y={qMid.y - 2}
+          textAnchor="middle"
+          fill={T.ink}
+          fontSize="15"
+          fontWeight="700"
+          style={{ fontFamily: T.displayFont }}
+        >
+          Q
+        </text>
+        <text
+          x={ring.x + 34}
+          y={bodyTop + 22}
+          textAnchor="middle"
+          fill={T.ink}
+          fontSize="15"
+          fontWeight="700"
+          style={{ fontFamily: T.displayFont }}
+        >
+          W
+        </text>
+      </g>
+
+      {/* Marked direction ink dots (the marked-directions action) */}
+      {scene.marked && steadyGeometry ? (
+        <g id="bs-pl-direction-marks" aria-hidden="true">
+          {markOn(ring, leftPulley, [0.28, 0.62], 'pl-mark-p')}
+          {markOn(ring, rightPulley, [0.28, 0.62], 'pl-mark-q')}
+          {markOn(ring, { x: ring.x, y: bodyTop }, [0.34, 0.68], 'pl-mark-w')}
+        </g>
+      ) : null}
+
+      {/* Guided-only callout tags (auto-hidden in Exam Test) */}
+      <CalloutTag
+        x={80}
+        y={170}
+        label="Force P — left thread"
+        targetX={leftPulley.x}
+        targetY={leftPulley.y}
+        tone="cream"
+        examMode={examMode}
+      />
+      <CalloutTag
+        x={684}
+        y={170}
+        label="Force Q — right thread"
+        targetX={rightPulley.x}
+        targetY={rightPulley.y}
+        tone="cream"
+        examMode={examMode}
+      />
+      <CalloutTag
+        x={70}
+        y={456}
+        label="Unknown weight W"
+        targetX={ring.x}
+        targetY={bodyTop + 16}
+        tone="cream"
+        examMode={examMode}
+      />
+      <CalloutTag
+        x={640}
+        y={62}
+        label="Protractor at ring"
+        targetX={PL_RING_X + 60}
+        targetY={PL_RING_Y - 66}
+        tone="cream"
+        examMode={examMode}
+      />
+    </svg>
+  );
+}
+
+/* ========================================================================== */
+/* MOMENT BAR — principle of moments scene (phy-a-04, procedural 2D SVG)       */
+/* ========================================================================== */
+
+const MB_X0 = 110;
+const MB_SPAN = 540;
+const MB_SCALE_Y = 226;
+const MB_BAR_H = 30;
+const MB_STACK_TOP = 336;
+
+function mbXOf(cm: number): number {
+  return MB_X0 + (cm / 100) * MB_SPAN;
+}
+
+const MB_SCALE_TICKS: readonly { cm: number; len: number; label: string | null }[] = Array.from(
+  { length: 101 },
+  (_, cm) => ({
+    cm,
+    len: cm % 10 === 0 ? 12 : cm % 5 === 0 ? 8 : 5,
+    label: cm % 10 === 0 ? String(cm) : null,
+  }),
+);
+
+function mbStackBars(cx: number, topY: number, bars: number, key: string) {
+  const count = Math.max(0, Math.min(4, bars));
+  if (count === 0) return null;
+  return (
+    <g key={key}>
+      {Array.from({ length: count }, (_, index) => {
+        const y = topY + index * 16;
+        return (
+          <g key={key + '-' + index}>
+            <rect x={cx - 22} y={y + 3} width={46} height={14} rx={6} fill={T.ink} />
+            <rect
+              x={cx - 24}
+              y={y}
+              width={46}
+              height={14}
+              rx={6}
+              fill={index % 2 === 0 ? T.mango : T.metalLight}
+              stroke={T.ink}
+              strokeWidth={2.2}
+            />
+          </g>
+        );
+      })}
+    </g>
+  );
+}
+
+function mbUnknownBody(cx: number, topY: number) {
+  return (
+    <g>
+      <rect x={cx - 17} y={topY + 3} width={38} height={28} rx={8} fill={T.ink} />
+      <rect
+        x={cx - 19}
+        y={topY}
+        width={38}
+        height={26}
+        rx={8}
+        fill={T.metalSand}
+        stroke={T.ink}
+        strokeWidth={3}
+      />
+      <path
+        d={'M ' + (cx - 15) + ' ' + (topY + 17) + ' L ' + (cx + 12) + ' ' + (topY + 7)}
+        fill="none"
+        stroke={T.accentDeep}
+        strokeWidth={3.6}
+        strokeLinecap="round"
+      />
+    </g>
+  );
+}
+
+function mbBarsFor(massG: number): number {
+  if (!Number.isFinite(massG) || massG <= 0) return 0;
+  return Math.max(1, Math.min(4, Math.round(massG / 25)));
+}
+
+function MomentBarSceneSvg({
+  examMode,
+  scene,
+  className,
+}: {
+  examMode: boolean;
+  scene: MomentBarScene;
+  className?: string;
+}) {
+  const DEG_RAD = Math.PI / 180;
+  const pivotX = mbXOf(scene.pivotCm);
+  const tilt = Number.isFinite(scene.tiltDeg) ? Math.max(-7, Math.min(7, scene.tiltDeg)) : 0;
+  const tiltRad = tilt * DEG_RAD;
+  const barRotate = 'rotate(' + tilt + ' ' + pivotX + ' ' + MB_SCALE_Y + ')';
+  const apexY = MB_SCALE_Y + MB_BAR_H / 2 + 4;
+
+  const attachFor = (cm: number): PlPoint => {
+    const dx = mbXOf(cm) - pivotX;
+    return {
+      x: pivotX + dx * Math.cos(tiltRad),
+      y: MB_SCALE_Y + dx * Math.sin(tiltRad) + MB_BAR_H / 2,
+    };
+  };
+
+  const hookList: Array<{
+    key: string;
+    posCm: number;
+    kind: 'known' | 'unknown';
+    bars: number;
+  }> = [];
+  if (scene.w1PosCm !== null) {
+    hookList.push({ key: 'mb-hook-w1', posCm: scene.w1PosCm, kind: 'known', bars: mbBarsFor(scene.w1G) });
+  }
+  if (scene.w2PosCm !== null) {
+    hookList.push({ key: 'mb-hook-w2', posCm: scene.w2PosCm, kind: 'known', bars: mbBarsFor(scene.w2G) });
+  }
+  if (scene.unknownPosCm !== null) {
+    hookList.push({
+      key: 'mb-hook-unknown',
+      posCm: scene.unknownPosCm,
+      kind: 'unknown',
+      bars: 1,
+    });
+  }
+
+  const levelOrTilt = scene.captured ? (scene.level ? 'level' : 'tipped') : 'resting';
+
+  return (
+    <svg
+      id="bs-mb-bench-svg"
+      viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
+      role="img"
+      aria-label="Metre scale moment bar balanced on a knife-edge stand with hanging masses and a printed 0 to 100 centimetre scale"
+      className={className}
+      data-bs-mb-bench-apparatus="true"
+      data-bs-mb-state={levelOrTilt}
+      style={{ width: '100%', height: 'auto', display: 'block' }}
+    >
+      <BenchBoard />
+
+      {/* Knife-edge stand (fixed upright under the pivot) */}
+      <g aria-hidden="true">
+        <rect x={pivotX - 14 + 4} y={apexY + 46} width={34} height={78} rx={10} fill={T.ink} />
+        <rect
+          x={pivotX - 14}
+          y={apexY + 46}
+          width={32}
+          height={78}
+          rx={10}
+          fill={WOOD}
+          stroke={T.ink}
+          strokeWidth={T.outerStroke}
+        />
+        <line
+          x1={pivotX - 4}
+          y1={apexY + 60}
+          x2={pivotX - 4}
+          y2={apexY + 112}
+          stroke={WOOD_DEEP}
+          strokeWidth={3}
+          strokeLinecap="round"
+          opacity="0.7"
+        />
+        <rect x={pivotX - 96 + 5} y={apexY + 120 + 4} width={202} height={24} rx={11} fill={T.ink} />
+        <rect
+          x={pivotX - 96}
+          y={apexY + 120}
+          width={202}
+          height={22}
+          rx={11}
+          fill={T.brass}
+          stroke={T.ink}
+          strokeWidth={T.outerStroke}
+        />
+        <rect
+          x={pivotX - 78}
+          y={apexY + 127}
+          width={166}
+          height={6}
+          rx={3}
+          fill={T.metalLight}
+          opacity="0.8"
+        />
+        <path
+          d={
+            'M ' +
+            (pivotX - 30 + 4) +
+            ' ' +
+            (apexY + 50) +
+            ' L ' +
+            (pivotX + 4) +
+            ' ' +
+            (apexY + 4) +
+            ' L ' +
+            (pivotX + 30 + 4) +
+            ' ' +
+            (apexY + 50) +
+            ' Z'
+          }
+          fill={T.ink}
+        />
+        <path
+          d={
+            'M ' +
+            (pivotX - 30) +
+            ' ' +
+            (apexY + 48) +
+            ' L ' +
+            pivotX +
+            ' ' +
+            apexY +
+            ' L ' +
+            (pivotX + 30) +
+            ' ' +
+            (apexY + 48) +
+            ' Z'
+          }
+          fill={PL_PULLEY_FILL}
+          stroke={T.ink}
+          strokeWidth={3.6}
+          strokeLinejoin="round"
+        />
+      </g>
+
+      {/* Tilted metre scale: bar, printed 0-100 cm graduations, hook loops, CG marker */}
+      <g transform={barRotate} aria-hidden="true">
+        <rect
+          x={MB_X0 - 10 + 4}
+          y={MB_SCALE_Y - MB_BAR_H / 2 + 4}
+          width={MB_SPAN + 20}
+          height={MB_BAR_H}
+          rx={9}
+          fill={T.ink}
+        />
+        <rect
+          x={MB_X0 - 10}
+          y={MB_SCALE_Y - MB_BAR_H / 2}
+          width={MB_SPAN + 20}
+          height={MB_BAR_H}
+          rx={9}
+          fill={T.metalLight}
+          stroke={T.ink}
+          strokeWidth={T.outerStroke}
+        />
+        <line
+          x1={MB_X0}
+          y1={MB_SCALE_Y - MB_BAR_H / 2 + 6}
+          x2={MB_X0 + MB_SPAN}
+          y2={MB_SCALE_Y - MB_BAR_H / 2 + 6}
+          stroke={T.metalLight}
+          strokeWidth={2.4}
+          strokeLinecap="round"
+          opacity="0.9"
+        />
+        {MB_SCALE_TICKS.map((tick) => {
+          const x = mbXOf(tick.cm);
+          return (
+            <line
+              key={'mb-tick-' + tick.cm}
+              x1={x}
+              y1={MB_SCALE_Y + MB_BAR_H / 2 - 2}
+              x2={x}
+              y2={MB_SCALE_Y + MB_BAR_H / 2 - 2 - tick.len}
+              stroke={T.ink}
+              strokeWidth={tick.label ? 2.4 : 1.4}
+              strokeLinecap="round"
+            />
+          );
+        })}
+        {MB_SCALE_TICKS.filter((tick) => tick.label !== null).map((tick) => (
+          <text
+            key={'mb-num-' + tick.cm}
+            x={mbXOf(tick.cm)}
+            y={MB_SCALE_Y + MB_BAR_H / 2 + 16}
+            textAnchor="middle"
+            fill={T.ink}
+            fontSize="10.5"
+            fontWeight="700"
+            style={{ fontFamily: T.tickFont, fontVariantNumeric: 'tabular-nums' }}
+          >
+            {tick.label}
+          </text>
+        ))}
+        {hookList.map((hook) => (
+          <circle
+            key={hook.key + '-loop'}
+            cx={mbXOf(hook.posCm)}
+            cy={MB_SCALE_Y + MB_BAR_H / 2 - 3}
+            r={4.5}
+            fill={T.brass}
+            stroke={T.ink}
+            strokeWidth={2.4}
+          />
+        ))}
+        {/* CG marker sitting on the pivot */}
+        <path
+          d={
+            'M ' +
+            pivotX +
+            ' ' +
+            (MB_SCALE_Y - MB_BAR_H / 2 - 2) +
+            ' L ' +
+            (pivotX + 10) +
+            ' ' +
+            (MB_SCALE_Y - MB_BAR_H / 2 - 14) +
+            ' L ' +
+            (pivotX - 10) +
+            ' ' +
+            (MB_SCALE_Y - MB_BAR_H / 2 - 14) +
+            ' Z'
+          }
+          fill={T.accentDeep}
+          stroke={T.ink}
+          strokeWidth={2.6}
+          strokeLinejoin="round"
+        />
+        <text
+          x={pivotX}
+          y={MB_SCALE_Y - MB_BAR_H / 2 - 20}
+          textAnchor="middle"
+          fill={T.ink}
+          fontSize="11"
+          fontWeight="700"
+          style={{ fontFamily: T.displayFont }}
+        >
+          CG
+        </text>
+      </g>
+
+      {/* Hook threads and mass stacks (hang vertically from the tilted bar) */}
+      <g aria-hidden="true">
+        {hookList.map((hook) => {
+          const attach = attachFor(hook.posCm);
+          const stackTop = Math.max(MB_STACK_TOP, attach.y + 54);
+          return (
+            <g key={hook.key}>
+              <line
+                x1={attach.x}
+                y1={attach.y}
+                x2={attach.x}
+                y2={stackTop}
+                stroke={PL_THREAD_FILL}
+                strokeWidth={3.2}
+                strokeLinecap="round"
+              />
+              {hook.kind === 'unknown'
+                ? mbUnknownBody(attach.x, stackTop)
+                : mbStackBars(attach.x, stackTop, hook.bars, hook.key + '-stack')}
+            </g>
+          );
+        })}
+      </g>
+
+      {/* Guided-only callout tags (auto-hidden in Exam Test) */}
+      <CalloutTag
+        x={80}
+        y={96}
+        label="Knife-edge at CG"
+        targetX={pivotX}
+        targetY={apexY + 16}
+        tone="cream"
+        examMode={examMode}
+      />
+      <CalloutTag
+        x={672}
+        y={330}
+        label="Known masses — right"
+        targetX={mbXOf(scene.w1PosCm ?? scene.pivotCm)}
+        targetY={MB_STACK_TOP + 6}
+        tone="cream"
+        examMode={examMode}
+      />
+      <CalloutTag
+        x={78}
+        y={342}
+        label="Unknown mass — left"
+        targetX={mbXOf(scene.unknownPosCm ?? scene.pivotCm)}
+        targetY={MB_STACK_TOP + 6}
+        tone="cream"
+        examMode={examMode}
+      />
+      <CalloutTag
+        x={642}
+        y={128}
+        label="Metre scale 0–100 cm"
+        targetX={mbXOf(88)}
+        targetY={MB_SCALE_Y - 12}
+        tone="cream"
+        examMode={examMode}
+      />
+    </svg>
+  );
+}
+
+/**
+ * Procedural 2D SVG bench dispatcher: default / absent benchVariant renders the common
+ * balance scene byte-identically; the force-board and moment-bar variants serve the two
+ * preset labs on the same rig.
+ */
+export function BalanceScaleSvg(props: BalanceScaleSvgProps) {
+  if (props.benchVariant === 'force-board') {
+    return (
+      <ForceBoardSceneSvg
+        examMode={props.examMode}
+        scene={props.scene}
+        className={props.className}
+      />
+    );
+  }
+  if (props.benchVariant === 'moment-bar') {
+    return (
+      <MomentBarSceneSvg
+        examMode={props.examMode}
+        scene={props.scene}
+        className={props.className}
+      />
+    );
+  }
+  return <CommonBalanceScene {...props} />;
 }

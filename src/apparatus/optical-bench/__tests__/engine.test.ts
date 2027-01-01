@@ -2136,7 +2136,7 @@ describe('12. Catalog + index parity, zero-blue and raw-source audit', () => {
       expect(syllabusIndex.labs.find((entry) => entry.id === id)?.status, id).toBe('live');
     }
     expect(syllabusIndex.labs.filter((entry) => entry.subject === 'physics')).toHaveLength(26);
-    expect(syllabusIndex.labs.filter((entry) => entry.subject === 'physics' && entry.status === 'live')).toHaveLength(16);
+    expect(syllabusIndex.labs.filter((entry) => entry.subject === 'physics' && entry.status === 'live')).toHaveLength(18);
     expect(syllabusIndex.subjects.find((entry) => entry.subject === 'physics')?.labCount).toBe(26);
   });
 

@@ -332,7 +332,7 @@
       "subject": "physics",
       "section": "A",
       "marks": 18,
-      "status": "shell-ready",
+      "status": "live",
       "apparatusId": "app-balance-scale",
       "title": "Parallelogram Law of Forces",
       "shortDescription": "Verify the parallelogram law of forces using a force board, pulleys and known weights.",
@@ -386,26 +386,83 @@
       ],
       "graphSchema": null,
       "recordBlueprint": {
+        "aim": "To verify the parallelogram law of forces and hence determine the weight of a given body.",
         "apparatus": [
           "Force board / drawing board with paper",
           "Two smooth pulleys",
           "Slotted weights, hangers, thread and a light ring",
           "Protractor, scale and pencil"
         ],
+        "principle": "If two forces acting at a point are represented in magnitude and direction by the adjacent sides of a parallelogram, their resultant is represented by the diagonal through that point. In the force board, a central ring is held in equilibrium by weights P, Q and the unknown weight W.",
+        "formulas": [
+          "R² = P² + Q² + 2PQ cos θ",
+          "W = R (for equilibrium of the central ring)"
+        ],
+        "diagramNote": "Draw the vertical force board with its two smooth pulleys, the threads carrying P and Q to the central ring, and the unknown body W hanging from the ring; mark the three thread directions on the paper and draw the parallelogram with P and Q as adjacent sides, the included angle θ and the diagonal R.",
         "procedure": [
           "Fix the white paper on the board and arrange two pulleys carrying weights P and Q, with the unknown W hanging from the central ring.",
           "Wait until the ring is steady, then mark the directions of the three threads on the paper.",
           "Remove the paper and draw lines along the marked directions; choose a scale and mark P and Q as adjacent sides.",
           "Complete the parallelogram, measure the diagonal R and compare it with the experimental weight W."
-        ]
-      }
+        ],
+        "tabularNote": "Tabulate the force P (g wt), the force Q (g wt), the angle between P and Q (θ, degree), the calculated resultant R (g wt) and the observed weight W (g wt) for each setting of the weights.",
+        "calculation": "For each trial compute R = √(P² + Q² + 2PQ cos θ). The ring is in equilibrium, so W = R: compare the calculated resultant with the observed weight and take the mean of the trial values of W.",
+        "result": "Weight of the given body = ______ g wt (mean of the trials; the parallelogram law is verified when the calculated resultant equals the observed weight within experimental error)."
+      },
+      "vivaBank": [
+        {
+          "id": "phy-a-03-v1",
+          "difficulty": "easy",
+          "question": "Why must the three threads of the force board pass through a single point?",
+          "answer": "The parallelogram law of forces applies to concurrent forces. P, Q and the unknown W must all act at the one point of the ring; only then does the resultant of P and Q, found from the parallelogram, equal and oppose W and close the vector triangle to zero."
+        },
+        {
+          "id": "phy-a-03-v2",
+          "difficulty": "easy",
+          "question": "The angle between P and Q is increased from 60° to 120° without changing the forces. What happens to the resultant?",
+          "answer": "Since R² = P² + Q² + 2PQ cos θ and cos θ falls from +0.5 to −0.5, R decreases: the same two forces give a smaller resultant when they open wider, the smallest value (P − Q at θ = 180°) lying furthest apart."
+        },
+        {
+          "id": "phy-a-03-v3",
+          "difficulty": "medium",
+          "question": "P = 30 g wt and Q = 50 g wt hold the ring in equilibrium with 60° between their threads. Find the weight of the given body.",
+          "answer": "R = √(P² + Q² + 2PQ cos θ) = √(900 + 2500 + 1500) = √4900 = 70 g wt; the ring is in equilibrium, so W = R = 70 g wt."
+        },
+        {
+          "id": "phy-a-03-v4",
+          "difficulty": "hard",
+          "question": "State and explain the direction of the resultant of P and Q when the ring is in equilibrium.",
+          "answer": "The resultant is vertical and upward. The horizontal components cancel each other (P sin α = Q sin β for the thread angles α, β from the vertical), and for the ring to be in equilibrium the resultant must be equal and opposite to the downward weight W — which is exactly the statement W = R."
+        }
+      ],
+      "faultDebugger": [
+        {
+          "id": "phy-a-03-f1",
+          "symptom": "The ring never steadies — it drifts aside and the body ends up at the foot of the board whatever weights are used",
+          "cause": "the chosen P and Q cannot balance this body: W lies outside the range the two forces can close (or the geometry cannot realise), so the three vectors never form a closed triangle",
+          "fix": "change the slotted weights until the three can close — a practical test is that P and Q must each be less than the sum of the other two weights — and steady the ring again."
+        },
+        {
+          "id": "phy-a-03-f2",
+          "symptom": "The computed resultant differs wildly from trial to trial although the body is unchanged",
+          "cause": "the thread directions were marked before the ring came to rest (or the paper shifted on the board), so θ was measured for a stale geometry",
+          "fix": "wait until the ring is quite steady, re-mark the three thread directions, and re-read the angle between the P and Q threads with the protractor centred at the ring."
+        },
+        {
+          "id": "phy-a-03-f3",
+          "symptom": "The angle between the threads seems to come out as its supplement on some trials",
+          "cause": "θ was read between one thread and the extension of the other (or between a thread and the vertical) instead of between the two thread lines at the ring",
+          "fix": "place the protractor at the ring and read the angle between the two upward threads themselves; in the symmetric case both threads make equal angles with the vertical and θ is their sum."
+        }
+      ],
+      "videoSlot": null
     },
     {
       "id": "phy-a-04-moment-bar",
       "subject": "physics",
       "section": "A",
       "marks": 18,
-      "status": "shell-ready",
+      "status": "live",
       "apparatusId": "app-balance-scale",
       "title": "Moment Bar",
       "shortDescription": "Verify the principle of moments and determine the mass of a body using a metre scale balanced on a knife-edge.",
@@ -460,18 +517,75 @@
       ],
       "graphSchema": null,
       "recordBlueprint": {
+        "aim": "To verify the principle of moments and hence determine the mass of a given body using a moment bar.",
         "apparatus": [
           "Metre scale (moment bar)",
           "Knife-edge stand / wedge",
           "Known and unknown masses with thread loops"
         ],
+        "principle": "When a rigid body is in rotational equilibrium, the algebraic sum of the moments of all forces about any point is zero. For a metre scale balanced at a knife-edge, the sum of the clockwise moments equals the sum of the anticlockwise moments about the pivot.",
+        "formulas": [
+          "Σ clockwise moments = Σ anticlockwise moments",
+          "W d = W₁ l₁ + W₂ l₂ + …"
+        ],
+        "diagramNote": "Draw the metre scale (moment bar) balanced on the knife-edge stand with its centre of gravity marked, the unknown mass W hung at distance d on one side and the known masses W₁ and W₂ at distances l₁ and l₂ on the other, each from its thread loop.",
         "procedure": [
           "Balance the metre scale horizontally on the knife-edge and note its centre of gravity.",
           "Hang a known mass W₁ on one side at a measured distance l₁ from the pivot.",
           "Adjust a second known mass W₂ on the other side (or the unknown mass W on the first side) until the scale is horizontal again; record the distances.",
           "Repeat for different positions, verify Σ clockwise moments = Σ anticlockwise moments and compute the unknown mass."
-        ]
-      }
+        ],
+        "tabularNote": "Record the balance point of the unloaded scale (its centre of gravity) once above the table. Tabulate the mass W₁ (g), its distance l₁ from the pivot (cm), the mass W₂ (g), its distance l₂ (cm) and the unknown mass W (g); the unknown body's distance d from the pivot is read from the scale for each trial.",
+        "calculation": "For each trial apply the principle of moments about the knife-edge: W d = W₁ l₁ + W₂ l₂, so W = (W₁ l₁ + W₂ l₂) / d. Take the mean of the trial values.",
+        "result": "Mass of the given body = ______ g (mean of the trials, with the knife-edge at the centre of gravity of the scale)."
+      },
+      "vivaBank": [
+        {
+          "id": "phy-a-04-v1",
+          "difficulty": "easy",
+          "question": "Why is the knife-edge first adjusted to the centre of gravity of the scale before any mass is hung?",
+          "answer": "With the pivot at the centre of gravity the scale's own weight acts through the pivot, so its moment about the pivot is exactly zero; the working equation W d = W₁ l₁ + W₂ l₂ then contains only the hung masses, which is why the formula carries no term for the weight of the bar."
+        },
+        {
+          "id": "phy-a-04-v2",
+          "difficulty": "easy",
+          "question": "Define the moment of a force about a point.",
+          "answer": "The moment is the product of the magnitude of the force and its perpendicular distance from the point: moment = force × perpendicular distance. Clockwise and anticlockwise moments are taken with opposite signs, and rotational equilibrium means their algebraic sum is zero."
+        },
+        {
+          "id": "phy-a-04-v3",
+          "difficulty": "medium",
+          "question": "W₁ = 40 g at 30 cm and W₂ = 20 g at 45 cm on one side of the pivot balance an unknown mass W at 35 cm on the other. Find W.",
+          "answer": "By the principle of moments, W d = W₁ l₁ + W₂ l₂, so W = (40 × 30 + 20 × 45) / 35 = (1200 + 900) / 35 = 2100 / 35 = 60 g."
+        },
+        {
+          "id": "phy-a-04-v4",
+          "difficulty": "hard",
+          "question": "The principle of moments is verified with the bar horizontal. Must the pivot be at the centre of gravity for the principle to hold?",
+          "answer": "No. In rotational equilibrium the algebraic sum of moments about ANY point is zero, so the principle holds for every pivot. Balancing the unloaded scale at its centre of gravity is a convenience of the working formula: there the bar's own weight has zero lever arm, so W d = W₁ l₁ + W₂ l₂ holds without a bar-weight term; with any other pivot the bar's weight times the distance between pivot and centre of gravity would have to be added."
+        }
+      ],
+      "faultDebugger": [
+        {
+          "id": "phy-a-04-f1",
+          "symptom": "The scale tips the same way no matter where the known masses are hung",
+          "cause": "the knife-edge is not at the centre of gravity, so the scale's own weight contributes an unbalanced moment about the pivot",
+          "fix": "remove all masses, slide the edge until the unloaded scale balances horizontally, note the centre of gravity, and measure every distance from that pivot."
+        },
+        {
+          "id": "phy-a-04-f2",
+          "symptom": "The computed mass differs from trial to trial",
+          "cause": "the distances were measured from the end of the scale instead of from the pivot, or the left and right sides were swapped",
+          "fix": "every distance is taken from the knife-edge: right-side distances are the scale reading minus the pivot reading, left-side distances the pivot reading minus the scale reading."
+        },
+        {
+          "id": "phy-a-04-f3",
+          "symptom": "The bar balances but the moments do not add up on paper",
+          "cause": "the mass on a hanger was miscounted — a chip missing, a chip extra, or the hanger's own mass forgotten",
+          "fix": "recompose each known stack from the weight box, read the hanger totals, and recompute W = (W₁ l₁ + W₂ l₂) / d."
+        }
+      ],
+      "videoSlot": null
     },
     {
       "id": "phy-a-05-helical-spring",

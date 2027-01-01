@@ -167,7 +167,7 @@ registerApparatus({
   id: 'app-balance-scale',
   name: 'Balance & Scale Bench',
   description:
-    'Interactive 2D SVG common balance with a beam, hanging pointer, graduated scale and a standard weight box, serving the mass of a given solid by the oscillation method — rest positions from the swing extremes, bracketing weighings and interpolation — with seeded exams and 18-mark DHSE grading.',
+    'Interactive 2D SVG mass-and-force bench — a common balance with a beam, hanging pointer, graduated scale and a standard weight box for the mass of a given solid by the oscillation method; a vertical force board with two smooth pulleys, a central ring and slotted weights for the parallelogram law of forces; and a metre-scale moment bar on a knife-edge for the principle of moments — with seeded exams and 18-mark DHSE grading.',
   loader: () => import('./balance-scale/BalanceScale'),
 });
 

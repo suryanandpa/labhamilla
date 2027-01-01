@@ -1,9 +1,10 @@
 /**
  * Typed balance-bench presets (MIT License).
  *
- * The registered Balance & Scale Bench currently serves one DHSE Physics practical:
- *   - phy-a-02-common-balance : mass of a given solid by the oscillation / rest-position method.
- * (The parallelogram force board and the moment bar join this same rig in later work.)
+ * The registered Balance & Scale Bench serves three DHSE Physics practicals:
+ *   - phy-a-02-common-balance      : mass of a given solid by the oscillation / rest-position method.
+ *   - phy-a-03-parallelogram-law   : parallelogram law of forces on a vertical force board.
+ *   - phy-a-04-moment-bar          : principle of moments on a metre scale balanced on a knife-edge.
  *
  * Every copy string is 100% English + Latin-script Manglish (zero Malayalam Unicode) and
  * every hex colour is warm (zero blue dominance; audited via listBalanceScaleHexes() /
@@ -21,8 +22,13 @@ import {
   listBalanceScaleHexes,
   type BalanceWeightChip,
 } from './engine';
+import { PARALLELOGRAM_PRESET, type ParallelogramPreset } from './parallelogramLawLab';
+import { MOMENT_BAR_PRESET, type MomentBarPreset } from './momentBarLab';
 
-export type BalanceScaleLabId = 'phy-a-02-common-balance';
+export type BalanceScaleLabId =
+  | 'phy-a-02-common-balance'
+  | 'phy-a-03-parallelogram-law'
+  | 'phy-a-04-moment-bar';
 
 export interface BalanceScaleScaleSpec {
   /** DOM wrapper id: bs-scale. */
@@ -69,7 +75,9 @@ export interface BalanceScaleResultFieldSpec {
 }
 
 export interface BalanceScalePreset {
-  labId: BalanceScaleLabId;
+  labId: 'phy-a-02-common-balance';
+  /** The default bench discriminant (common balance). */
+  benchVariant?: 'common-balance';
   /** Instrument-facts badge, visible in ALL modes. */
   supplyBadge: string;
   scaleSpec: BalanceScaleScaleSpec;
@@ -83,11 +91,16 @@ export interface BalanceScalePreset {
   observationKeys: readonly string[];
   logFields: readonly BalanceScaleLogFieldSpec[];
   resultsConfig: readonly BalanceScaleResultFieldSpec[];
+  /** Optional guided-only results helper line (the interpolation helper is the default). */
+  resultsHint?: string;
   /** Plain-string Chayakada copy (single permanent voice). */
   coachSteps: readonly CoachStep[];
   demoFrames: readonly BalanceDemoFrame[];
   vivaPoolId: 'balance';
 }
+
+/** Any of the three labs served by the Balance & Scale Bench. */
+export type BalanceScaleAnyPreset = BalanceScalePreset | ParallelogramPreset | MomentBarPreset;
 
 /** Pointer scale: -10 .. +10 div, zero centred, integer ticks, 0.5-div minors. */
 export const BALANCE_POINTER_SCALE_SPEC: BalanceScaleScaleSpec = {
@@ -196,14 +209,20 @@ export const BALANCE_PRESET: BalanceScalePreset = {
 
 /* --------------------------- Registry & helpers -------------------------- */
 
-export const BALANCE_SCALE_PRESETS: Readonly<Record<BalanceScaleLabId, BalanceScalePreset>> = {
+export const BALANCE_SCALE_PRESETS: Readonly<Record<BalanceScaleLabId, BalanceScaleAnyPreset>> = {
   'phy-a-02-common-balance': BALANCE_PRESET,
+  'phy-a-03-parallelogram-law': PARALLELOGRAM_PRESET,
+  'phy-a-04-moment-bar': MOMENT_BAR_PRESET,
 };
 
 /** Unknown lab ids fall back to the common-balance preset (never throws). */
-export function getBalanceScalePreset(labId: string): BalanceScalePreset {
+export function getBalanceScalePreset(labId: 'phy-a-02-common-balance'): BalanceScalePreset;
+export function getBalanceScalePreset(labId: 'phy-a-03-parallelogram-law'): ParallelogramPreset;
+export function getBalanceScalePreset(labId: 'phy-a-04-moment-bar'): MomentBarPreset;
+export function getBalanceScalePreset(labId: string): BalanceScaleAnyPreset;
+export function getBalanceScalePreset(labId: string): BalanceScaleAnyPreset {
   return (
-    (BALANCE_SCALE_PRESETS as Record<string, BalanceScalePreset | undefined>)[labId] ??
+    (BALANCE_SCALE_PRESETS as Record<string, BalanceScaleAnyPreset | undefined>)[labId] ??
     BALANCE_PRESET
   );
 }

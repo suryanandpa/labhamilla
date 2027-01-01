@@ -4,10 +4,10 @@ import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { playSfx } from '@/utils/sfx';
 import type { BalanceVivaPrompt } from './engine';
-import type { BalanceScalePreset } from './balanceScalePresets';
+import type { BalanceScaleAnyPreset } from './balanceScalePresets';
 
 export interface ReadingFormProps {
-  preset: BalanceScalePreset;
+  preset: BalanceScaleAnyPreset;
   examMode: boolean;
   disabled?: boolean;
   highlightTarget?: string | null;
@@ -15,6 +15,8 @@ export interface ReadingFormProps {
   zeroInput: string;
   onZeroInputChange: (next: string) => void;
   onSaveZero: () => void;
+  /** Force-board setup status: the marked-directions action (no zero entry on that lab). */
+  directionsMarked?: boolean;
   setupFeedback: { tone: 'ok' | 'bad'; text: string } | null;
   arrangementOrder: readonly string[];
   arrangementChoice: string | null;
@@ -40,8 +42,168 @@ export interface ReadingFormProps {
 
 const HIGHLIGHT = 'outline outline-[3px] outline-offset-2 outline-[#FFA559]';
 
+/** Clean-room mini diagrams for the force-board and moment-bar arrangements. */
+function PresetMiniArrangement({ variant }: { variant: string }) {
+  const line = {
+    fill: 'none',
+    stroke: T.ink,
+    strokeWidth: 2.6,
+    strokeLinecap: 'round' as const,
+    strokeLinejoin: 'round' as const,
+  };
+  const board = (
+    <rect x={2} y={2} width={156} height={86} rx={10} fill={T.cream} stroke={T.ink} strokeWidth={3} />
+  );
+  const pulley = (cx: number, cy: number, key: string) => (
+    <g key={key}>
+      <line x1={cx} y1={cy} x2={cx} y2={12} {...line} strokeWidth={2} />
+      <circle cx={cx} cy={cy} r={6} fill={T.brass} stroke={T.ink} strokeWidth={2.2} />
+      <circle cx={cx} cy={cy} r={1.8} fill={T.ink} />
+    </g>
+  );
+  const weightBar = (cx: number, y: number, key: string) => (
+    <rect
+      key={key}
+      x={cx - 11}
+      y={y}
+      width={22}
+      height={8}
+      rx={3.5}
+      fill={T.mango}
+      stroke={T.ink}
+      strokeWidth={2}
+    />
+  );
+  const bodyGlyph = (cx: number, top: number, key: string) => (
+    <g key={key}>
+      <rect
+        x={cx - 9}
+        y={top}
+        width={18}
+        height={13}
+        rx={4}
+        fill={T.metalSand}
+        stroke={T.ink}
+        strokeWidth={2.2}
+      />
+      <circle cx={cx - 3} cy={top + 5} r={1.4} fill={T.accentDeep} />
+    </g>
+  );
+  const rail = (
+    <rect x={10} y={10} width={140} height={7} rx={3} fill={T.brass} stroke={T.ink} strokeWidth={2.2} />
+  );
+
+  if (variant.startsWith('bs-pl-')) {
+    const ring = { x: 80, y: 48 };
+    return (
+      <svg viewBox="0 0 160 90" aria-hidden="true" className="h-auto w-16 shrink-0 sm:w-full">
+        {board}
+        {rail}
+        {variant === 'bs-pl-arr-single-pulley' ? (
+          <>
+            {pulley(80, 22, 'pl-one-pulley')}
+            <line x1={ring.x} y1={ring.y} x2={80} y2={22} {...line} />
+            {weightBar(80, 30, 'pl-one-w1')}
+            {weightBar(80, 38, 'pl-one-w2')}
+            <circle cx={ring.x} cy={ring.y} r={4} fill={T.metalSand} stroke={T.ink} strokeWidth={2.2} />
+            <line x1={ring.x} y1={ring.y + 4} x2={ring.x} y2={64} {...line} />
+            {bodyGlyph(ring.x, 64, 'pl-one-body')}
+          </>
+        ) : null}
+        {variant === 'bs-pl-arr-w-on-pulley' ? (
+          <>
+            {pulley(54, 22, 'pl-wp-left')}
+            {pulley(106, 22, 'pl-wp-right')}
+            <line x1={ring.x} y1={ring.y} x2={54} y2={22} {...line} />
+            <line x1={ring.x} y1={ring.y} x2={106} y2={22} {...line} />
+            <line x1={106} y1={22} x2={130} y2={46} {...line} />
+            {bodyGlyph(130, 46, 'pl-wp-body')}
+            <circle cx={ring.x} cy={ring.y} r={4} fill={T.metalSand} stroke={T.ink} strokeWidth={2.2} />
+            <line x1={ring.x} y1={ring.y + 4} x2={ring.x} y2={62} {...line} />
+            <line x1={54} y1={22} x2={54} y2={52} {...line} />
+            {weightBar(54, 52, 'pl-wp-known')}
+          </>
+        ) : null}
+        {variant === 'bs-pl-arr-correct' ? (
+          <>
+            {pulley(54, 22, 'pl-ok-left')}
+            {pulley(106, 22, 'pl-ok-right')}
+            <line x1={ring.x} y1={ring.y} x2={54} y2={22} {...line} />
+            <line x1={ring.x} y1={ring.y} x2={106} y2={22} {...line} />
+            <line x1={54} y1={22} x2={54} y2={44} {...line} />
+            <line x1={106} y1={22} x2={106} y2={44} {...line} />
+            {weightBar(54, 44, 'pl-ok-w1')}
+            {weightBar(106, 44, 'pl-ok-w2')}
+            <circle cx={ring.x} cy={ring.y} r={4.5} fill={T.metalSand} stroke={T.ink} strokeWidth={2.4} />
+            <line x1={ring.x} y1={ring.y + 4} x2={ring.x} y2={60} {...line} />
+            {bodyGlyph(ring.x, 60, 'pl-ok-body')}
+          </>
+        ) : null}
+      </svg>
+    );
+  }
+
+  // Moment-bar arrangement mini diagrams.
+  const barY = 38;
+  const bar = <rect x={16} y={barY} width={128} height={9} rx={4} fill={T.metalLight} stroke={T.ink} strokeWidth={2.4} />;
+  const wedge = (cx: number, key: string) => (
+    <g key={key}>
+      <path
+        d={'M ' + (cx - 9) + ' 60 L ' + cx + ' ' + (barY + 11) + ' L ' + (cx + 9) + ' 60 Z'}
+        fill={T.brass}
+        stroke={T.ink}
+        strokeWidth={2.2}
+        strokeLinejoin="round"
+      />
+      <line x1={cx - 14} y1={60} x2={cx + 14} y2={60} {...line} strokeWidth={3} />
+    </g>
+  );
+  return (
+    <svg viewBox="0 0 160 90" aria-hidden="true" className="h-auto w-16 shrink-0 sm:w-full">
+      {board}
+      {bar}
+      {variant === 'bs-mb-arr-edge-at-end' ? (
+        <>
+          {wedge(34, 'mb-end-wedge')}
+          <line x1={20} y1={barY} x2={20} y2={54} {...line} />
+          {weightBar(20, 54, 'mb-end-wl')}
+          <line x1={108} y1={barY} x2={108} y2={52} {...line} />
+          {weightBar(108, 52, 'mb-end-wr1')}
+          <line x1={128} y1={barY} x2={128} y2={52} {...line} />
+          {weightBar(128, 52, 'mb-end-wr2')}
+        </>
+      ) : null}
+      {variant === 'bs-mb-arr-unknown-right' ? (
+        <>
+          {wedge(80, 'mb-ur-wedge')}
+          <line x1={100} y1={barY} x2={100} y2={52} {...line} />
+          {bodyGlyph(100, 52, 'mb-ur-body')}
+          <line x1={122} y1={barY} x2={122} y2={52} {...line} />
+          {weightBar(122, 52, 'mb-ur-w1')}
+          <line x1={140} y1={barY} x2={140} y2={52} {...line} />
+          {weightBar(140, 52, 'mb-ur-w2')}
+        </>
+      ) : null}
+      {variant === 'bs-mb-arr-correct' ? (
+        <>
+          {wedge(80, 'mb-ok-wedge')}
+          <line x1={42} y1={barY} x2={42} y2={52} {...line} />
+          {bodyGlyph(42, 52, 'mb-ok-body')}
+          <line x1={108} y1={barY} x2={108} y2={52} {...line} />
+          {weightBar(108, 52, 'mb-ok-w1')}
+          <line x1={130} y1={barY} x2={130} y2={52} {...line} />
+          {weightBar(130, 52, 'mb-ok-w2')}
+        </>
+      ) : null}
+    </svg>
+  );
+}
+
 /** Clean-room mini bench diagrams for the arrangement tap (wrong options are deliberately miswired). */
 function MiniArrangement({ variant }: { variant: string }) {
+  if (variant.startsWith('bs-pl-') || variant.startsWith('bs-mb-')) {
+    return <PresetMiniArrangement variant={variant} />;
+  }
   const line = {
     fill: 'none',
     stroke: T.ink,
@@ -169,6 +331,7 @@ export function ReadingForm({
   zeroInput,
   onZeroInputChange,
   onSaveZero,
+  directionsMarked = false,
   setupFeedback,
   arrangementOrder,
   arrangementChoice,
@@ -191,6 +354,22 @@ export function ReadingForm({
   highlightSubmit = false,
 }: ReadingFormProps) {
   const optionCaptions = preset.arrangementOptions.captions;
+  const zeroSpec = 'zeroInput' in preset ? preset.zeroInput : null;
+  const zeroIsMoment = zeroSpec !== null && 'id' in zeroSpec;
+  const zeroFieldId = zeroSpec !== null && 'id' in zeroSpec ? zeroSpec.id : 'bs-zero-input';
+  const zeroSaveId = zeroFieldId.replace(/-input$/, '-save-btn');
+  const setupHeading =
+    zeroSpec === null
+      ? '1. Setup: Directions & Arrangement'
+      : zeroIsMoment
+        ? '1. Setup: Balance Point & Arrangement'
+        : '1. Setup: Zero & Arrangement';
+  const resultsHint =
+    'resultsHint' in preset && typeof preset.resultsHint === 'string' ? preset.resultsHint : null;
+  const logGridClass =
+    preset.logFields.length === 4
+      ? 'grid gap-3 sm:grid-cols-2 lg:grid-cols-4'
+      : 'grid gap-3 sm:grid-cols-2 lg:grid-cols-5';
 
   return (
     <div className="flex flex-col gap-4">
@@ -198,61 +377,86 @@ export function ReadingForm({
       <div className="grid gap-4 lg:grid-cols-2">
         <div className="comic-card-soft flex flex-col gap-3 p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="font-display text-base font-bold text-ink">
-              1. Setup: Zero &amp; Arrangement
-            </h3>
+            <h3 className="font-display text-base font-bold text-ink">{setupHeading}</h3>
             <Badge tone="neutral" mono>
               2 marks
             </Badge>
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="bs-zero-input" className="text-xs font-bold text-ink-2">
-              {preset.zeroInput.label}
-            </label>
-            <div
-              className={
-                'flex flex-wrap items-center gap-2 rounded-btn ' +
-                (highlightTarget === 'bs-zero-input' ? HIGHLIGHT : '')
-              }
-            >
-              <input
-                id="bs-zero-input"
-                type="text"
-                inputMode="decimal"
-                autoComplete="off"
-                aria-label={preset.zeroInput.ariaLabel}
-                value={zeroInput}
-                onChange={(e) => onZeroInputChange(e.target.value)}
-                placeholder={examMode ? preset.zeroInput.examPlaceholder : preset.zeroInput.placeholder}
-                className="mono-num min-h-11 min-w-0 flex-1 basis-32 rounded-btn border-2 border-rim bg-card px-3 text-sm font-bold text-ink"
-              />
-              <Button
-                id="bs-zero-save-btn"
-                variant="secondary"
-                size="sm"
-                sfx={false}
-                disabled={disabled}
-                onClick={onSaveZero}
-                className="min-h-11"
-              >
-                <ClipboardCheck className="h-4 w-4" aria-hidden="true" />
-                Save Resting Zero
-              </Button>
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              {zeroChecked ? (
-                <Badge tone="ok" mono>
-                  Zero saved
-                </Badge>
-              ) : null}
-              {!examMode ? (
-                <span className="text-xs font-semibold text-ink-2">
-                  Release the unloaded beam first — its two turning points give the resting
-                  position.
+            {zeroSpec !== null ? (
+              <>
+                <label htmlFor={zeroFieldId} className="text-xs font-bold text-ink-2">
+                  {zeroSpec.label}
+                </label>
+                <div
+                  className={
+                    'flex flex-wrap items-center gap-2 rounded-btn ' +
+                    (highlightTarget === zeroFieldId ? HIGHLIGHT : '')
+                  }
+                >
+                  <input
+                    id={zeroFieldId}
+                    type="text"
+                    inputMode="decimal"
+                    autoComplete="off"
+                    aria-label={zeroSpec.ariaLabel}
+                    value={zeroInput}
+                    onChange={(e) => onZeroInputChange(e.target.value)}
+                    placeholder={examMode ? zeroSpec.examPlaceholder : zeroSpec.placeholder}
+                    className="mono-num min-h-11 min-w-0 flex-1 basis-32 rounded-btn border-2 border-rim bg-card px-3 text-sm font-bold text-ink"
+                  />
+                  <Button
+                    id={zeroSaveId}
+                    variant="secondary"
+                    size="sm"
+                    sfx={false}
+                    disabled={disabled}
+                    onClick={onSaveZero}
+                    className="min-h-11"
+                  >
+                    <ClipboardCheck className="h-4 w-4" aria-hidden="true" />
+                    {zeroIsMoment ? 'Save Balance Point' : 'Save Resting Zero'}
+                  </Button>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  {zeroChecked ? (
+                    <Badge tone="ok" mono>
+                      {zeroIsMoment ? 'Balance point saved' : 'Zero saved'}
+                    </Badge>
+                  ) : null}
+                  {!examMode ? (
+                    <span className="text-xs font-semibold text-ink-2">
+                      {zeroIsMoment
+                        ? 'Slide the knife-edge until the unloaded scale sits horizontal — note the position in cm.'
+                        : 'Release the unloaded beam first — its two turning points give the resting position.'}
+                    </span>
+                  ) : null}
+                </div>
+              </>
+            ) : (
+              <div className="flex flex-col gap-1.5">
+                <span className="text-xs font-bold text-ink-2">
+                  Thread directions marked on the paper
                 </span>
-              ) : null}
-            </div>
+                <div className="flex flex-wrap items-center gap-2 rounded-btn">
+                  {directionsMarked ? (
+                    <Badge tone="ok" mono>
+                      Directions marked
+                    </Badge>
+                  ) : (
+                    <Badge tone="neutral" mono>
+                      Not marked yet
+                    </Badge>
+                  )}
+                  {!examMode ? (
+                    <span className="text-xs font-semibold text-ink-2">
+                      Steady the ring, then press Mark the directions on the bench.
+                    </span>
+                  ) : null}
+                </div>
+              </div>
+            )}
             {setupFeedback ? (
               <p
                 role="status"
@@ -359,7 +563,7 @@ export function ReadingForm({
           </Badge>
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className={logGridClass}>
           {preset.logFields.map((field) =>
             field.engineFilled ? (
               <div key={field.key} className="flex flex-col gap-1">
@@ -500,7 +704,8 @@ export function ReadingForm({
 
           {!examMode ? (
             <p className="text-xs font-semibold text-ink-2">
-              Interpolate each trial: M = W₁ + (W₂ − W₁) × R₁ / (R₁ − R₂) and enter the mean.
+              {resultsHint ??
+                'Interpolate each trial: M = W₁ + (W₂ − W₁) × R₁ / (R₁ − R₂) and enter the mean.'}
             </p>
           ) : null}
         </div>

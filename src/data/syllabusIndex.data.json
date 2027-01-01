@@ -279,7 +279,7 @@
    "subject": "physics",
    "section": "A",
    "marks": 18,
-   "status": "shell-ready",
+   "status": "live",
    "apparatusId": "app-balance-scale",
    "title": "Parallelogram Law of Forces",
    "shortDescription": "Verify the parallelogram law of forces using a force board, pulleys and known weights."
@@ -289,7 +289,7 @@
    "subject": "physics",
    "section": "A",
    "marks": 18,
-   "status": "shell-ready",
+   "status": "live",
    "apparatusId": "app-balance-scale",
    "title": "Moment Bar",
    "shortDescription": "Verify the principle of moments and determine the mass of a body using a metre scale balanced on a knife-edge."

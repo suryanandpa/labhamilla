@@ -1505,7 +1505,7 @@ describe('13. Catalog and index parity + zero-blue and raw-source audit', () => 
     expect(syllabusIndex.subjects.find((entry) => entry.subject === 'physics')?.labCount).toBe(26);
     expect(
       syllabusIndex.labs.filter((entry) => entry.subject === 'physics' && entry.status === 'live'),
-    ).toHaveLength(16);
+    ).toHaveLength(18);
     // Other subjects stay untouched.
     expect(
       syllabusIndex.labs.filter((entry) => entry.subject === 'chemistry' && entry.status === 'live'),

@@ -15,7 +15,7 @@ import { cn } from '@/utils/cn';
 
 function navLinkClass({ isActive }: { isActive: boolean }): string {
   return cn(
-    'inline-flex min-h-11 items-center rounded-full border-2 px-3.5 font-display text-sm font-semibold leading-none transition-all duration-100',
+    'inline-flex min-h-11 items-center rounded-full border-2 px-3.5 font-display text-sm font-semibold leading-none transition-[box-shadow,background-color,border-color,color] duration-100',
     isActive
       ? 'border-rim bg-subject text-[color:var(--subject-on)] shadow-[0_3px_0_var(--shadow-ink)]'
       : 'border-transparent text-ink-2 hover:border-rim hover:bg-card hover:text-ink',
@@ -23,7 +23,7 @@ function navLinkClass({ isActive }: { isActive: boolean }): string {
 }
 
 const iconButtonClass =
-  'inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-btn border-[2.5px] border-rim bg-card text-ink shadow-[0_3px_0_var(--shadow-ink)] transition-all duration-100 hover:-translate-y-px hover:bg-elevated active:translate-y-[3px] active:shadow-[0_1px_0_var(--shadow-ink)]';
+  'inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-btn border-[2.5px] border-rim bg-card text-ink shadow-[0_3px_0_var(--shadow-ink)] transition-[transform,box-shadow,background-color] duration-100 hover:-translate-y-px hover:bg-elevated active:translate-y-[3px] active:shadow-[0_1px_0_var(--shadow-ink)]';
 
 /**
  * Sticky cartoon header: chunky brand mark, inline nav (desktop), persisted SFX Mute toggle

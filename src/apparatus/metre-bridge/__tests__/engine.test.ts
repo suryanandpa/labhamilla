@@ -1810,6 +1810,17 @@ describe('11. Zero-blue and raw-source audit', () => {
     }
   });
 
+  it('keeps SI unit casing in MeterDials sub-labels via a normal-case range tail', () => {
+    const dialsSource = RAW_SOURCE['../MeterDials.tsx'] ?? '';
+    expect(dialsSource).toContain("indexOf(' · ')");
+    expect(dialsSource).toContain(
+      '<span className="normal-case">{text.slice(splitAt + 3)}</span>',
+    );
+    expect(dialsSource).toContain('<SubLabel text={meter.subLabel} />');
+    const bridgeSource = RAW_SOURCE['../MetreBridge.tsx'] ?? '';
+    expect(bridgeSource).toContain('className="micro-label normal-case shrink-0"');
+  });
+
   it('keeps the rig modules deterministic (no Math.random) and single-voice', () => {
     for (const [path, content] of Object.entries(RAW_SOURCE)) {
       expect(content.includes('Math.' + 'random'), path).toBe(false);

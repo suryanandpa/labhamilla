@@ -85,7 +85,7 @@ export const PARALLELOGRAM_COACH_STEPS: readonly CoachStep[] = [
     id: 'bs-pl-submit',
     targetId: 'bs-results',
     text: '*W observed* ella row-um same value — mean eduthu result-il type cheyyu, viva answer cheythu *Submit* adi!',
-    clue: 'Practice: R = √4900 = 70.00 g wt — ella trial-um 70.0 conrm.',
+    clue: 'Practice: R = √4900 = 70.00 g wt — ella trial-um 70.0 confirm.',
     completion: { type: 'manual' },
   },
 ];

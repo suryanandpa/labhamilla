@@ -1051,7 +1051,7 @@ function SpringBench({
           <EyeLevelControl
             eyeDeg={appliedEyeDeg}
             examMode={isExam}
-            disabled={isDemo}
+            disabled={isDemo || isExam}
             highlighted={highlightTarget === 'osc-eye-slider'}
             onChange={handleEyeChange}
           />
@@ -1838,7 +1838,7 @@ function PendulumBench({
           <EyeLevelControl
             eyeDeg={appliedEyeDeg}
             examMode={isExam}
-            disabled={isDemo}
+            disabled={isDemo || isExam}
             highlighted={highlightTarget === 'osc-eye-slider'}
             onChange={handleEyeChange}
           />

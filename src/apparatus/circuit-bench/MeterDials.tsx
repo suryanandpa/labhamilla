@@ -23,6 +23,22 @@ export interface MeterDialsProps {
 }
 
 /**
+ * `.micro-label` uppercases the whole sub-label, so keep the range tail (after the first
+ * " · ") in a `normal-case` span to preserve SI unit casing (0–100 mA, 0–50 µA).
+ */
+function SubLabel({ text }: { text: string }) {
+  const splitAt = text.indexOf(' · ');
+  if (splitAt === -1) return <>{text}</>;
+  return (
+    <>
+      {text.slice(0, splitAt)}
+      {' · '}
+      <span className="normal-case">{text.slice(splitAt + 3)}</span>
+    </>
+  );
+}
+
+/**
  * Readable meter panel: renders the active preset's AnalogMeter configs (the ohm's-law pair is
  * byte-identical: series 0-100 mA, LC 2 mA + parallel 0-3 V, LC 0.05 V) plus the eye-level
  * alignment control when the preset declares `eyeLevelControl` (ohm's-law only).
@@ -83,7 +99,9 @@ export function MeterDials({
               label={meter.label}
               size={224}
             />
-            <span className="micro-label">{meter.subLabel}</span>
+            <span className="micro-label">
+              <SubLabel text={meter.subLabel} />
+            </span>
           </div>
         ))}
       </div>

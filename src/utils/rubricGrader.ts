@@ -88,7 +88,7 @@ function summaryFor(verdict: RubricVerdict, earnedTotal: number, maxTotal: numbe
   const score = earnedTotal + ' of ' + maxTotal + ' marks';
   switch (verdict) {
     case 'empty':
-      return 'No marks yet. Give the bench a try and submit the attempt.';
+      return 'No marks earned on this attempt. Review the feedback below, then try a New Attempt.';
     case 'distinction':
       return 'Excellent! ' + score + '. That is exam-hall quality.';
     case 'pass':

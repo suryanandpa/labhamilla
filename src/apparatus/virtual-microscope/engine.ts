@@ -625,9 +625,9 @@ export const MICROSCOPE_LABS: Readonly<Record<string, MicroscopeLabConfig>> = {
       'Pick a slide, scan at 10×, switch to 40× or 100×, lock focus, then study one tissue and log what you see — the anatomy models wait below the bench.',
     fields: ZOO_04_FIELDS,
     hotspots: [
-      { id: 'skeletal-muscle', label: 'Skeletal muscle', x: 104, y: 76, fill: { field: 'tissue_organ', value: 'Skeletal (striated) muscle' } },
-      { id: 'squamous-epithelium', label: 'Squamous epithelium', x: 178, y: 62, fill: { field: 'tissue_organ', value: 'Squamous epithelium (buccal smear)' } },
-      { id: 'blood-smear', label: 'Blood smear', x: 252, y: 76, fill: { field: 'tissue_organ', value: 'Blood smear' } },
+      { id: 'skeletal-muscle', label: 'Skeletal muscle', x: 80, y: 62, fill: { field: 'tissue_organ', value: 'Skeletal (striated) muscle' } },
+      { id: 'squamous-epithelium', label: 'Squamous epithelium', x: 178, y: 30, fill: { field: 'tissue_organ', value: 'Squamous epithelium (buccal smear)' } },
+      { id: 'blood-smear', label: 'Blood smear', x: 206, y: 62, fill: { field: 'tissue_organ', value: 'Blood smear' } },
       { id: 'cardiac-muscle', label: 'Cardiac muscle', x: 104, y: 268, fill: { field: 'tissue_organ', value: 'Cardiac muscle' } },
       { id: 'nerve-tissue', label: 'Nerve tissue', x: 252, y: 268, fill: { field: 'tissue_organ', value: 'Nerve tissue (motor neuron smear)' } },
       { id: 'areolar-tissue', label: 'Areolar tissue', x: 178, y: 170, fill: { field: 'tissue_organ', value: 'Areolar (loose connective) tissue' } },

@@ -857,7 +857,7 @@ function BridgeBench({
           preset={preset}
           meterValues={{ 'mb-galvanometer': displayedNeedleDiv }}
           examMode={isExam}
-          disabled={isDemo}
+          disabled={isDemo || isExam}
           highlighted={highlightTarget === 'mb-bench-meters'}
           parallaxDeg={appliedParallaxDeg}
           onParallaxChange={handleParallaxChange}
@@ -1507,7 +1507,7 @@ function PotentiometerBench({
         {/* Shunt R slider (1-99 ohm, whole-ohm steps) */}
         <div className="mt-3 flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-3">
           <div className="flex min-w-0 items-center justify-between gap-2 sm:w-32 sm:shrink-0">
-            <label htmlFor="pot-rbox-slider" className="micro-label shrink-0">
+            <label htmlFor="pot-rbox-slider" className="micro-label normal-case shrink-0">
               Shunt R
             </label>
             <span className="mono-num min-w-0 text-xs font-bold text-ink">
@@ -1541,7 +1541,7 @@ function PotentiometerBench({
           preset={preset}
           meterValues={{ 'mb-galvanometer': displayedNeedleDiv }}
           examMode={isExam}
-          disabled={isDemo}
+          disabled={isDemo || isExam}
           highlighted={highlightTarget === 'mb-bench-meters'}
           parallaxDeg={appliedParallaxDeg}
           onParallaxChange={handleParallaxChange}

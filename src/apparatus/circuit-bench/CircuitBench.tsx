@@ -853,7 +853,7 @@ function OhmsLawBench({
             'circuit-voltmeter': effectiveKeyClosed ? displayed.displayedVoltageV : 0,
           }}
           examMode={isExam}
-          disabled={isDemo}
+          disabled={isDemo || isExam}
           highlighted={highlightTarget === 'circuit-bench-meters'}
           parallaxDeg={appliedParallaxDeg}
           onParallaxChange={handleParallaxChange}

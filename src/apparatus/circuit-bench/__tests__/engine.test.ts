@@ -749,6 +749,13 @@ describe('9. Zero-blue audit', () => {
       }
     }
   });
+
+  it('keeps SI unit casing in MeterDials sub-labels via a normal-case range tail', () => {
+    const source = RAW_SOURCE['../MeterDials.tsx'] ?? '';
+    expect(source).toContain("indexOf(' · ')");
+    expect(source).toContain('<span className="normal-case">{text.slice(splitAt + 3)}</span>');
+    expect(source).toContain('<SubLabel text={meter.subLabel} />');
+  });
 });
 
 describe('10. Copy hygiene', () => {

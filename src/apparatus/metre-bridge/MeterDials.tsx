@@ -21,6 +21,22 @@ export interface MeterDialsProps {
 }
 
 /**
+ * `.micro-label` uppercases the whole sub-label, so keep the range tail (after the first
+ * " · ") in a `normal-case` span to preserve SI unit casing (0–50 µA, −30 to +30 div).
+ */
+function SubLabel({ text }: { text: string }) {
+  const splitAt = text.indexOf(' · ');
+  if (splitAt === -1) return <>{text}</>;
+  return (
+    <>
+      {text.slice(0, splitAt)}
+      {' · '}
+      <span className="normal-case">{text.slice(splitAt + 3)}</span>
+    </>
+  );
+}
+
+/**
  * Readable meter panel: renders the active preset's centre-zero galvanometer
  * (-30..+30 div, LC 1 div) plus the eye-level alignment control when the preset
  * declares `eyeLevelControl` (both presets — both catalogs list parallaxOffset).
@@ -77,7 +93,9 @@ export function MeterDials({
               label={meter.label}
               size={224}
             />
-            <span className="micro-label">{meter.subLabel}</span>
+            <span className="micro-label">
+              <SubLabel text={meter.subLabel} />
+            </span>
           </div>
         ))}
       </div>

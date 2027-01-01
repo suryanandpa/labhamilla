@@ -84,7 +84,7 @@ export function Tabs<T extends string>({
             onClick={() => select(tab.id)}
             onKeyDown={(event) => handleKeyDown(event, index)}
             className={cn(
-              'inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-btn border-[2.5px] border-rim px-3.5 py-2 font-display text-sm font-semibold leading-none transition-all duration-100',
+              'inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-btn border-[2.5px] border-rim px-3.5 py-2 font-display text-sm font-semibold leading-none transition-[transform,box-shadow,background-color,color] duration-100',
               selected
                 ? 'bg-accent text-[color:var(--accent-on)] shadow-[0_3px_0_var(--shadow-ink)]'
                 : 'bg-card text-ink-2 shadow-[0_3px_0_var(--shadow-ink)] hover:-translate-y-px hover:bg-elevated hover:text-ink active:translate-y-[3px] active:shadow-[0_1px_0_var(--shadow-ink)]',

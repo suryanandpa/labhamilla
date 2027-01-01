@@ -20,7 +20,7 @@ const VERDICT_META: Readonly<
   distinction: { label: 'Distinction', tone: 'ok', mood: 'celebrate' },
   pass: { label: 'Passed', tone: 'mango', mood: 'happy' },
   'needs-practice': { label: 'Needs practice', tone: 'accent', mood: 'wrong' },
-  empty: { label: 'No marks yet', tone: 'bad', mood: 'shocked' },
+  empty: { label: 'No marks earned', tone: 'bad', mood: 'shocked' },
 };
 
 /**

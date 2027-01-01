@@ -32,7 +32,7 @@ export function buttonClasses({
   className?: string;
 } = {}): string {
   return cn(
-    'inline-flex select-none items-center justify-center gap-2 text-center font-display font-semibold leading-none whitespace-nowrap',
+    'inline-flex select-none items-center justify-center gap-2 text-center! font-display font-semibold leading-snug',
     variant !== 'ghost' && 'comic-btn',
     variant === 'ghost' && 'rounded-btn',
     VARIANT_CLASSES[variant],

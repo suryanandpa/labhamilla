@@ -137,7 +137,7 @@ function SubjectHub({ summary }: { summary: SubjectSummary }) {
                   aria-pressed={active}
                   onClick={() => setSection(key)}
                   className={cn(
-                    'inline-flex min-h-11 items-center justify-center rounded-full border-[2.5px] px-3.5 py-1.5 font-display text-xs font-semibold leading-snug transition-all duration-100',
+                    'inline-flex min-h-11 items-center justify-center rounded-full border-[2.5px] px-3.5 py-1.5 font-display text-xs font-semibold leading-snug transition-[box-shadow,background-color,border-color,color] duration-100',
                     active
                       ? 'border-rim bg-subject text-[color:var(--subject-on)] shadow-[0_3px_0_var(--shadow-ink)]'
                       : 'border-line-strong bg-card text-ink-2 hover:border-rim hover:bg-elevated hover:text-ink',

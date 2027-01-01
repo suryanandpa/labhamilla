@@ -92,7 +92,7 @@ export const MOMENT_COACH_STEPS: readonly CoachStep[] = [
   {
     id: 'bs-mb-all-trials',
     targetId: 'bs-mb-trial-chips',
-    text: 'Aaru trial-um different d positions-il — ella row-um same W conrm cheyyanam.',
+    text: 'Aaru trial-um different d positions-il — ella row-um same W confirm cheyyanam.',
     clue: 'Practice: T1 (40×30 + 20×45)/35 = 2100/35 = 60.0 g.',
     completion: { type: 'readings', count: 6 },
   },

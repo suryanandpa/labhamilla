@@ -256,7 +256,7 @@ export const WORKSPACE_COPY = {
     stripLabel: 'Exam Test',
     elapsed: 'Time',
     attempt: 'Attempt',
-    newAttempt: 'New attempt',
+    newAttempt: 'New Attempt',
     hintsHidden: 'Hints are off',
     hintsHiddenText: 'Viva answers and What Went Wrong? notes stay locked until you leave Exam Test.',
     seedNote: 'Every random unknown comes from this attempt seed, so you can review the attempt later.',

@@ -75,7 +75,7 @@ export function ModeSelector({
             onKeyDown={(event) => handleKeyDown(event, index)}
             title={MODE_LABELS[option.id].hint}
             className={cn(
-              'inline-flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-btn border-[2.5px] px-3 py-2 font-display text-[13px] font-semibold leading-none transition-all duration-100 sm:px-4 sm:text-sm',
+              'inline-flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-btn border-[2.5px] px-3 py-2 font-display text-[13px] font-semibold leading-none transition-[transform,box-shadow,background-color,border-color,color] duration-100 sm:px-4 sm:text-sm',
               selected
                 ? 'border-rim bg-accent text-[color:var(--accent-on)] shadow-[0_3px_0_var(--shadow-ink)]'
                 : 'border-transparent text-ink-2 hover:border-rim hover:bg-card hover:text-ink active:translate-y-[2px]',

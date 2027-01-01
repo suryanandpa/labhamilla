@@ -4,3 +4,7 @@ export * from './engine';
 export * from './saltAnalysisCoachSteps';
 export * from './saltAnalysisPresets';
 export * from './analysisStage';
+export * from './organicGroupsLab';
+export * from './biomoleculeTestsLab';
+export * from './urineAnalysisLab';
+export * from './rackLabWiring';

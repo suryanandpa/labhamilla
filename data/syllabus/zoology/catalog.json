@@ -56,7 +56,7 @@
       "subject": "zoology",
       "section": "biochemistry",
       "marks": null,
-      "status": "shell-ready",
+      "status": "live",
       "apparatusId": "app-test-tube-rack",
       "title": "Biomolecule Tests: Starch, Reducing Sugar & Protein",
       "shortDescription": "Identify starch, reducing sugar (glucose) and protein (albumin) in the given sample solutions using iodine, Benedict's and Biuret tests, and record the observations and inferences in a table.",
@@ -185,7 +185,7 @@
       "subject": "zoology",
       "section": "biochemistry",
       "marks": null,
-      "status": "shell-ready",
+      "status": "live",
       "apparatusId": "app-test-tube-rack",
       "title": "Urine Analysis: Albumin & Abnormal Constituents",
       "shortDescription": "Analyse given urine samples for abnormal constituents — albumin, reducing sugar, ketone bodies, bile salts and blood — using heat coagulation, Benedict's, Rothera's, Hay's and benzidine tests.",
@@ -237,12 +237,22 @@
       ],
       "graphSchema": null,
       "recordBlueprint": {
+        "aim": "To analyse the given urine samples for abnormal constituents such as albumin, reducing sugar, ketone bodies, bile salts and blood, and to record the observations and inferences.",
         "apparatus": [
           "Test tubes, test tube stand, holder, droppers and glass rod",
           "Given urine samples and distilled water",
           "Dilute acetic acid, Benedict's reagent, sodium nitroprusside, ammonium sulphate, liquor ammonia, sulphur powder and benzidine reagent",
           "Burner, boiling water bath, thermometer and filter paper"
         ],
+        "principle": "Normal urine contains water, urea, uric acid, creatinine and inorganic salts, but no detectable protein, glucose, ketone bodies, bile salts or blood. Albumin is detected by the heat coagulation test (urine acidified with dilute acetic acid turns cloudy on heating due to coagulated protein) or by sulphosalicylic acid / Heath's test, which gives a white turbidity or precipitate. Reducing sugar is detected by Benedict's test (green to brick-red Cu₂O on heating). Ketone bodies give a purple colour with sodium nitroprusside in Rothera's test (in alkaline medium) or Legal's test. Bile salts lower the surface tension of urine, so sulphur powder sinks in Hay's test; blood is detected by the benzidine or guaiacum test (blue colour) or by microscopy for RBCs. The presence of these abnormal constituents indicates disorders such as nephritis, diabetes mellitus, starvation or liver disease.",
+        "formulas": [
+          "Albumin (heat test): protein —heat in dilute acetic acid→ white coagulum / turbidity",
+          "Reducing sugar: Benedict's reagent + heat → green → yellow → orange → brick-red Cu₂O↓",
+          "Ketone bodies: sodium nitroprusside + alkaline medium → purple colour (Rothera's / Legal's test)",
+          "Bile salts: Hay's test — sulphur powder sinks (lowered surface tension)",
+          "Blood: benzidine / guaiacum + peroxide → blue colour"
+        ],
+        "diagramNote": "Sketch the test tubes for the five tests — heat coagulation (upper part heated, lower part clear), Benedict's in the boiling water bath, Rothera's with the layered liquor ammonia junction, Hay's with sulphur particles on the surface, and the benzidine tube — with the reagent bottles (dilute acetic acid, Benedict's reagent, sodium nitroprusside, ammonium sulphate, liquor ammonia, sulphur powder, benzidine reagent).",
         "procedure": [
           "Note the colour, smell and appearance (clear/turbid) and test the pH of each urine sample with litmus or pH paper.",
           "Heat coagulation test for albumin: acidify 5 mL urine with a few drops of dilute acetic acid and heat the upper part of the tube gently; note turbidity or a white coagulum.",
@@ -250,8 +260,58 @@
           "Rothera's test for ketone bodies: saturate 5 mL urine with ammonium sulphate, add a little sodium nitroprusside and then liquor ammonia slowly along the side; a purple permanganate ring at the junction indicates ketone bodies.",
           "Hay's test for bile salts: sprinkle a pinch of sulphur powder on the surface of urine in a test tube; if the particles sink, bile salts are present.",
           "Benzidine test for blood: add benzidine reagent and hydrogen peroxide to urine; a blue or blue-green colour indicates blood. Record all observations in a table with inferences."
-        ]
-      }
+        ],
+        "tabularNote": "Tabulate the urine sample, the test performed, the reagent used, the observation and the inference for the physical examination and all five tests — heat coagulation, Benedict's, Rothera's, Hay's and benzidine.",
+        "calculation": "No numerical calculation is needed. Interpret each test qualitatively: turbidity in the heated upper part means albumin; a green to brick-red precipitate means reducing sugar; a purple ring at the junction means ketone bodies; sinking sulphur means bile salts; a blue colour with benzidine and peroxide means blood.",
+        "result": "The given urine sample contains ______ (abnormal constituent(s)): albumin — heat coagulation test ______; reducing sugar — Benedict's test ______; ketone bodies — Rothera's test ______; bile salts — Hay's test ______; blood — benzidine test ______. Mark each test positive or negative and name the associated disorder where applicable — nephritis, diabetes mellitus, starvation or liver disease."
+      },
+      "vivaBank": [
+        {
+          "id": "zoo-02-v1",
+          "difficulty": "easy",
+          "question": "Why is the urine acidified with dilute acetic acid before the heat coagulation test?",
+          "answer": "Acidifying keeps phosphates and carbonates dissolved so any turbidity on heating comes from coagulated protein and not from inorganic precipitates; the unheated lower part of the tube acts as the built-in control."
+        },
+        {
+          "id": "zoo-02-v2",
+          "difficulty": "easy",
+          "question": "What is the principle of Hay's test?",
+          "answer": "Bile salts lower the surface tension of urine; a pinch of sulphur powder sprinkled on the surface sinks if bile salts are present and floats if they are absent."
+        },
+        {
+          "id": "zoo-02-v3",
+          "difficulty": "medium",
+          "question": "The Benedict's test on urine gives a green colour after boiling. What does this indicate?",
+          "answer": "A trace of reducing sugar (about 0.5% or less) — a little yellow Cu₂O mixed with the remaining blue reagent appears green; more sugar would give yellow, orange or brick-red."
+        },
+        {
+          "id": "zoo-02-v4",
+          "difficulty": "hard",
+          "question": "Rothera's test saturates the urine with ammonium sulphate before adding sodium nitroprusside and liquor ammonia. Why the saturation and the layered addition?",
+          "answer": "Saturation with ammonium sulphate helps concentrate the ketone bodies at the junction, and the liquor ammonia added slowly along the side forms a clean alkaline layer, so a purple permanganate-like ring appears exactly at the interface when ketone bodies (acetoacetic acid / acetone) are present."
+        }
+      ],
+      "faultDebugger": [
+        {
+          "id": "zoo-02-f1",
+          "symptom": "The heated upper part of the tube turns cloudy even for urine known to be normal",
+          "cause": "The urine was not acidified with dilute acetic acid, so earthy phosphates and carbonates precipitated on heating.",
+          "fix": "Add a few drops of dilute acetic acid before heating only the upper part; true albumin gives a white coagulum that persists, while phosphate cloudiness dissolves in the acid."
+        },
+        {
+          "id": "zoo-02-f2",
+          "symptom": "Benedict's test shows a trace of green even for urine known to be sugar-free",
+          "cause": "Too much urine was added to too little reagent, or the mixture was only warmed instead of boiled, so the comparison with the blank failed.",
+          "fix": "Use 2 mL Benedict's reagent with 1 mL urine, boil for two minutes in a water bath and compare against a reagent blank and a known positive."
+        },
+        {
+          "id": "zoo-02-f3",
+          "symptom": "No purple ring appears in Rothera's test although ketone bodies are expected",
+          "cause": "The urine was not fully saturated with ammonium sulphate, or the liquor ammonia was mixed in quickly instead of layered slowly along the side.",
+          "fix": "Saturate 5 mL urine completely with ammonium sulphate, add a little sodium nitroprusside, then layer the liquor ammonia slowly along the side of the tube and read the junction."
+        }
+      ],
+      "videoSlot": null
     },
     {
       "id": "zoo-03-specimen-spotters",

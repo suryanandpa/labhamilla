@@ -1101,7 +1101,1080 @@ export const SALT_PALETTE = {
   shadowInk: '#1A1412',
 } as const;
 
+/**
+ * Additive outcome hues for the three preset labs (violet, pink, brick-red, silver and
+ * dye orange test colours rendered as warm / neutral tones — every literal non-blue).
+ */
+export const RACK_PALETTE_ADDITIONS = {
+  dyeOrange: '#E08A3C',
+  dyeOrangeDeep: '#B5541D',
+  silverMirror: '#CFCFCF',
+  warmRose: '#E8A2A0',
+  brickPpt: '#A94A26',
+} as const;
+
 /** Every hex literal owned by the engine, for the zero-blue audit test. */
 export function listTestTubeRackHexes(): string[] {
-  return [...Object.values(SALT_PALETTE)];
+  return [...Object.values(SALT_PALETTE), ...Object.values(RACK_PALETTE_ADDITIONS)];
+}
+
+/* ======================================================================== */
+/* Preset labs on the same rig: organic functional groups (che-05),         */
+/* biomolecule tests (zoo-01) and urine analysis (zoo-02). Additive only.   */
+/* ======================================================================== */
+
+/* --------------------------- Preset XOR salts --------------------------- */
+
+export const ORG_SPEC_XOR = 0x6f726701;
+export const ORG_VIVA_XOR = 0x6f726702;
+export const ORG_VIVA_ORDER_XOR = 0x6f726703;
+export const BIO_SPEC_XOR = 0x62696f01;
+export const BIO_VIVA_XOR = 0x62696f02;
+export const BIO_VIVA_ORDER_XOR = 0x62696f03;
+export const URN_SPEC_XOR = 0x75726e01;
+export const URN_VIVA_XOR = 0x75726e02;
+export const URN_VIVA_ORDER_XOR = 0x75726e03;
+
+/* ------------------- Organic functional groups (che-05) ----------------- */
+
+export const ORGANIC_GROUP_IDS = [
+  'carboxylic-acid',
+  'phenol',
+  'aniline',
+  'aldehyde',
+  'ketone',
+] as const;
+export type OrganicGroupId = (typeof ORGANIC_GROUP_IDS)[number];
+
+export const ORGANIC_GROUP_LABELS: Readonly<Record<OrganicGroupId, string>> = {
+  'carboxylic-acid': 'Carboxylic acid (RCOOH)',
+  phenol: 'Phenol (ArOH)',
+  aniline: 'Aniline (ArNH₂)',
+  aldehyde: 'Aldehyde (RCHO)',
+  ketone: 'Ketone (R₂CO)',
+};
+
+export const ORGANIC_SAMPLE_SLOT_IDS = ['1', '2', '3', '4', '5'] as const;
+export type OrganicSampleSlot = (typeof ORGANIC_SAMPLE_SLOT_IDS)[number];
+
+export const ORGANIC_SAMPLE_SLOTS: readonly { id: string; label: string }[] =
+  ORGANIC_SAMPLE_SLOT_IDS.map((slot) => ({
+    id: 'ttr-org-sample-' + slot,
+    label: 'Sample ' + slot,
+  }));
+
+export const ORGANIC_STATION_IDS = [
+  'ttr-org-stn-preliminary',
+  'ttr-org-stn-litmus-nahco3',
+  'ttr-org-stn-fecl3',
+  'ttr-org-stn-isocyanide',
+  'ttr-org-stn-dye',
+  'ttr-org-stn-dnp',
+  'ttr-org-stn-fehling',
+] as const;
+export type OrganicStationId = (typeof ORGANIC_STATION_IDS)[number];
+
+export const ORGANIC_STATION_LABELS: Readonly<Record<OrganicStationId, string>> = {
+  'ttr-org-stn-preliminary': 'Preliminary',
+  'ttr-org-stn-litmus-nahco3': 'Blue litmus + NaHCO₃',
+  'ttr-org-stn-fecl3': 'Neutral FeCl₃',
+  'ttr-org-stn-isocyanide': 'Isocyanide test',
+  'ttr-org-stn-dye': 'Dye test',
+  'ttr-org-stn-dnp': '2,4-DNP',
+  'ttr-org-stn-fehling': "Fehling's / Tollens' / Schiff's",
+};
+
+/** Catalog-verbatim test name for an organic station id. */
+export function organicStationLabel(stationId: string): string {
+  return ORGANIC_STATION_LABELS[stationId as OrganicStationId] ?? '';
+}
+
+export interface OrganicSpec {
+  /** Sample slot ('1'..'5') -> functional group. Always a bijection over the five groups. */
+  assignment: Readonly<Record<string, OrganicGroupId>>;
+}
+
+/** Guided Practice / Watch How benchmark: Sample 1 acid ... Sample 5 ketone. */
+export const LEARN_ORGANIC: OrganicSpec = {
+  assignment: {
+    '1': 'carboxylic-acid',
+    '2': 'phenol',
+    '3': 'aniline',
+    '4': 'aldehyde',
+    '5': 'ketone',
+  },
+};
+
+/** Deterministic seed roll: seeded Fisher-Yates over the five groups (fixed RNG order). */
+export function generateOrganicSpec(seed: number, mode: ExamMode): OrganicSpec {
+  if (mode !== 'exam') return LEARN_ORGANIC;
+  const rng = mulberry32(((seed >>> 0) ^ ORG_SPEC_XOR) >>> 0);
+  const shuffled: OrganicGroupId[] = [...ORGANIC_GROUP_IDS];
+  for (let i = shuffled.length - 1; i > 0; i -= 1) {
+    const j = Math.min(i, Math.floor(rng() * (i + 1)));
+    const tmp = shuffled[i];
+    shuffled[i] = shuffled[j];
+    shuffled[j] = tmp;
+  }
+  const assignment: Record<string, OrganicGroupId> = {};
+  ORGANIC_SAMPLE_SLOT_IDS.forEach((slot, index) => {
+    assignment[slot] = shuffled[index];
+  });
+  return { assignment };
+}
+
+const ORGANIC_PRELIMINARY_OBSERVATIONS: Readonly<Record<OrganicGroupId, string>> = {
+  'carboxylic-acid': 'Colourless solution; sharp acidic smell',
+  phenol: 'Colourless solution; medicinal carbolic smell',
+  aniline: 'Pale oily liquid; fishy amine smell',
+  aldehyde: 'Colourless solution; pungent aromatic smell',
+  ketone: 'Colourless solution; sweetish solvent smell',
+};
+
+const ORGANIC_PRELIMINARY_INFERENCES: Readonly<Record<OrganicGroupId, string>> = {
+  'carboxylic-acid': 'Sharp acidic smell — carboxylic acid may be present',
+  phenol: 'Medicinal carbolic smell — phenol may be present',
+  aniline: 'Fishy amine smell — aniline may be present',
+  aldehyde: 'Pungent aromatic smell — aldehyde may be present',
+  ketone: 'Sweetish solvent smell — ketone may be present',
+};
+
+/** Observation truth for one organic (station, sample) pair. */
+export function organicStationObservationFor(
+  spec: OrganicSpec,
+  stationId: string,
+  sampleSlot: string,
+): string {
+  const group = spec.assignment[sampleSlot];
+  if (!group) return '';
+  switch (stationId) {
+    case 'ttr-org-stn-preliminary':
+      return ORGANIC_PRELIMINARY_OBSERVATIONS[group];
+    case 'ttr-org-stn-litmus-nahco3':
+      return group === 'carboxylic-acid'
+        ? 'Blue litmus turns red; brisk effervescence with NaHCO₃'
+        : 'No litmus change; no effervescence';
+    case 'ttr-org-stn-fecl3':
+      return group === 'phenol' ? 'Violet colour with neutral FeCl₃' : 'No characteristic colour';
+    case 'ttr-org-stn-isocyanide':
+      return group === 'aniline'
+        ? 'Offensive foul smell of an isocyanide on warming'
+        : 'No characteristic smell';
+    case 'ttr-org-stn-dye':
+      if (group === 'phenol') return 'Orange dye formed';
+      if (group === 'aniline') return 'Orange-red dye formed';
+      return 'No dye formed';
+    case 'ttr-org-stn-dnp':
+      return group === 'aldehyde' || group === 'ketone'
+        ? 'Orange-red precipitate with 2,4-DNP'
+        : 'No precipitate with 2,4-DNP';
+    case 'ttr-org-stn-fehling':
+      return group === 'aldehyde'
+        ? "Red-brown precipitate with Fehling's; silver mirror with Tollens'; pink with Schiff's"
+        : "No reaction with Fehling's, Tollens' or Schiff's";
+    default:
+      return '';
+  }
+}
+
+/** Inference truth for one organic (station, sample) pair. */
+export function organicStationInferenceFor(
+  spec: OrganicSpec,
+  stationId: string,
+  sampleSlot: string,
+): string {
+  const group = spec.assignment[sampleSlot];
+  if (!group) return '';
+  switch (stationId) {
+    case 'ttr-org-stn-preliminary':
+      return ORGANIC_PRELIMINARY_INFERENCES[group];
+    case 'ttr-org-stn-litmus-nahco3':
+      return group === 'carboxylic-acid'
+        ? 'Carboxylic acid may be present'
+        : 'No carboxylic acid indicated';
+    case 'ttr-org-stn-fecl3':
+      return group === 'phenol' ? 'Phenol may be present' : 'No phenol indicated';
+    case 'ttr-org-stn-isocyanide':
+      return group === 'aniline'
+        ? 'Aniline (aromatic primary amine) may be present'
+        : 'No aniline indicated';
+    case 'ttr-org-stn-dye':
+      return group === 'phenol' || group === 'aniline'
+        ? 'Phenol or aniline may be present — confirmatory dye test'
+        : 'Neither phenol nor aniline indicated';
+    case 'ttr-org-stn-dnp':
+      return group === 'aldehyde' || group === 'ketone'
+        ? 'Aldehyde or ketone may be present'
+        : 'Neither aldehyde nor ketone indicated';
+    case 'ttr-org-stn-fehling':
+      return group === 'aldehyde'
+        ? 'Aldehyde may be present'
+        : 'No aldehyde indicated — ketone if DNP-positive';
+    default:
+      return '';
+  }
+}
+
+/** Chemistry verified line only: viva carries 2 marks; identification is readiness only. */
+export const ORGANIC_ANALYSIS_RUBRIC: readonly RubricItemSpec[] = [
+  {
+    id: 'viva',
+    label: 'Viva Voce',
+    maxMarks: 2,
+    hint: "Answer the examiner's viva question.",
+  },
+];
+
+export interface OrganicLoggedRow {
+  stationId: string;
+  /** Sample slot ('1'..'5'). */
+  sampleSlot: string;
+  observation: string;
+  inference: string;
+}
+
+export interface OrganicGradeInput {
+  vivaCorrect: boolean;
+  vivaAnswered: boolean;
+  rows: readonly OrganicLoggedRow[];
+  /** Sample slot ('1'..'5') -> selected group label or null. */
+  conclusions: Readonly<Record<string, string | null | undefined>>;
+}
+
+/** Grades only the verified viva line (2 marks); never invents qualitative sub-marks. */
+export function gradeOrganicAttempt(input: OrganicGradeInput): RubricBreakdown {
+  const earned: Record<string, number> = {
+    viva: input.vivaCorrect ? 2 : 0,
+  };
+  const feedback: Record<string, string> = {
+    viva: input.vivaCorrect
+      ? 'Viva answer is correct.'
+      : input.vivaAnswered
+        ? 'Viva answer is incorrect. Review the explanation after submitting.'
+        : 'No viva option selected.',
+  };
+  return gradeAttempt({ rubric: ORGANIC_ANALYSIS_RUBRIC, earned, feedback });
+}
+
+export type OrganicReadinessId =
+  | 'preliminary'
+  | 'screening'
+  | 'honest-observations'
+  | 'identification'
+  | 'complete-record';
+
+export interface OrganicReadinessItem {
+  id: OrganicReadinessId;
+  label: string;
+  passed: boolean;
+  detail: string;
+}
+
+/** The six chemical-test stations (everything after the preliminary row). */
+export const ORGANIC_SCREENING_STATION_IDS: readonly OrganicStationId[] = ORGANIC_STATION_IDS.filter(
+  (stationId) => stationId !== 'ttr-org-stn-preliminary',
+);
+
+export function organicGroupIdFromLabel(label: string | null | undefined): OrganicGroupId | null {
+  if (!label) return null;
+  for (const group of ORGANIC_GROUP_IDS) {
+    if (ORGANIC_GROUP_LABELS[group] === label) return group;
+  }
+  return null;
+}
+
+/** Pass/fail practice checklist (NOT auto-graded marks — marks stay null). */
+export function buildOrganicReadinessChecklist(
+  input: OrganicGradeInput,
+  spec: OrganicSpec,
+): OrganicReadinessItem[] {
+  const rows = input.rows;
+  const preliminarySamples = new Set(
+    rows
+      .filter((row) => row.stationId === 'ttr-org-stn-preliminary')
+      .map((row) => row.sampleSlot),
+  );
+  const preliminaryPassed = ORGANIC_SAMPLE_SLOT_IDS.every((slot) => preliminarySamples.has(slot));
+  const screeningPassed = ORGANIC_SCREENING_STATION_IDS.every((stationId) =>
+    rows.some((row) => row.stationId === stationId),
+  );
+  const observationsPassed =
+    rows.length > 0 &&
+    rows.every(
+      (row) =>
+        row.observation === organicStationObservationFor(spec, row.stationId, row.sampleSlot),
+    );
+  const identificationPassed = ORGANIC_SAMPLE_SLOT_IDS.every(
+    (slot) => input.conclusions[slot] === ORGANIC_GROUP_LABELS[spec.assignment[slot]],
+  );
+  const completeRecordPassed = ORGANIC_SAMPLE_SLOT_IDS.every((slot) =>
+    rows.some((row) => row.sampleSlot === slot && row.stationId !== 'ttr-org-stn-preliminary'),
+  );
+
+  return [
+    {
+      id: 'preliminary',
+      label: 'Preliminary row for every sample',
+      passed: preliminaryPassed,
+      detail: preliminaryPassed
+        ? 'Colour and smell noted for all five samples.'
+        : 'Record the preliminary colour and smell row for all five samples.',
+    },
+    {
+      id: 'screening',
+      label: 'Screening tests recorded',
+      passed: screeningPassed,
+      detail: screeningPassed
+        ? 'Every screening station has at least one recorded row.'
+        : "Run and log at least one row at each screening station — litmus, FeCl₃, isocyanide, dye, 2,4-DNP and Fehling's.",
+    },
+    {
+      id: 'honest-observations',
+      label: 'Observations match the bench',
+      passed: observationsPassed,
+      detail: observationsPassed
+        ? 'Every logged observation matches the bench truth for that sample and test.'
+        : rows.length === 0
+          ? 'Log at least one observation from the bench.'
+          : 'One or more logged observations do not match the bench output — check the observation menu again.',
+    },
+    {
+      id: 'identification',
+      label: 'All five groups identified',
+      passed: identificationPassed,
+      detail: identificationPassed
+        ? 'All five sample conclusions match the bench.'
+        : 'Select the functional group for every sample — all five must match.',
+    },
+    {
+      id: 'complete-record',
+      label: 'Every sample has a test row beyond the preliminary',
+      passed: completeRecordPassed,
+      detail: completeRecordPassed
+        ? 'Each sample carries at least one chemical-test row.'
+        : 'Log at least one chemical-test row for every sample (1 to 5).',
+    },
+  ];
+}
+
+/** Data-only conclusion tag a pool prompt hands over (never rendered pre-submit). */
+export type OrganicVivaConclusion = { kind: 'binding'; sample: string; group: OrganicGroupId };
+
+export interface OrganicVivaPoolPrompt extends SaltVivaPrompt {
+  /** Null for a pure-method prompt (never excluded from any seeded assignment). */
+  conclusion: OrganicVivaConclusion | null;
+}
+
+/** True when a prompt's worked conclusion names the seeded sample -> group binding. */
+export function vivaConclusionLeaksOrganic(
+  prompt: Pick<OrganicVivaPoolPrompt, 'conclusion'>,
+  spec: OrganicSpec,
+): boolean {
+  const conclusion = prompt.conclusion;
+  if (!conclusion) return false;
+  return spec.assignment[conclusion.sample] === conclusion.group;
+}
+
+/** Rig MCQ viva pool; correct option authored at index 0 and shuffled at pick time. */
+export const ORGANIC_VIVA_POOL: readonly OrganicVivaPoolPrompt[] = [
+  {
+    id: 'ttr-ov1',
+    conclusion: null,
+    question:
+      'Which reagent pair separates an aldehyde from a ketone after both give an orange-red 2,4-DNP precipitate?',
+    options: [
+      "Fehling's, Tollens' or Schiff's — the aldehyde reduces them, the ketone does not",
+      'blue litmus — only the aldehyde turns it red',
+      'neutral FeCl₃ — the ketone gives a violet colour',
+      'diazotised sulphanilic acid — only aldehydes form the dye',
+    ],
+    correctIndex: 0,
+    explanation:
+      "Aldehydes reduce Fehling's solution (red-brown Cu₂O), Tollens' reagent (silver mirror) and Schiff's reagent (pink); ketones do not react with these reagents, so no reaction confirms a ketone.",
+  },
+  {
+    id: 'ttr-ov2',
+    conclusion: null,
+    question: 'Why is the dye test alone not enough to call a sample phenol?',
+    options: [
+      'aniline couples with the same diazotised reagent to give an orange-red dye — the FeCl₃ violet and the isocyanide smell make the separation',
+      'phenol does not form dyes',
+      'the dye test needs boiling',
+      'β-naphthol reacts only with phenols',
+    ],
+    correctIndex: 0,
+    explanation:
+      'Both phenol and aniline couple with diazotised sulphanilic acid (with β-naphthol) to give orange / orange-red azo dyes, so the dye test is confirmatory for both — neutral FeCl₃ (violet) and the CHCl₃ + alcoholic KOH isocyanide smell separate them.',
+  },
+  {
+    id: 'ttr-ov3',
+    conclusion: { kind: 'binding', sample: '1', group: 'carboxylic-acid' },
+    question: 'Sample 1 turns blue litmus red and effervesces briskly with NaHCO₃. Sample 1 is a',
+    options: ['carboxylic acid', 'phenol', 'aniline', 'ketone'],
+    correctIndex: 0,
+    explanation:
+      'Blue litmus turning red with brisk effervescence of CO₂ from NaHCO₃ is the carboxylic acid signature (RCOOH + NaHCO₃ → RCOONa + H₂O + CO₂↑).',
+  },
+  {
+    id: 'ttr-ov4',
+    conclusion: { kind: 'binding', sample: '5', group: 'ketone' },
+    question:
+      "Sample 5 gives an orange-red 2,4-DNP precipitate and no reaction with Fehling's, Tollens' or Schiff's. Sample 5 is a",
+    options: ['ketone', 'aldehyde', 'carboxylic acid', 'phenol'],
+    correctIndex: 0,
+    explanation:
+      'The 2,4-DNP precipitate places the sample in the aldehyde or ketone branch; no reduction of Fehling\'s, Tollens\' or Schiff\'s reagent confirms a ketone (ketones do not reduce these reagents).',
+  },
+];
+
+/** Deterministic seeded option-order permutation shared by the preset pickers. */
+function vivaOptionOrder(seed: number, orderXor: number): number[] {
+  const rng = mulberry32(((seed >>> 0) ^ orderXor) >>> 0);
+  const order = Array.from({ length: VIVA_OPTION_COUNT }, (_, index) => index);
+  for (let i = order.length - 1; i > 0; i -= 1) {
+    const j = Math.min(i, Math.floor(rng() * (i + 1)));
+    const tmp = order[i];
+    order[i] = order[j];
+    order[j] = tmp;
+  }
+  return order;
+}
+
+/** Shuffles one pool prompt's options with correctIndex following the permutation. */
+function shuffledVivaPrompt(
+  seed: number,
+  orderXor: number,
+  base: SaltVivaPrompt,
+): SaltVivaPrompt {
+  const order = vivaOptionOrder(seed, orderXor);
+  const options = order.map((index) => base.options[index] ?? '');
+  const correctIndex = order.indexOf(base.correctIndex);
+  return {
+    id: base.id,
+    question: base.question,
+    options,
+    correctIndex: correctIndex >= 0 ? correctIndex : 0,
+    explanation: base.explanation,
+  };
+}
+
+/**
+ * Organic viva pick: Guided Practice / Watch How show ov4; Exam Test picks
+ * deterministically from seed and excludes any prompt whose worked conclusion
+ * names the seeded sample -> group binding.
+ */
+export function pickOrganicViva(seed: number, mode: ExamMode): SaltVivaPrompt {
+  let base: OrganicVivaPoolPrompt = ORGANIC_VIVA_POOL[3];
+  if (mode === 'exam') {
+    const rng = mulberry32(((seed >>> 0) ^ ORG_VIVA_XOR) >>> 0);
+    const spec = generateOrganicSpec(seed, 'exam');
+    const eligible = ORGANIC_VIVA_POOL.filter((prompt) => !vivaConclusionLeaksOrganic(prompt, spec));
+    base = pickOne(rng, eligible);
+  }
+  return shuffledVivaPrompt(seed, ORG_VIVA_ORDER_XOR, base);
+}
+
+/* ---------------------- Biomolecule tests (zoo-01) ---------------------- */
+
+export const BIO_MOLECULE_IDS = ['starch', 'glucose', 'protein', 'water'] as const;
+export type BioMoleculeId = (typeof BIO_MOLECULE_IDS)[number];
+
+export const BIO_MOLECULE_LABELS: Readonly<Record<BioMoleculeId, string>> = {
+  starch: 'Starch',
+  glucose: 'Glucose (reducing sugar)',
+  protein: 'Protein (albumin)',
+  water: 'Distilled water (control)',
+};
+
+export const BIO_SAMPLE_SLOTS: readonly { id: string; label: string }[] = [
+  { id: 'ttr-bio-sample-a', label: 'Sample A' },
+  { id: 'ttr-bio-sample-b', label: 'Sample B' },
+  { id: 'ttr-bio-sample-c', label: 'Sample C' },
+  { id: 'ttr-bio-sample-d', label: 'Sample D' },
+];
+
+export const BIO_SAMPLE_SLOT_IDS = ['A', 'B', 'C', 'D'] as const;
+export type BioSampleSlot = (typeof BIO_SAMPLE_SLOT_IDS)[number];
+
+export const BIO_STATION_IDS = [
+  'ttr-bio-stn-preliminary',
+  'ttr-bio-stn-iodine',
+  'ttr-bio-stn-benedict',
+  'ttr-bio-stn-biuret',
+] as const;
+export type BioStationId = (typeof BIO_STATION_IDS)[number];
+
+/** The three chemical tests (everything after the preliminary setup station). */
+export const BIO_TEST_STATION_IDS: readonly BioStationId[] = [
+  'ttr-bio-stn-iodine',
+  'ttr-bio-stn-benedict',
+  'ttr-bio-stn-biuret',
+];
+
+export type BioAssignment = Readonly<Record<BioSampleSlot, BioMoleculeId>>;
+
+/** The 6 fixed A/B/C permutations of starch, glucose and protein (D is always water). */
+export const BIO_ASSIGNMENTS: readonly BioAssignment[] = [
+  { A: 'starch', B: 'glucose', C: 'protein', D: 'water' },
+  { A: 'starch', B: 'protein', C: 'glucose', D: 'water' },
+  { A: 'glucose', B: 'starch', C: 'protein', D: 'water' },
+  { A: 'glucose', B: 'protein', C: 'starch', D: 'water' },
+  { A: 'protein', B: 'starch', C: 'glucose', D: 'water' },
+  { A: 'protein', B: 'glucose', C: 'starch', D: 'water' },
+];
+
+export interface BioSpec {
+  assignment: Readonly<Record<string, BioMoleculeId>>;
+}
+
+/** Guided Practice / Watch How benchmark: the record's own canonical result line. */
+export const LEARN_BIO: BioSpec = { assignment: BIO_ASSIGNMENTS[0] };
+
+/** Deterministic seed roll: one of the 6 fixed A/B/C permutations (D fixed as water). */
+export function generateBioSpec(seed: number, mode: ExamMode): BioSpec {
+  if (mode !== 'exam') return LEARN_BIO;
+  const rng = mulberry32(((seed >>> 0) ^ BIO_SPEC_XOR) >>> 0);
+  return { assignment: pickOne(rng, BIO_ASSIGNMENTS) };
+}
+
+export function bioStationObservationFor(
+  spec: BioSpec,
+  stationId: string,
+  sampleSlot: string,
+): string {
+  const biomolecule = spec.assignment[sampleSlot];
+  if (!biomolecule) return '';
+  switch (stationId) {
+    case 'ttr-bio-stn-preliminary':
+      return 'Clear colourless solutions; D is the distilled-water control';
+    case 'ttr-bio-stn-iodine':
+      return biomolecule === 'starch' ? 'Intense blue-black colour' : 'Stays yellow-brown (no change)';
+    case 'ttr-bio-stn-benedict':
+      return biomolecule === 'glucose'
+        ? 'Brick-red precipitate on heating'
+        : 'Stays clear blue on heating';
+    case 'ttr-bio-stn-biuret':
+      return biomolecule === 'protein' ? 'Violet-purple colour' : 'Stays pale blue';
+    default:
+      return '';
+  }
+}
+
+export function bioStationInferenceFor(
+  spec: BioSpec,
+  stationId: string,
+  sampleSlot: string,
+): string {
+  const biomolecule = spec.assignment[sampleSlot];
+  if (!biomolecule) return '';
+  switch (stationId) {
+    case 'ttr-bio-stn-preliminary':
+      return 'No visual distinction between the samples — proceed to the chemical tests';
+    case 'ttr-bio-stn-iodine':
+      return biomolecule === 'starch' ? 'Starch present' : 'No starch indicated';
+    case 'ttr-bio-stn-benedict':
+      return biomolecule === 'glucose'
+        ? 'Reducing sugar (glucose) present'
+        : 'No reducing sugar indicated';
+    case 'ttr-bio-stn-biuret':
+      return biomolecule === 'protein' ? 'Protein (albumin) present' : 'No protein indicated';
+    default:
+      return '';
+  }
+}
+
+export const ZOO_01_PRACTICE_RUBRIC: readonly RubricItemSpec[] = [
+  {
+    id: 'practice-bio-tests',
+    label: 'Practice: every test run on every sample',
+    maxMarks: 1,
+    hint: "Run iodine, Benedict's and Biuret tests on samples A–D and record every row.",
+  },
+  {
+    id: 'practice-bio-observations',
+    label: 'Practice: observations match the bench',
+    maxMarks: 1,
+    hint: 'Every logged observation must match the colour or precipitate you observed.',
+  },
+  {
+    id: 'practice-bio-identify',
+    label: 'Practice: samples A, B and C identified',
+    maxMarks: 1,
+    hint: 'Select the correct biomolecule for samples A, B and C.',
+  },
+  {
+    id: 'practice-bio-viva',
+    label: 'Practice: quick viva answered correctly',
+    maxMarks: 1,
+    hint: 'Answer the quick viva self-check.',
+  },
+];
+
+export const ZOO_01_RUBRIC_NOTE =
+  'Practice readiness (4 checkpoints, 1 pt each). Not DHSE marks: Zoology biochemistry sub-marks remain pending official circular verification.';
+
+export interface BioGradeInput {
+  vivaCorrect: boolean;
+  vivaAnswered?: boolean;
+  /** Every one of the 12 test x sample pairs (3 tests x A–D) has a recorded row. */
+  allPairsRecorded: boolean;
+  /** Every logged observation matches the bench truth (and at least one row exists). */
+  observationsMatch: boolean;
+  /** The A, B and C conclusions all match the seeded assignment. */
+  identificationsCorrect: boolean;
+}
+
+export interface ZooPracticeGradeResult {
+  breakdown: RubricBreakdown;
+  notes: string[];
+  readinessLabel: string;
+}
+
+/** Grades one zoo-01 attempt against the 4-checkpoint practice rubric (never NaN). */
+export function gradeZoo01Attempt(input: BioGradeInput): ZooPracticeGradeResult {
+  const testsDone = input.allPairsRecorded === true;
+  const observationsDone = input.observationsMatch === true;
+  const identifyDone = input.identificationsCorrect === true;
+  const vivaDone = input.vivaCorrect === true && input.vivaAnswered !== false;
+
+  const earned: Record<string, number> = {
+    'practice-bio-tests': testsDone ? 1 : 0,
+    'practice-bio-observations': observationsDone ? 1 : 0,
+    'practice-bio-identify': identifyDone ? 1 : 0,
+    'practice-bio-viva': vivaDone ? 1 : 0,
+  };
+  const feedback: Record<string, string> = {
+    'practice-bio-tests': testsDone
+      ? 'All 12 test x sample rows are recorded.'
+      : "Run iodine, Benedict's and Biuret tests on samples A–D and log every row.",
+    'practice-bio-observations': observationsDone
+      ? 'Every logged observation matches the bench.'
+      : 'Store an observation for each row that matches the bench output.',
+    'practice-bio-identify': identifyDone
+      ? 'Samples A, B and C are correctly identified.'
+      : 'Select the correct biomolecule for samples A, B and C.',
+    'practice-bio-viva': vivaDone
+      ? 'Quick viva answered correctly.'
+      : 'Answer the quick viva self-check correctly.',
+  };
+
+  const breakdown = gradeAttempt({ rubric: ZOO_01_PRACTICE_RUBRIC, earned, feedback });
+  const notes: string[] = [];
+  if (!testsDone) notes.push('bio_tests_incomplete');
+  if (!observationsDone) notes.push('observations_mismatch');
+  if (!identifyDone) notes.push('identifications_missing');
+  if (!vivaDone) notes.push('viva_missing');
+  notes.push('practice_readiness_only');
+  notes.push(ZOO_01_RUBRIC_NOTE);
+
+  const doneCount = breakdown.earnedTotal;
+  return {
+    breakdown,
+    notes,
+    readinessLabel:
+      doneCount >= 4
+        ? 'Practice ready: all 4 checkpoints complete.'
+        : 'Practice readiness: ' + doneCount + ' of 4 checkpoints complete.',
+  };
+}
+
+/** Data-only conclusion tag for the biomolecule pool. */
+export type BioVivaConclusion = {
+  kind: 'sample';
+  sample: 'A' | 'B' | 'C';
+  biomolecule: 'starch' | 'glucose' | 'protein';
+};
+
+export interface BioVivaPoolPrompt extends SaltVivaPrompt {
+  conclusion: BioVivaConclusion | null;
+}
+
+/** True when a prompt's worked conclusion names the seeded sample -> biomolecule binding. */
+export function vivaConclusionLeaksBio(
+  prompt: Pick<BioVivaPoolPrompt, 'conclusion'>,
+  spec: BioSpec,
+): boolean {
+  const conclusion = prompt.conclusion;
+  if (!conclusion) return false;
+  return spec.assignment[conclusion.sample] === conclusion.biomolecule;
+}
+
+export const BIO_VIVA_POOL: readonly BioVivaPoolPrompt[] = [
+  {
+    id: 'ttr-bv1',
+    conclusion: null,
+    question: 'Iodine gives an intense blue-black colour with starch because',
+    options: [
+      'iodine molecules slip into the helical coils of amylose forming the coloured complex',
+      'starch reduces iodine to iodide',
+      'iodine oxidises amylose',
+      'the colour comes from an added indicator dye',
+    ],
+    correctIndex: 0,
+    explanation:
+      'Amylose in starch is a helix; iodine molecules slip into the helical coils and form a coloured charge-transfer complex that appears blue-black.',
+  },
+  {
+    id: 'ttr-bv2',
+    conclusion: null,
+    question:
+      "Benedict's reagent turns green, yellow, orange or brick-red with a reducing sugar because the sugar",
+    options: [
+      'reduces blue Cu²⁺ to Cu₂O, and the shade deepens with the amount of sugar',
+      'oxidises Cu₂O back to Cu²⁺',
+      'raises the pH of the mixture',
+      'evaporates the water of crystallisation',
+    ],
+    correctIndex: 0,
+    explanation:
+      'A reducing sugar reduces blue Cu²⁺ in the hot alkaline reagent to red-brown Cu₂O; the shade moves from green through yellow and orange to brick-red as the amount of sugar rises.',
+  },
+  {
+    id: 'ttr-bv3',
+    conclusion: { kind: 'sample', sample: 'A', biomolecule: 'starch' },
+    question: 'Sample A turns intense blue-black with iodine. Sample A contains',
+    options: ['starch', 'glucose', 'protein', 'distilled water'],
+    correctIndex: 0,
+    explanation: 'The intense blue-black iodine colour is the starch signature.',
+  },
+  {
+    id: 'ttr-bv4',
+    conclusion: { kind: 'sample', sample: 'C', biomolecule: 'protein' },
+    question: 'Sample C turns violet-purple in the Biuret test. Sample C contains',
+    options: ['protein (albumin)', 'starch', 'glucose', 'distilled water'],
+    correctIndex: 0,
+    explanation:
+      'The violet-purple Biuret colour with NaOH and dilute CuSO₄ confirms protein (albumin).',
+  },
+];
+
+/** Bio viva pick: Guided Practice / Watch How show bv4; Exam Test seeds from the eligible pool. */
+export function pickBioViva(seed: number, mode: ExamMode): SaltVivaPrompt {
+  let base: BioVivaPoolPrompt = BIO_VIVA_POOL[3];
+  if (mode === 'exam') {
+    const rng = mulberry32(((seed >>> 0) ^ BIO_VIVA_XOR) >>> 0);
+    const spec = generateBioSpec(seed, 'exam');
+    const eligible = BIO_VIVA_POOL.filter((prompt) => !vivaConclusionLeaksBio(prompt, spec));
+    base = pickOne(rng, eligible);
+  }
+  return shuffledVivaPrompt(seed, BIO_VIVA_ORDER_XOR, base);
+}
+
+/* ------------------------ Urine analysis (zoo-02) ----------------------- */
+
+export const URINE_CONSTITUENT_IDS = [
+  'albumin',
+  'glucose',
+  'ketone-bodies',
+  'bile-salts',
+  'blood',
+] as const;
+export type UrineConstituentId = (typeof URINE_CONSTITUENT_IDS)[number];
+
+export const URINE_CONSTITUENT_LABELS: Readonly<Record<UrineConstituentId, string>> = {
+  albumin: 'Albumin',
+  glucose: 'Reducing sugar',
+  'ketone-bodies': 'Ketone bodies',
+  'bile-salts': 'Bile salts',
+  blood: 'Blood',
+};
+
+export const URINE_STATION_IDS = [
+  'ttr-urn-stn-physical',
+  'ttr-urn-stn-heat-coagulation',
+  'ttr-urn-stn-benedict',
+  'ttr-urn-stn-rothera',
+  'ttr-urn-stn-hay',
+  'ttr-urn-stn-benzidine',
+] as const;
+export type UrineStationId = (typeof URINE_STATION_IDS)[number];
+
+/** The five chemical constituent tests (everything after the physical examination). */
+export const URINE_TEST_STATION_IDS: readonly UrineStationId[] = [
+  'ttr-urn-stn-heat-coagulation',
+  'ttr-urn-stn-benedict',
+  'ttr-urn-stn-rothera',
+  'ttr-urn-stn-hay',
+  'ttr-urn-stn-benzidine',
+];
+
+/** All 31 non-empty subsets of the five abnormal constituents, fixed canonical order. */
+export const URINE_SUBSETS: readonly (readonly UrineConstituentId[])[] = (() => {
+  const subsets: UrineConstituentId[][] = [];
+  const total = 1 << URINE_CONSTITUENT_IDS.length;
+  for (let mask = 1; mask < total; mask += 1) {
+    const subset: UrineConstituentId[] = [];
+    URINE_CONSTITUENT_IDS.forEach((id, index) => {
+      if ((mask & (1 << index)) !== 0) subset.push(id);
+    });
+    subsets.push(subset);
+  }
+  return subsets;
+})();
+
+export interface UrineSpec {
+  constituents: readonly UrineConstituentId[];
+}
+
+/** Guided Practice / Watch How benchmark: the classic heat-coagulation albumin story. */
+export const LEARN_URINE: UrineSpec = { constituents: ['albumin'] };
+
+/** Deterministic seed roll: one of the 31 non-empty subsets (uniform pick). */
+export function generateUrineSpec(seed: number, mode: ExamMode): UrineSpec {
+  if (mode !== 'exam') return LEARN_URINE;
+  const rng = mulberry32(((seed >>> 0) ^ URN_SPEC_XOR) >>> 0);
+  return { constituents: pickOne(rng, URINE_SUBSETS) };
+}
+
+/** The four distinct composed physical-examination strings (turbidity + fruity smell). */
+export const URINE_PHYSICAL_OBSERVATIONS = {
+  none: 'Pale yellow; clear; no abnormal smell; pH slightly acidic',
+  albumin: 'Pale yellow; slightly turbid; no abnormal smell; pH slightly acidic',
+  ketone: 'Pale yellow; clear; fruity smell noted; pH slightly acidic',
+  both: 'Pale yellow; slightly turbid; fruity smell noted; pH slightly acidic',
+} as const;
+
+/** The four physical-examination inference strings. */
+export const URINE_PHYSICAL_INFERENCES = {
+  none: 'No clue from the physical examination — proceed to the chemical tests',
+  albumin: 'Turbidity suggests protein (albumin) may be present',
+  ketone: 'Fruity smell suggests ketone bodies may be present',
+  both: 'Turbidity and fruity smell — protein and ketone bodies may be present',
+} as const;
+
+function urineHas(spec: UrineSpec, id: UrineConstituentId): boolean {
+  return spec.constituents.includes(id);
+}
+
+/** Observation truth for one urine station under a seeded subset. */
+export function urineStationObservationFor(spec: UrineSpec, stationId: string): string {
+  switch (stationId) {
+    case 'ttr-urn-stn-physical': {
+      const albumin = urineHas(spec, 'albumin');
+      const ketone = urineHas(spec, 'ketone-bodies');
+      if (albumin && ketone) return URINE_PHYSICAL_OBSERVATIONS.both;
+      if (albumin) return URINE_PHYSICAL_OBSERVATIONS.albumin;
+      if (ketone) return URINE_PHYSICAL_OBSERVATIONS.ketone;
+      return URINE_PHYSICAL_OBSERVATIONS.none;
+    }
+    case 'ttr-urn-stn-heat-coagulation':
+      return urineHas(spec, 'albumin')
+        ? 'White coagulum / turbidity in the heated upper part'
+        : 'No turbidity — heated part stays clear';
+    case 'ttr-urn-stn-benedict':
+      return urineHas(spec, 'glucose')
+        ? 'Brick-red precipitate on boiling'
+        : 'Stays clear blue on boiling';
+    case 'ttr-urn-stn-rothera':
+      return urineHas(spec, 'ketone-bodies')
+        ? 'Purple ring at the junction'
+        : 'No purple ring — stays unchanged';
+    case 'ttr-urn-stn-hay':
+      return urineHas(spec, 'bile-salts')
+        ? 'Sulphur powder particles sink'
+        : 'Sulphur powder floats on the surface';
+    case 'ttr-urn-stn-benzidine':
+      return urineHas(spec, 'blood') ? 'Blue / blue-green colour develops' : 'No blue colour';
+    default:
+      return '';
+  }
+}
+
+/** Inference truth for one urine station under a seeded subset. */
+export function urineStationInferenceFor(spec: UrineSpec, stationId: string): string {
+  switch (stationId) {
+    case 'ttr-urn-stn-physical': {
+      const albumin = urineHas(spec, 'albumin');
+      const ketone = urineHas(spec, 'ketone-bodies');
+      if (albumin && ketone) return URINE_PHYSICAL_INFERENCES.both;
+      if (albumin) return URINE_PHYSICAL_INFERENCES.albumin;
+      if (ketone) return URINE_PHYSICAL_INFERENCES.ketone;
+      return URINE_PHYSICAL_INFERENCES.none;
+    }
+    case 'ttr-urn-stn-heat-coagulation':
+      return urineHas(spec, 'albumin') ? 'Albumin present' : 'No albumin indicated';
+    case 'ttr-urn-stn-benedict':
+      return urineHas(spec, 'glucose')
+        ? 'Reducing sugar present'
+        : 'No reducing sugar indicated';
+    case 'ttr-urn-stn-rothera':
+      return urineHas(spec, 'ketone-bodies')
+        ? 'Ketone bodies present'
+        : 'No ketone bodies indicated';
+    case 'ttr-urn-stn-hay':
+      return urineHas(spec, 'bile-salts') ? 'Bile salts present' : 'No bile salts indicated';
+    case 'ttr-urn-stn-benzidine':
+      return urineHas(spec, 'blood') ? 'Blood present' : 'No blood indicated';
+    default:
+      return '';
+  }
+}
+
+export const ZOO_02_PRACTICE_RUBRIC: readonly RubricItemSpec[] = [
+  {
+    id: 'practice-urn-walk',
+    label: 'Practice: physical exam and all five constituent tests recorded',
+    maxMarks: 1,
+    hint: 'Record the physical examination and all five constituent tests.',
+  },
+  {
+    id: 'practice-urn-observations',
+    label: 'Practice: observations match the bench',
+    maxMarks: 1,
+    hint: 'Every logged observation must match the bench output.',
+  },
+  {
+    id: 'practice-urn-identify',
+    label: 'Practice: all five Present/Absent verdicts match',
+    maxMarks: 1,
+    hint: 'Mark every constituent Present or Absent correctly.',
+  },
+  {
+    id: 'practice-urn-viva',
+    label: 'Practice: quick viva answered correctly',
+    maxMarks: 1,
+    hint: 'Answer the quick viva self-check.',
+  },
+];
+
+export const ZOO_02_RUBRIC_NOTE =
+  'Practice readiness (4 checkpoints, 1 pt each). Not DHSE marks: Zoology biochemistry sub-marks remain pending official circular verification.';
+
+export interface UrineGradeInput {
+  vivaCorrect: boolean;
+  vivaAnswered?: boolean;
+  /** Physical examination plus all five constituent tests recorded (6 stations). */
+  allStationsRecorded: boolean;
+  /** Every logged observation matches the bench truth (and at least one row exists). */
+  observationsMatch: boolean;
+  /** All five Present/Absent verdicts match the seeded subset. */
+  verdictsCorrect: boolean;
+}
+
+/** Grades one zoo-02 attempt against the 4-checkpoint practice rubric (never NaN). */
+export function gradeZoo02Attempt(input: UrineGradeInput): ZooPracticeGradeResult {
+  const walkDone = input.allStationsRecorded === true;
+  const observationsDone = input.observationsMatch === true;
+  const identifyDone = input.verdictsCorrect === true;
+  const vivaDone = input.vivaCorrect === true && input.vivaAnswered !== false;
+
+  const earned: Record<string, number> = {
+    'practice-urn-walk': walkDone ? 1 : 0,
+    'practice-urn-observations': observationsDone ? 1 : 0,
+    'practice-urn-identify': identifyDone ? 1 : 0,
+    'practice-urn-viva': vivaDone ? 1 : 0,
+  };
+  const feedback: Record<string, string> = {
+    'practice-urn-walk': walkDone
+      ? 'Physical examination and all five tests are recorded.'
+      : 'Record the physical examination and all five constituent tests.',
+    'practice-urn-observations': observationsDone
+      ? 'Every logged observation matches the bench.'
+      : 'Store an observation for each row that matches the bench output.',
+    'practice-urn-identify': identifyDone
+      ? 'All five Present/Absent verdicts match.'
+      : 'Mark every constituent Present or Absent correctly.',
+    'practice-urn-viva': vivaDone
+      ? 'Quick viva answered correctly.'
+      : 'Answer the quick viva self-check correctly.',
+  };
+
+  const breakdown = gradeAttempt({ rubric: ZOO_02_PRACTICE_RUBRIC, earned, feedback });
+  const notes: string[] = [];
+  if (!walkDone) notes.push('urine_walk_incomplete');
+  if (!observationsDone) notes.push('observations_mismatch');
+  if (!identifyDone) notes.push('verdicts_missing');
+  if (!vivaDone) notes.push('viva_missing');
+  notes.push('practice_readiness_only');
+  notes.push(ZOO_02_RUBRIC_NOTE);
+
+  const doneCount = breakdown.earnedTotal;
+  return {
+    breakdown,
+    notes,
+    readinessLabel:
+      doneCount >= 4
+        ? 'Practice ready: all 4 checkpoints complete.'
+        : 'Practice readiness: ' + doneCount + ' of 4 checkpoints complete.',
+  };
+}
+
+/** Data-only conclusion tag for the urine pool. */
+export type UrineVivaConclusion = { kind: 'constituent'; value: UrineConstituentId };
+
+export interface UrineVivaPoolPrompt extends SaltVivaPrompt {
+  conclusion: UrineVivaConclusion | null;
+}
+
+/** True when a prompt's worked conclusion names a constituent that is in the seeded subset. */
+export function vivaConclusionLeaksUrine(
+  prompt: Pick<UrineVivaPoolPrompt, 'conclusion'>,
+  spec: UrineSpec,
+): boolean {
+  const conclusion = prompt.conclusion;
+  if (!conclusion) return false;
+  return spec.constituents.includes(conclusion.value);
+}
+
+export const URN_VIVA_POOL: readonly UrineVivaPoolPrompt[] = [
+  {
+    id: 'ttr-uv1',
+    conclusion: null,
+    question: 'In the heat coagulation test, only the upper part of the tube is heated after acidifying because',
+    options: [
+      'the clear unheated lower part is the built-in control — turbidity only in the heated zone means coagulated albumin',
+      'the bottom holds the reagent and must stay cool',
+      'albumin floats so only the top reacts',
+      'heating the whole tube would boil off the acid',
+    ],
+    correctIndex: 0,
+    explanation:
+      'Acidifying keeps phosphates and carbonates dissolved, and heating only the upper part leaves the clear lower part as a built-in control — turbidity confined to the heated zone means coagulated albumin.',
+  },
+  {
+    id: 'ttr-uv2',
+    conclusion: null,
+    question: "Hay's test is positive when the sulphur powder",
+    options: [
+      'sinks — bile salts have lowered the surface tension of the urine',
+      'floats on the surface as always',
+      'dissolves completely',
+      'turns the urine yellow',
+    ],
+    correctIndex: 0,
+    explanation:
+      'Bile salts lower the surface tension of urine, so a pinch of sulphur powder sprinkled on the surface sinks when bile salts are present and floats when they are absent.',
+  },
+  {
+    id: 'ttr-uv3',
+    conclusion: { kind: 'constituent', value: 'albumin' },
+    question:
+      'A white coagulum forms in the heated upper part after acidifying with acetic acid. The abnormal constituent is',
+    options: ['albumin', 'reducing sugar', 'ketone bodies', 'bile salts'],
+    correctIndex: 0,
+    explanation:
+      'A white coagulum in the heated upper part after acidification is coagulated albumin (protein).',
+  },
+  {
+    id: 'ttr-uv4',
+    conclusion: { kind: 'constituent', value: 'ketone-bodies' },
+    question:
+      "A purple ring forms at the junction of urine and liquor ammonia in Rothera's test. The abnormal constituent is",
+    options: ['ketone bodies', 'albumin', 'blood', 'bile salts'],
+    correctIndex: 0,
+    explanation:
+      "The purple permanganate-like ring at the junction in Rothera's test indicates ketone bodies (acetoacetic acid / acetone).",
+  },
+];
+
+/** Urine viva pick: Guided Practice / Watch How show uv4; Exam Test seeds from the eligible pool. */
+export function pickUrineViva(seed: number, mode: ExamMode): SaltVivaPrompt {
+  let base: UrineVivaPoolPrompt = URN_VIVA_POOL[3];
+  if (mode === 'exam') {
+    const rng = mulberry32(((seed >>> 0) ^ URN_VIVA_XOR) >>> 0);
+    const spec = generateUrineSpec(seed, 'exam');
+    const eligible = URN_VIVA_POOL.filter((prompt) => !vivaConclusionLeaksUrine(prompt, spec));
+    base = pickOne(rng, eligible);
+  }
+  return shuffledVivaPrompt(seed, URN_VIVA_ORDER_XOR, base);
 }

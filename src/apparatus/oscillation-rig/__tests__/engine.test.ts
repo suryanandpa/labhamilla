@@ -1509,13 +1509,13 @@ describe('13. Catalog and index parity + zero-blue and raw-source audit', () => 
     // Other subjects stay untouched.
     expect(
       syllabusIndex.labs.filter((entry) => entry.subject === 'chemistry' && entry.status === 'live'),
-    ).toHaveLength(4);
+    ).toHaveLength(5);
     expect(
       syllabusIndex.labs.filter((entry) => entry.subject === 'botany' && entry.status === 'live'),
     ).toHaveLength(5);
     expect(
       syllabusIndex.labs.filter((entry) => entry.subject === 'zoology' && entry.status === 'live'),
-    ).toHaveLength(2);
+    ).toHaveLength(4);
   });
 
   it('uses only non-blue six-digit hex literals in every palette and module', () => {

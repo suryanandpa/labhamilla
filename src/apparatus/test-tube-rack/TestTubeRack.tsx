@@ -11,46 +11,25 @@ import { formatAttemptId } from '@/utils/seededRandom';
 import { playSfx, type SfxName } from '@/utils/sfx';
 import { AnalysisForm } from './AnalysisForm';
 import { TestTubeRackSvg } from './TestTubeRackSvg';
+import { LEARN_SALT, SALT_PALETTE, preliminaryAppearanceFor, type SaltSpec } from './engine';
 import {
-  ANALYSIS_STAGE_LABELS,
-  ANALYSIS_STAGE_ORDER,
-  deriveAnalysisStage,
-} from './analysisStage';
+  getTestTubeRackPreset,
+  type RackDemoFrame,
+  type RackLabPreset,
+} from './saltAnalysisPresets';
 import {
-  ANION_LABELS,
-  ANION_STATION_IDS,
-  CATION_GROUP_OF,
-  CATION_LABELS,
-  CATION_WALK_STATION_IDS,
-  LEARN_SALT,
-  SALT_PALETTE,
-  buildSaltReadinessChecklist,
-  confirmatoryForAnion,
-  confirmatoryForCation,
-  generateSaltSpec,
-  gradeSaltAttempt,
-  isPositiveCationInference,
-  pickSaltViva,
-  preliminaryAppearanceFor,
-  stationInferenceFor,
-  stationLabel,
-  stationObservationFor,
-  type SaltGradeInput,
-  type SaltReadinessItem,
-  type SaltSpec,
-  type SaltStationId,
-  type SaltVivaPrompt,
-  type StationLogRow,
-} from './engine';
-import { getTestTubeRackPreset, type SaltAnalysisPreset } from './saltAnalysisPresets';
+  getRackLabWiring,
+  type RackAttemptInput,
+  type RackReadinessItem,
+  type RackReveal,
+  type RackWiringRow,
+} from './rackLabWiring';
+import type { SaltVivaPrompt } from './engine';
 
 type Feedback = { tone: 'ok' | 'bad'; text: string } | null;
 
-interface TrackedStationRow {
+interface TrackedRow extends RackWiringRow {
   recordId: string;
-  stationId: SaltStationId;
-  observation: string;
-  inference: string;
 }
 
 interface StationSelection {
@@ -58,52 +37,17 @@ interface StationSelection {
   inference: string | null;
 }
 
-const PRELIMINARY_ID: SaltStationId = 'ttr-stn-preliminary';
-const ANION_CONFIRM_ID: SaltStationId = 'ttr-stn-anion-confirm';
-const CATION_CONFIRM_ID: SaltStationId = 'ttr-stn-cation-confirm';
 const EMPTY_SELECTION: StationSelection = { observation: null, inference: null };
+const DEFAULT_SAMPLE_SLOTS = [{ id: 'default', label: 'Given sample' }];
 
-function buildLatestMap(rows: readonly TrackedStationRow[]): Map<string, TrackedStationRow> {
-  const latest = new Map<string, TrackedStationRow>();
-  for (const row of rows) latest.set(row.stationId, row);
-  return latest;
+/** Sample slots for the active lab (salt has a single implicit slot). */
+function sampleSlotsFor(preset: RackLabPreset): readonly { id: string; label: string }[] {
+  return 'sampleSlots' in preset ? preset.sampleSlots : DEFAULT_SAMPLE_SLOTS;
 }
 
-/**
- * Station unlock map, derived ONLY from the student's own recorded rows and the
- * solution-prep state (never from the seeded truth): anion stations unlock once the
- * solution is ready; cation stations unlock in classic order from the recorded rows.
- */
-function computeStationUnlocked(
-  preset: SaltAnalysisPreset,
-  solutionPrepared: boolean,
-  latest: ReadonlyMap<string, TrackedStationRow>,
-): Record<string, boolean> {
-  const anionConfirmRecorded = latest.has(ANION_CONFIRM_ID);
-  let nextWalk: SaltStationId | null = null;
-  let hit = false;
-  for (const stationId of CATION_WALK_STATION_IDS) {
-    const row = latest.get(stationId);
-    if (!row) {
-      nextWalk = stationId;
-      break;
-    }
-    if (isPositiveCationInference(row.inference)) {
-      hit = true;
-      break;
-    }
-  }
-  const confirmUnlocked = hit || nextWalk === null;
-  const unlocked: Record<string, boolean> = {};
-  for (const station of preset.stations) {
-    if (station.id === PRELIMINARY_ID) unlocked[station.id] = true;
-    else if ((ANION_STATION_IDS as readonly string[]).includes(station.id)) {
-      unlocked[station.id] = solutionPrepared;
-    } else if (station.id === 'ttr-stn-zero-group') unlocked[station.id] = anionConfirmRecorded;
-    else if (station.id === CATION_CONFIRM_ID) unlocked[station.id] = anionConfirmRecorded && confirmUnlocked;
-    else unlocked[station.id] = anionConfirmRecorded && nextWalk === station.id;
-  }
-  return unlocked;
+/** Catalog-verbatim station label from the active preset. */
+function stationLabelFor(preset: RackLabPreset, stationId: string): string {
+  return preset.stations.find((station) => station.id === stationId)?.label ?? '';
 }
 
 function sfxForStation(stationId: string): SfxName {
@@ -111,14 +55,20 @@ function sfxForStation(stationId: string): SfxName {
     stationId === 'ttr-stn-conc-h2so4' ||
     stationId === 'ttr-stn-zero-group' ||
     stationId === 'ttr-stn-group-3' ||
-    stationId === 'ttr-stn-group-6'
+    stationId === 'ttr-stn-group-6' ||
+    stationId === 'ttr-org-stn-isocyanide' ||
+    stationId === 'ttr-org-stn-fehling' ||
+    stationId === 'ttr-urn-stn-heat-coagulation'
   ) {
     return 'sizzle-warn';
   }
   if (
     stationId === 'ttr-stn-group-2' ||
     stationId === 'ttr-stn-group-4' ||
-    stationId === 'ttr-stn-lime-water'
+    stationId === 'ttr-stn-lime-water' ||
+    stationId === 'ttr-org-stn-litmus-nahco3' ||
+    stationId === 'ttr-bio-stn-benedict' ||
+    stationId === 'ttr-urn-stn-benedict'
   ) {
     return 'pop-bubble';
   }
@@ -141,11 +91,15 @@ function TestTubeRackInner({
   const isExam = mode === 'exam';
   const isDemo = mode === 'auto-demo';
   const preset = useMemo(() => getTestTubeRackPreset(labId), [labId]);
+  const wiring = useMemo(() => getRackLabWiring(labId), [labId]);
+  const sampleSlots = useMemo(() => sampleSlotsFor(preset), [preset]);
   const coachSteps = useMemo(() => preset.coachSteps, [preset]);
-  const demoFrames = useMemo(() => preset.demoFrames, [preset]);
+  const demoFrames = useMemo(() => preset.demoFrames as readonly RackDemoFrame[], [preset]);
+  const conclusionMenus = useMemo(() => wiring.conclusions(preset), [wiring, preset]);
+  const stages = wiring.stages;
 
-  const spec = useMemo(() => generateSaltSpec(seed, mode), [seed, mode]);
-  const vivaPrompt = useMemo(() => pickSaltViva(seed, mode), [seed, mode]);
+  const spec = useMemo(() => wiring.generateSpec(seed, mode), [wiring, seed, mode]);
+  const vivaPrompt = useMemo(() => wiring.pickViva(seed, mode), [wiring, seed, mode]);
 
   const coach = useCoachEngine({
     steps: coachSteps,
@@ -155,21 +109,21 @@ function TestTubeRackInner({
 
   /* ------------------------------ Bench state --------------------------- */
   const [solutionPrepared, setSolutionPrepared] = useState(false);
-  const [performed, setPerformed] = useState<Partial<Record<SaltStationId, boolean>>>({});
-  const [activeStationId, setActiveStationId] = useState<SaltStationId>(PRELIMINARY_ID);
-  const [selections, setSelections] = useState<Partial<Record<SaltStationId, StationSelection>>>({});
-  const [trackedRows, setTrackedRows] = useState<TrackedStationRow[]>([]);
+  const [performed, setPerformed] = useState<Record<string, boolean>>({});
+  const [activeStationId, setActiveStationId] = useState<string>(preset.stations[0].id);
+  const [activeSampleId, setActiveSampleId] = useState<string>(sampleSlots[0].id);
+  const [selections, setSelections] = useState<Record<string, StationSelection>>({});
+  const [trackedRows, setTrackedRows] = useState<TrackedRow[]>([]);
   const [logFeedback, setLogFeedback] = useState<Feedback>(null);
 
   /* ------------------------------ Conclusion ---------------------------- */
-  const [conclusionAnion, setConclusionAnion] = useState<string | null>(null);
-  const [conclusionCation, setConclusionCation] = useState<string | null>(null);
+  const [conclusionValues, setConclusionValues] = useState<Record<string, string | null>>({});
   const [formulaInput, setFormulaInput] = useState('');
   const [vivaSelectedIndex, setVivaSelectedIndex] = useState<number | null>(null);
   const [submittedResult, setSubmittedResult] = useState<{
     breakdown: RubricBreakdown;
-    readiness: readonly SaltReadinessItem[];
-    spec: SaltSpec;
+    readiness: readonly RackReadinessItem[];
+    reveal: RackReveal;
     vivaPrompt: SaltVivaPrompt;
   } | null>(null);
 
@@ -205,31 +159,33 @@ function TestTubeRackInner({
     return trackedRows.filter((row) => activeIds.has(row.recordId));
   }, [trackedRows, sessionReadings]);
 
-  const latestByStation = useMemo(() => buildLatestMap(activeTrackedRows), [activeTrackedRows]);
-
-  const stationLogRows = useMemo<StationLogRow[]>(
+  const wiringRows = useMemo<RackWiringRow[]>(
     () =>
       activeTrackedRows.map((row) => ({
         stationId: row.stationId,
+        sampleId: row.sampleId,
         observation: row.observation,
         inference: row.inference,
       })),
     [activeTrackedRows],
   );
 
-  const anionConfirmRecorded = latestByStation.has(ANION_CONFIRM_ID);
-  const cationConfirmRecorded = latestByStation.has(CATION_CONFIRM_ID);
+  const latestByStation = useMemo(() => {
+    const latest = new Map<string, TrackedRow>();
+    for (const row of activeTrackedRows) latest.set(row.stationId, row);
+    return latest;
+  }, [activeTrackedRows]);
+
+  const latestByKey = useMemo(() => {
+    const latest = new Map<string, TrackedRow>();
+    for (const row of activeTrackedRows) latest.set(row.stationId + ':' + row.sampleId, row);
+    return latest;
+  }, [activeTrackedRows]);
 
   const stationUnlocked = useMemo(
-    () => computeStationUnlocked(preset, solutionPrepared, latestByStation),
-    [preset, solutionPrepared, latestByStation],
+    () => wiring.computeStationUnlocked(preset, solutionPrepared, wiringRows),
+    [wiring, preset, solutionPrepared, wiringRows],
   );
-
-  const stationPerformed = useMemo(() => {
-    const map: Record<string, boolean> = {};
-    for (const [key, value] of Object.entries(performed)) map[key] = Boolean(value);
-    return map;
-  }, [performed]);
 
   const stationLogged = useMemo(() => {
     const map: Record<string, boolean> = {};
@@ -238,10 +194,14 @@ function TestTubeRackInner({
   }, [preset, latestByStation]);
 
   const activeStation = preset.stations.find((station) => station.id === activeStationId) ?? preset.stations[0];
-  const activePerformed = Boolean(performed[activeStation.id]);
-  const activeSelection = selections[activeStation.id] ?? EMPTY_SELECTION;
-  const activeLatestRow = latestByStation.get(activeStation.id);
-  const activeOutcome = activePerformed ? stationObservationFor(spec, activeStation.id) : null;
+  const activeSample = sampleSlots.find((slot) => slot.id === activeSampleId) ?? sampleSlots[0];
+  const activeKey = activeStation.id + ':' + activeSample.id;
+  const activePerformed = Boolean(performed[activeKey]);
+  const activeSelection = selections[activeKey] ?? EMPTY_SELECTION;
+  const activeLatestRow = latestByKey.get(activeKey);
+  const activeOutcome = activePerformed
+    ? wiring.observationFor(spec, activeStation.id, activeSample.id)
+    : null;
 
   const canLog =
     activePerformed &&
@@ -251,35 +211,20 @@ function TestTubeRackInner({
       activeLatestRow.observation !== activeSelection.observation ||
       activeLatestRow.inference !== activeSelection.inference);
 
-  const currentGradeInput = useMemo<SaltGradeInput>(() => {
-    const preliminaryRow = latestByStation.get(PRELIMINARY_ID);
-    const anionConfirmRow = latestByStation.get(ANION_CONFIRM_ID);
-    const cationConfirmRow = latestByStation.get(CATION_CONFIRM_ID);
-    const hitGroup = CATION_GROUP_OF[spec.cation];
-    const requiredWalk = CATION_WALK_STATION_IDS.slice(0, hitGroup + 1);
-    const cationWalkComplete = requiredWalk.every((stationId) => latestByStation.has(stationId));
-    return {
+  const attemptInput = useMemo<RackAttemptInput>(
+    () => ({
       vivaCorrect: vivaSelectedIndex !== null && vivaSelectedIndex === vivaPrompt.correctIndex,
       vivaAnswered: vivaSelectedIndex !== null,
-      preliminaryRecorded: Boolean(preliminaryRow),
-      anionSelection: conclusionAnion,
-      anionConfirmRecorded: Boolean(anionConfirmRow),
-      anionInferenceMatches: Boolean(
-        anionConfirmRow && anionConfirmRow.inference === stationInferenceFor(spec, ANION_CONFIRM_ID),
-      ),
-      cationWalkComplete,
-      cationSelection: conclusionCation,
-      cationConfirmRecorded: Boolean(cationConfirmRow),
-      cationInferenceMatches: Boolean(
-        cationConfirmRow && cationConfirmRow.inference === stationInferenceFor(spec, CATION_CONFIRM_ID),
-      ),
+      rows: wiringRows,
+      conclusions: conclusionValues,
       formulaInput,
-    };
-  }, [latestByStation, spec, vivaSelectedIndex, vivaPrompt, conclusionAnion, conclusionCation, formulaInput]);
+    }),
+    [vivaSelectedIndex, vivaPrompt, wiringRows, conclusionValues, formulaInput],
+  );
 
   const liveReadiness = useMemo(
-    () => buildSaltReadinessChecklist(currentGradeInput, spec),
-    [currentGradeInput, spec],
+    () => wiring.buildReadiness(attemptInput, spec),
+    [wiring, attemptInput, spec],
   );
 
   /* ------------------------------ Handlers ------------------------------ */
@@ -287,36 +232,43 @@ function TestTubeRackInner({
   const handleSelectStation = (stationId: string) => {
     if (isDemo) return;
     if (!stationUnlocked[stationId]) return;
-    setActiveStationId(stationId as SaltStationId);
+    setActiveStationId(stationId);
+    setLogFeedback(null);
+    playSfx('tactile-clack');
+  };
+
+  const handleSelectSample = (sampleId: string) => {
+    if (isDemo) return;
+    setActiveSampleId(sampleId);
     setLogFeedback(null);
     playSfx('tactile-clack');
   };
 
   const handlePerformActiveStation = () => {
     if (isDemo || submittedResult) return;
-    if (activeStation.id === PRELIMINARY_ID) {
-      if (solutionPrepared) return;
-      setSolutionPrepared(true);
-      setPerformed((prev) => ({ ...prev, [PRELIMINARY_ID]: true }));
-      playSfx('water-plop');
-      onActionEvent('setup_complete');
-      onCoachEvent('setup_complete');
-      if (!setupAnnouncedRef.current) {
-        setupAnnouncedRef.current = true;
-        if (!isExam) coach.reportAction('setup_complete');
+    if (performed[activeKey]) return;
+    const isSetupStation = activeStation.id === preset.stations[0].id;
+    setPerformed((prev) => ({ ...prev, [activeKey]: true }));
+    if (isSetupStation) {
+      if (!solutionPrepared) {
+        setSolutionPrepared(true);
+        playSfx('water-plop');
+        onActionEvent('setup_complete');
+        onCoachEvent('setup_complete');
+        if (!setupAnnouncedRef.current) {
+          setupAnnouncedRef.current = true;
+          if (!isExam) coach.reportAction('setup_complete');
+        }
+      } else {
+        playSfx('water-plop');
       }
       setLogFeedback(
         isExam
-          ? { tone: 'ok', text: 'Clear aqueous solution ready.' }
-          : {
-              tone: 'ok',
-              text: 'Clear aqueous solution ready — note the appearance, then record the preliminary row.',
-            },
+          ? { tone: 'ok', text: wiring.setupFeedback.exam }
+          : { tone: 'ok', text: wiring.setupFeedback.guided },
       );
       return;
     }
-    if (performed[activeStation.id]) return;
-    setPerformed((prev) => ({ ...prev, [activeStation.id]: true }));
     playSfx(sfxForStation(activeStation.id));
     setLogFeedback(
       isExam
@@ -329,7 +281,7 @@ function TestTubeRackInner({
     if (isDemo || submittedResult) return;
     setSelections((prev) => ({
       ...prev,
-      [activeStation.id]: { ...(prev[activeStation.id] ?? EMPTY_SELECTION), observation: value },
+      [activeKey]: { ...(prev[activeKey] ?? EMPTY_SELECTION), observation: value },
     }));
   };
 
@@ -337,8 +289,13 @@ function TestTubeRackInner({
     if (isDemo || submittedResult) return;
     setSelections((prev) => ({
       ...prev,
-      [activeStation.id]: { ...(prev[activeStation.id] ?? EMPTY_SELECTION), inference: value },
+      [activeKey]: { ...(prev[activeKey] ?? EMPTY_SELECTION), inference: value },
     }));
+  };
+
+  const handleConclusionChange = (menuId: string, value: string) => {
+    if (isDemo || submittedResult) return;
+    setConclusionValues((prev) => ({ ...prev, [menuId]: value }));
   };
 
   const handleLogStation = () => {
@@ -355,28 +312,39 @@ function TestTubeRackInner({
     const timestamp = Date.now();
     const rowSerial = rowCounterRef.current;
     rowCounterRef.current += 1;
-    const label = stationLabel(activeStation.id);
+    const label = stationLabelFor(preset, activeStation.id);
+    const values: Record<string, string> = {};
+    for (const key of preset.observationKeys) {
+      if (key === 'sample') values[key] = activeSample.label;
+      else if (key === 'test') values[key] = label;
+      else if (key === 'reagent') values[key] = activeStation.reagent ?? '';
+      else if (key === 'observation') values[key] = observation;
+      else if (key === 'inference') values[key] = inference;
+    }
     const record: ObservationRecord = {
-      id: createObservationId(labId + '-salt', rowSerial, timestamp),
+      id: createObservationId(labId + '-' + wiring.labSlug, rowSerial, timestamp),
       labId,
       timestamp,
-      values: {
-        [preset.observationKeys[0]]: label,
-        [preset.observationKeys[1]]: observation,
-        [preset.observationKeys[2]]: inference,
-      },
+      values,
     };
     onRecordReading(record);
     onActionEvent('reading_recorded');
     onCoachEvent('reading_recorded');
 
-    const nextRows: TrackedStationRow[] = [
+    const nextRows: TrackedRow[] = [
       ...activeTrackedRows,
-      { recordId: record.id, stationId: activeStation.id, observation, inference },
+      {
+        recordId: record.id,
+        stationId: activeStation.id,
+        sampleId: activeSample.id,
+        observation,
+        inference,
+      },
     ];
     setTrackedRows(nextRows);
 
-    const observationMatches = observation === stationObservationFor(spec, activeStation.id);
+    const observationMatches =
+      observation === wiring.observationFor(spec, activeStation.id, activeSample.id);
     if (isExam) {
       playSfx('pop-bubble');
       setLogFeedback({ tone: 'ok', text: 'Row logged.' });
@@ -396,56 +364,47 @@ function TestTubeRackInner({
     }
 
     // Auto-advance to the next unlocked, not-yet-logged station in bench order.
-    const nextLatest = buildLatestMap(nextRows);
-    const nextUnlocked = computeStationUnlocked(preset, solutionPrepared, nextLatest);
+    const nextLatest = new Map<string, TrackedRow>();
+    for (const row of nextRows) nextLatest.set(row.stationId, row);
+    const nextWiringRows: RackWiringRow[] = nextRows.map((row) => ({
+      stationId: row.stationId,
+      sampleId: row.sampleId,
+      observation: row.observation,
+      inference: row.inference,
+    }));
+    const nextUnlocked = wiring.computeStationUnlocked(preset, solutionPrepared, nextWiringRows);
     const nextStation = preset.stations.find(
       (station) => nextUnlocked[station.id] && !nextLatest.has(station.id),
     );
     if (nextStation) {
-      setActiveStationId(nextStation.id as SaltStationId);
+      setActiveStationId(nextStation.id);
     }
   };
 
   const handleSubmitAttempt = () => {
     if (isDemo || submittedResult) return;
-    const gradeInput: SaltGradeInput = {
-      ...currentGradeInput,
-      vivaCorrect: vivaSelectedIndex !== null && vivaSelectedIndex === vivaPrompt.correctIndex,
-      vivaAnswered: vivaSelectedIndex !== null,
-      anionSelection: conclusionAnion,
-      cationSelection: conclusionCation,
-      formulaInput,
-    };
-    const breakdown = gradeSaltAttempt(gradeInput);
-    const readiness = buildSaltReadinessChecklist(gradeInput, spec);
-    const notes: string[] = [
-      'practice-readiness-items:' +
-        readiness.filter((item) => item.passed).length +
-        '/' +
-        readiness.length,
-    ];
-    setSubmittedResult({ breakdown, readiness, spec, vivaPrompt });
+    const gradeInput = attemptInput;
+    const graded = wiring.grade(gradeInput, spec);
+    const readiness = wiring.buildReadiness(gradeInput, spec);
+    const reveal = wiring.reveal(spec);
+    const meta = wiring.buildSubmitMeta(gradeInput, spec, seed);
+    setSubmittedResult({ breakdown: graded.breakdown, readiness, reveal, vivaPrompt });
     onSubmitAttempt({
-      breakdown,
+      breakdown: graded.breakdown,
       imperfectionsOn: imperfections.reactionDelay,
-      notes,
-      meta: {
-        trueAnion: ANION_LABELS[spec.anion],
-        trueCation: CATION_LABELS[spec.cation],
-        trueFormula: spec.formula,
-        trueName: spec.name,
-        selectedAnion: conclusionAnion ?? '',
-        selectedCation: conclusionCation ?? '',
-        selectedFormula: formulaInput,
-        attemptId: formatAttemptId(seed),
-      },
+      notes: graded.notes,
+      meta,
     });
     playSfx('ding-sparkle');
   };
 
   /* ------------------------------- Watch How ----------------------------- */
-  const demoObservation = isDemo ? stationObservationFor(LEARN_SALT, demoFrame.stationId) : null;
-  const learnCopperSalt = preliminaryAppearanceFor(LEARN_SALT).startsWith('Pale-blue');
+  const demoObservation = isDemo
+    ? wiring.observationFor(spec, demoFrame.stationId, demoFrame.sampleId ?? sampleSlots[0].id)
+    : null;
+  const learnCopperSalt =
+    wiring.labId === 'che-04-salt-analysis' &&
+    preliminaryAppearanceFor(LEARN_SALT).startsWith('Pale-blue');
 
   if (isDemo) {
     return (
@@ -460,9 +419,15 @@ function TestTubeRackInner({
             performed
             observation={demoObservation}
             solutionPrepared={demoFrame.solutionReady}
-            saltSolidHex={demoFrame.solutionReady && learnCopperSalt ? SALT_PALETTE.paleBlueSolid : SALT_PALETTE.card}
+            saltSolidHex={
+              demoFrame.solutionReady && learnCopperSalt
+                ? SALT_PALETTE.paleBlueSolid
+                : SALT_PALETTE.card
+            }
             examMode={false}
             className="pointer-events-none block h-auto w-full select-none"
+            bottleRows={preset.ui.bottleRows}
+            givenBottleLabel={wiring.givenBottleLabel}
           />
         </div>
         <section
@@ -471,15 +436,21 @@ function TestTubeRackInner({
         >
           <h3 className="font-display text-sm font-bold text-ink">Logged Rows — Worked Walkthrough</h3>
           <ul className="flex flex-col gap-1.5">
-            {demoFrame.loggedRows.map((row, index) => (
-              <li
-                key={row.stationId + '-' + index}
-                className="rounded-btn border-2 border-line bg-card px-2.5 py-1.5 text-xs font-semibold leading-relaxed text-ink"
-              >
-                <span className="font-bold">{stationLabel(row.stationId)}</span>: {row.observation} →{' '}
-                {row.inference}
-              </li>
-            ))}
+            {demoFrame.loggedRows.map((row, index) => {
+              const sampleLabel = row.sampleId
+                ? sampleSlots.find((slot) => slot.id === row.sampleId)?.label ?? ''
+                : '';
+              return (
+                <li
+                  key={row.stationId + '-' + index}
+                  className="rounded-btn border-2 border-line bg-card px-2.5 py-1.5 text-xs font-semibold leading-relaxed text-ink"
+                >
+                  {sampleLabel ? <span className="font-bold">{sampleLabel} · </span> : null}
+                  <span className="font-bold">{stationLabelFor(preset, row.stationId)}</span>:{' '}
+                  {row.observation} → {row.inference}
+                </li>
+              );
+            })}
           </ul>
         </section>
       </div>
@@ -487,16 +458,14 @@ function TestTubeRackInner({
   }
 
   /* ------------------------------ Live bench ----------------------------- */
-  const stage = deriveAnalysisStage({
-    solutionPrepared,
-    anionConfirmRecorded,
-    cationConfirmRecorded,
-  });
-  const stageIndex = ANALYSIS_STAGE_ORDER.indexOf(stage);
+  const stage = stages.derive({ setupDone: solutionPrepared, rows: wiringRows });
+  const stageIndex = stages.order.indexOf(stage);
 
-  const preliminaryDone = Boolean(performed[PRELIMINARY_ID]) || solutionPrepared;
-  const copperSalt = preliminaryAppearanceFor(spec).startsWith('Pale-blue');
-  const saltSolidHex = preliminaryDone && copperSalt ? SALT_PALETTE.paleBlueSolid : SALT_PALETTE.card;
+  const copperSalt =
+    wiring.labId === 'che-04-salt-analysis' &&
+    preliminaryAppearanceFor(spec as SaltSpec).startsWith('Pale-blue');
+  const saltSolidHex =
+    solutionPrepared && copperSalt ? SALT_PALETTE.paleBlueSolid : SALT_PALETTE.card;
 
   const stageRail = (
     <section
@@ -505,7 +474,7 @@ function TestTubeRackInner({
       className="rounded-card border-[2.5px] border-rim bg-elevated px-3.5 py-3 shadow-[0_3px_0_var(--shadow-ink)]"
     >
       <ol id="ttr-stage-rail" className="flex flex-wrap items-center gap-1.5">
-        {ANALYSIS_STAGE_ORDER.map((key, index) => {
+        {stages.order.map((key, index) => {
           const done = index < stageIndex;
           const current = index === stageIndex;
           return (
@@ -524,7 +493,7 @@ function TestTubeRackInner({
                 <span className="mono-num font-bold" aria-hidden="true">
                   {done ? '✓' : index + 1}
                 </span>
-                {ANALYSIS_STAGE_LABELS[key]}
+                {stages.labels[key]}
               </span>
             </li>
           );
@@ -592,18 +561,15 @@ function TestTubeRackInner({
   const submittedReveal = submittedResult ? (
     <section
       id="ttr-reveal-card"
-      aria-label="Reference salt and viva explanation"
+      aria-label={submittedResult.reveal.ariaLabel}
       className="rounded-card border-[2.5px] border-rim bg-elevated p-4 shadow-[0_3px_0_var(--shadow-ink)]"
     >
-      <h3 className="font-display text-base font-bold text-ink">Reference Salt &amp; Viva Explanation</h3>
-      <p className="mt-1 text-xs font-semibold leading-relaxed text-ink-2">
-        The given salt is <strong className="text-ink">{submittedResult.spec.name}</strong>; formula{' '}
-        <strong className="mono-num text-ink">{submittedResult.spec.formula}</strong>. Anion confirmed:{' '}
-        <strong className="text-ink">{ANION_LABELS[submittedResult.spec.anion]}</strong> —{' '}
-        {confirmatoryForAnion(submittedResult.spec.anion)} Cation confirmed:{' '}
-        <strong className="text-ink">{CATION_LABELS[submittedResult.spec.cation]}</strong> —{' '}
-        {confirmatoryForCation(submittedResult.spec.cation)}
-      </p>
+      <h3 className="font-display text-base font-bold text-ink">{submittedResult.reveal.title}</h3>
+      {submittedResult.reveal.lines.map((line) => (
+        <p key={line} className="mt-1 text-xs font-semibold leading-relaxed text-ink-2">
+          {line}
+        </p>
+      ))}
       <ul className="mt-2.5 flex flex-wrap gap-2">
         {submittedResult.readiness.map((item) => (
           <li
@@ -637,11 +603,13 @@ function TestTubeRackInner({
           saltSolidHex={saltSolidHex}
           examMode={isExam}
           className="block h-auto w-full"
+          bottleRows={preset.ui.bottleRows}
+          givenBottleLabel={wiring.givenBottleLabel}
         />
         <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-1.5">
             <Badge tone="accent" mono>
-              Salt analysis
+              {preset.ui.benchBadge ?? 'Salt analysis'}
             </Badge>
             {solutionPrepared ? (
               <Badge tone="neutral" mono>
@@ -653,7 +621,7 @@ function TestTubeRackInner({
             </span>
           </div>
           <span className="text-xs font-semibold text-ink-2">
-            {stationLogRows.length} row{stationLogRows.length === 1 ? '' : 's'} recorded
+            {wiringRows.length} row{wiringRows.length === 1 ? '' : 's'} recorded
           </span>
         </div>
       </div>
@@ -663,9 +631,12 @@ function TestTubeRackInner({
         examMode={isExam}
         disabled={isDemo}
         activeStationId={activeStation.id}
+        sampleSlots={sampleSlots}
+        activeSampleId={activeSample.id}
+        onSelectSample={handleSelectSample}
         onSelectStation={handleSelectStation}
         stationUnlocked={stationUnlocked}
-        stationPerformed={stationPerformed}
+        stationPerformed={performed}
         stationLogged={stationLogged}
         activeOutcome={activeOutcome}
         observationChoice={activeSelection.observation}
@@ -678,19 +649,21 @@ function TestTubeRackInner({
         logFeedback={logFeedback}
         onPerformActiveStation={handlePerformActiveStation}
         solutionPrepared={solutionPrepared}
-        conclusionAnion={conclusionAnion}
-        conclusionCation={conclusionCation}
-        onConclusionAnionChange={setConclusionAnion}
-        onConclusionCationChange={setConclusionCation}
+        conclusionMenus={conclusionMenus}
+        conclusionValues={conclusionValues}
+        onConclusionChange={handleConclusionChange}
+        formulaCopy={wiring.formulaInput}
         formulaInput={formulaInput}
         onFormulaInputChange={setFormulaInput}
         vivaPrompt={vivaPrompt}
         vivaSelectedIndex={vivaSelectedIndex}
         onVivaSelect={setVivaSelectedIndex}
+        vivaBadge={wiring.vivaBadge}
+        vivaFootnote={wiring.vivaFootnote}
         readiness={submittedResult ? submittedResult.readiness : liveReadiness}
         submitted={submittedResult !== null}
         onSubmit={handleSubmitAttempt}
-        highlightSubmit={!isExam && cationConfirmRecorded}
+        highlightSubmit={!isExam && wiring.isSubmitHighlighted(attemptInput)}
       />
 
       {submittedReveal}

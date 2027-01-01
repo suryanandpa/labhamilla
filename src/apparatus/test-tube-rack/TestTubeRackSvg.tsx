@@ -1,5 +1,6 @@
 import { CalloutTag } from '@/apparatus/shared/CalloutTag';
 import { APPARATUS_TOKENS as T } from '@/apparatus/shared/tokens';
+import { RACK_PALETTE_ADDITIONS as PA } from './engine';
 import { TTR_PALETTE as P } from './saltAnalysisPresets';
 
 export interface TestTubeRackSvgProps {
@@ -16,6 +17,10 @@ export interface TestTubeRackSvgProps {
   /** Exam Test guard: hides every CalloutTag. */
   examMode: boolean;
   className?: string;
+  /** Optional per-preset reagent bottle labels (defaults to the salt reagent rows). */
+  bottleRows?: { top: readonly string[]; bottom: readonly string[] };
+  /** Label on the given-sample bottle (defaults to 'Given salt'). */
+  givenBottleLabel?: string;
 }
 
 const VIEW_W = 640;
@@ -31,7 +36,21 @@ const TOP_ROW = [
 ];
 const BOTTOM_ROW = ['NaOH', 'NH₄Cl', 'NH₄OH', '(NH₄)₂CO₃', '(NH₄)₂HPO₄', 'H₂S'];
 
+const DEFAULT_BOTTLE_ROWS = { top: TOP_ROW, bottom: BOTTOM_ROW };
+const DEFAULT_GIVEN_LABEL = 'Given salt';
+
 const BOTTLE_X = [58, 162, 266, 370, 474, 578];
+
+/** Preset-lab stations where the burner heats the working tube. */
+const HEATING_STATION_IDS: ReadonlySet<string> = new Set([
+  'ttr-stn-conc-h2so4',
+  'ttr-stn-zero-group',
+  'ttr-org-stn-isocyanide',
+  'ttr-org-stn-fehling',
+  'ttr-bio-stn-benedict',
+  'ttr-urn-stn-heat-coagulation',
+  'ttr-urn-stn-rothera',
+]);
 
 interface OutcomeFlags {
   effervescence: boolean;
@@ -46,12 +65,27 @@ interface OutcomeFlags {
   smell: boolean;
   deepBlue: boolean;
   whitePpt: boolean;
+  /** Preset-lab outcome patterns (classic test colours rendered as warm / neutral tones). */
+  violetSwatch: boolean;
+  orangeDye: boolean;
+  orangeRedDye: boolean;
+  orangeRedPpt: boolean;
+  silverMirror: boolean;
+  pinkSchiff: boolean;
+  brickRed: boolean;
+  blueBlack: boolean;
+  purpleRing: boolean;
+  sulphurSink: boolean;
+  litmusRed: boolean;
+  benzidineBlue: boolean;
+  cloudy: boolean;
+  paleYellow: boolean;
 }
 
 /** Pure display derivation from the instrument output text (never rendered before performing). */
 function outcomeFlags(observation: string): OutcomeFlags {
   const obs = observation;
-  const effervescence = /effervescence/i.test(obs);
+  const effervescence = /effervescence/i.test(obs) && !/no effervescence/i.test(obs);
   const milky = /turn(s)? milky/i.test(obs);
   const ppt = /precipitate/i.test(obs) && !/^No precipitate/i.test(obs);
   const fumes = /fumes/i.test(obs);
@@ -59,25 +93,59 @@ function outcomeFlags(observation: string): OutcomeFlags {
   const paleBlue = /pale-blue precipitate/i.test(obs);
   const gelatinous = /gelatinous/i.test(obs);
   const crystalline = /crystalline/i.test(obs);
+  const violetSwatch = /violet-purple|Violet colour/i.test(obs);
+  const orangeRedDye = /Orange-red dye/i.test(obs);
+  const orangeDye = /Orange dye/i.test(obs);
+  const orangeRedPpt = /Orange-red precipitate/i.test(obs);
+  const silverMirror = /silver mirror/i.test(obs);
+  const pinkSchiff = /pink with Schiff/i.test(obs);
+  const brickRed = /Brick-red/i.test(obs) || /Red-brown precipitate/i.test(obs);
+  const blueBlack = /blue-black/i.test(obs);
+  const purpleRing = /Purple ring/i.test(obs) && !/^No purple ring/i.test(obs);
+  const sulphurSink = /sink/i.test(obs);
+  const litmusRed = /turns red/i.test(obs);
+  const benzidineBlue = /Blue \/ blue-green/i.test(obs);
+  const cloudy = /turbid|coagulum/i.test(obs) && !/^No turbidity/i.test(obs);
+  const paleYellow = /^Pale yellow/i.test(obs);
   return {
     effervescence,
     brisk: /Brisk effervescence/i.test(obs),
     milky,
     ppt,
-    pptFill: black
-      ? P.blackPpt
-      : paleBlue
-        ? P.paleMistPpt
-        : gelatinous || crystalline
-          ? P.gelatinousPpt
-          : P.whitePpt,
+    pptFill: brickRed
+      ? PA.brickPpt
+      : blueBlack
+        ? P.blackPpt
+        : orangeRedPpt
+          ? PA.dyeOrange
+          : black
+            ? P.blackPpt
+            : paleBlue
+              ? P.paleMistPpt
+              : gelatinous || crystalline
+                ? P.gelatinousPpt
+                : P.whitePpt,
     pptRing: /brown ring/i.test(obs),
     fumes,
     fumeFill: /Reddish-brown/i.test(obs) ? P.brownFume : P.warmFume,
     brownRing: /brown ring/i.test(obs),
-    smell: /smell/i.test(obs),
+    smell: /smell/i.test(obs) && !/no (?:characteristic |abnormal )?smell/i.test(obs),
     deepBlue: /Deep blue/i.test(obs),
     whitePpt: /white precipitate/i.test(obs) && !black && !paleBlue,
+    violetSwatch,
+    orangeDye,
+    orangeRedDye,
+    orangeRedPpt,
+    silverMirror,
+    pinkSchiff,
+    brickRed,
+    blueBlack,
+    purpleRing,
+    sulphurSink,
+    litmusRed,
+    benzidineBlue,
+    cloudy,
+    paleYellow,
   };
 }
 
@@ -189,15 +257,20 @@ export function TestTubeRackSvg({
   saltSolidHex,
   examMode,
   className,
+  bottleRows = DEFAULT_BOTTLE_ROWS,
+  givenBottleLabel = DEFAULT_GIVEN_LABEL,
 }: TestTubeRackSvgProps) {
   const flags = performed && observation ? outcomeFlags(observation) : null;
+  const isSaltStation = activeStationId !== null && activeStationId.startsWith('ttr-stn-');
   const heatingActive =
     Boolean(flags) &&
-    (flags?.fumes || flags?.smell || activeStationId === 'ttr-stn-conc-h2so4' || activeStationId === 'ttr-stn-zero-group');
+    ((isSaltStation && (Boolean(flags?.fumes) || Boolean(flags?.smell))) ||
+      HEATING_STATION_IDS.has(activeStationId ?? ''));
   const showDelivery =
     Boolean(flags) &&
-    (flags?.effervescence ||
-      flags?.milky ||
+    isSaltStation &&
+    (Boolean(flags?.effervescence) ||
+      Boolean(flags?.milky) ||
       activeStationId === 'ttr-stn-lime-water' ||
       activeStationId === 'ttr-stn-anion-confirm');
   const limeMilky = Boolean(flags?.milky);
@@ -205,7 +278,27 @@ export function TestTubeRackSvg({
     ? P.card
     : flags?.deepBlue
       ? P.deepSlate
-      : P.liquidClear;
+      : flags?.blueBlack
+        ? P.blackPpt
+        : flags?.orangeRedDye
+          ? PA.dyeOrangeDeep
+          : flags?.orangeDye
+            ? PA.dyeOrange
+            : flags?.violetSwatch
+              ? PA.dyeOrangeDeep
+              : flags?.benzidineBlue
+                ? P.deepSlate
+                : flags?.pinkSchiff
+                  ? PA.warmRose
+                  : flags?.brickRed
+                    ? PA.brickPpt
+                    : flags?.silverMirror
+                      ? PA.silverMirror
+                      : flags?.paleYellow
+                        ? P.liquidAmber
+                        : P.liquidClear;
+  const cloudFill = flags?.benzidineBlue ? P.deepSlate : P.gelatinousPpt;
+  const givenLabelLong = givenBottleLabel.length > 10;
 
   const workX = 185;
   const limeX = 275;
@@ -227,11 +320,11 @@ export function TestTubeRackSvg({
       {/* Reagent shelves */}
       <rect x={16} y={106} width={608} height={8} rx={4} fill={P.benchRim} stroke={P.ink} strokeWidth={2.5} />
       <rect x={16} y={262} width={608} height={8} rx={4} fill={P.benchRim} stroke={P.ink} strokeWidth={2.5} />
-      {TOP_ROW.map((label, index) => (
-        <ReagentBottle key={label} x={BOTTLE_X[index]} top={28} label={label} />
+      {bottleRows.top.map((label, index) => (
+        <ReagentBottle key={label + '-' + index} x={BOTTLE_X[index]} top={28} label={label} />
       ))}
-      {BOTTOM_ROW.map((label, index) => (
-        <ReagentBottle key={label} x={BOTTLE_X[index]} top={166} label={label} />
+      {bottleRows.bottom.map((label, index) => (
+        <ReagentBottle key={label + '-' + index} x={BOTTLE_X[index]} top={166} label={label} />
       ))}
 
       {/* Back bench panel for the rack area */}
@@ -299,6 +392,58 @@ export function TestTubeRackSvg({
         {flags?.ppt ? <PrecipitateDots cx={workX} bottomY={tubeBottom - 6} fill={flags.pptFill} /> : null}
         {flags?.whitePpt && !flags?.ppt ? (
           <PrecipitateDots cx={workX} bottomY={tubeBottom - 6} fill={P.whitePpt} />
+        ) : null}
+        {flags?.purpleRing ? (
+          <ellipse cx={workX} cy={liquidTop + 8} rx={9} ry={3.5} fill="none" stroke={P.deepSlate} strokeWidth={3} />
+        ) : null}
+        {flags?.cloudy || flags?.benzidineBlue ? (
+          <g opacity={0.9}>
+            <ellipse cx={workX} cy={liquidTop + 14} rx={8} ry={5} fill={cloudFill} stroke={P.glassEdge} strokeWidth={1.2} />
+            <ellipse cx={workX - 3} cy={liquidTop + 24} rx={6} ry={4} fill={cloudFill} opacity={0.85} />
+          </g>
+        ) : null}
+        {flags?.sulphurSink ? (
+          <g>
+            {[
+              { dx: -4, dy: -12, r: 2.6 },
+              { dx: 3, dy: -18, r: 2.4 },
+              { dx: 0, dy: -26, r: 2.8 },
+            ].map((dot, index) => (
+              <circle
+                key={index}
+                cx={workX + dot.dx}
+                cy={tubeBottom + dot.dy}
+                r={dot.r}
+                fill={P.chemistryAmber}
+                stroke={P.ink}
+                strokeWidth={1}
+              />
+            ))}
+          </g>
+        ) : null}
+        {flags?.silverMirror ? (
+          <rect
+            x={workX + 4}
+            y={liquidTop + 2}
+            width={5}
+            height={tubeBottom - liquidTop - 18}
+            rx={2.5}
+            fill={PA.silverMirror}
+            stroke={P.glassEdge}
+            strokeWidth={1}
+          />
+        ) : null}
+        {flags?.litmusRed ? (
+          <rect
+            x={workX + 22}
+            y={tubeTop + 16}
+            width={10}
+            height={30}
+            rx={2}
+            fill={PA.warmRose}
+            stroke={P.ink}
+            strokeWidth={2}
+          />
         ) : null}
         <rect x={workX - 8} y={tubeTop + 4} width={5} height={tubeBottom - tubeTop - 16} rx={2.5} fill={P.glassShine} opacity={0.7} />
       </g>
@@ -399,31 +544,42 @@ export function TestTubeRackSvg({
           stroke={P.glassEdge}
           strokeWidth={1.5}
         />
-        <rect x={504} y={372} width={52} height={22} rx={5} fill={P.card} stroke={P.ink} strokeWidth={2} />
+        <rect
+          x={givenLabelLong ? 490 : 504}
+          y={372}
+          width={givenLabelLong ? 80 : 52}
+          height={22}
+          rx={5}
+          fill={P.card}
+          stroke={P.ink}
+          strokeWidth={2}
+        />
         <text
           x={530}
           y={387}
           textAnchor="middle"
-          fontSize={11}
+          fontSize={givenLabelLong ? 9 : 11}
           fontWeight={700}
           fill={P.ink}
           style={{ fontFamily: T.displayFont }}
         >
-          Given salt
+          {givenBottleLabel}
         </text>
       </g>
 
       {/* Guided-only callout tags (auto-hidden in Exam Test) */}
       <CalloutTag x={112} y={126} label="Reagent bottles" targetX={62} targetY={72} examMode={examMode} />
-      <CalloutTag
-        x={470}
-        y={127}
-        label="Deliver the gas into the lime water"
-        targetX={278}
-        targetY={290}
-        tone="accent"
-        examMode={examMode}
-      />
+      {activeStationId !== null && activeStationId.startsWith('ttr-stn-') ? (
+        <CalloutTag
+          x={470}
+          y={127}
+          label="Deliver the gas into the lime water"
+          targetX={278}
+          targetY={290}
+          tone="accent"
+          examMode={examMode}
+        />
+      ) : null}
     </svg>
   );
 }

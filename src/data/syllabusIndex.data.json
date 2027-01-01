@@ -100,10 +100,10 @@
      },
      {
       "id": "organic",
-      "label": "Organic functional group analysis",
+      "label": "Organic functional group tests",
       "marks": null,
       "verified": false,
-      "note": "Sub-mark split awaits the current official DHSE circular."
+      "note": "Record- and viva-linked content: the PE question paper carries no separate organic question, so no exam sub-marks apply (record-book organic reactions + viva awareness only)."
      },
      {
       "id": "pre-gate",
@@ -559,7 +559,7 @@
    "subject": "chemistry",
    "section": "organic",
    "marks": null,
-   "status": "shell-ready",
+   "status": "live",
    "apparatusId": "app-test-tube-rack",
    "title": "Organic Functional Groups: Carboxylic Acid, Phenol, Aniline, Aldehyde & Ketone",
    "shortDescription": "Identify the functional group in each of the five given organic samples — carboxylic acid, phenol, aniline, aldehyde and ketone — using characteristic chemical tests."
@@ -669,7 +669,7 @@
    "subject": "zoology",
    "section": "biochemistry",
    "marks": null,
-   "status": "shell-ready",
+   "status": "live",
    "apparatusId": "app-test-tube-rack",
    "title": "Biomolecule Tests: Starch, Reducing Sugar & Protein",
    "shortDescription": "Identify starch, reducing sugar (glucose) and protein (albumin) in the given sample solutions using iodine, Benedict's and Biuret tests, and record the observations and inferences in a table."
@@ -679,7 +679,7 @@
    "subject": "zoology",
    "section": "biochemistry",
    "marks": null,
-   "status": "shell-ready",
+   "status": "live",
    "apparatusId": "app-test-tube-rack",
    "title": "Urine Analysis: Albumin & Abnormal Constituents",
    "shortDescription": "Analyse given urine samples for abnormal constituents — albumin, reducing sugar, ketone bodies, bile salts and blood — using heat coagulation, Benedict's, Rothera's, Hay's and benzidine tests."

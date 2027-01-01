@@ -159,7 +159,7 @@ registerApparatus({
   id: 'app-test-tube-rack',
   name: 'Test Tube Rack & Reagent Bench',
   description:
-    'Interactive 2D SVG wet-lab bench with a test tube rack, reagent bottles and a burner, serving the systematic water-soluble salt analysis — preliminary tests, the anion reagent series, cation group separation and confirmatory tests — with seeded unknown salts and verified viva grading.',
+    'Interactive 2D SVG wet-lab bench with a test tube rack, reagent bottles and a burner, serving the systematic water-soluble salt analysis — preliminary tests, the anion reagent series, cation group separation and confirmatory tests — plus the organic functional-group identification series, the biomolecule colour tests (starch, glucose, protein) and the urine abnormal-constituent analysis, with seeded unknowns and honest DHSE grading.',
   loader: () => import('./test-tube-rack/TestTubeRack'),
 });
 

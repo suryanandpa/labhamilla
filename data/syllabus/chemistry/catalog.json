@@ -33,10 +33,10 @@
       },
       {
         "id": "organic",
-        "label": "Organic functional group analysis",
+        "label": "Organic functional group tests",
         "marks": null,
         "verified": false,
-        "note": "Sub-mark split awaits the current official DHSE circular."
+        "note": "Record- and viva-linked content: the PE question paper carries no separate organic question, so no exam sub-marks apply (record-book organic reactions + viva awareness only)."
       },
       {
         "id": "pre-gate",
@@ -622,7 +622,7 @@
       "subject": "chemistry",
       "section": "organic",
       "marks": null,
-      "status": "shell-ready",
+      "status": "live",
       "apparatusId": "app-test-tube-rack",
       "title": "Organic Functional Groups: Carboxylic Acid, Phenol, Aniline, Aldehyde & Ketone",
       "shortDescription": "Identify the functional group in each of the five given organic samples — carboxylic acid, phenol, aniline, aldehyde and ketone — using characteristic chemical tests.",
@@ -674,6 +674,7 @@
       ],
       "graphSchema": null,
       "recordBlueprint": {
+        "aim": "To identify the functional group present in each of the given organic samples (carboxylic acid, phenol, aniline, aldehyde and ketone) by suitable chemical tests and to write the equations involved.",
         "apparatus": [
           "Test tubes, test tube stand, holder and droppers",
           "Five organic samples and distilled water",
@@ -681,14 +682,73 @@
           "Diazotised sulphanilic acid, β-naphthol, CHCl₃ and alcoholic KOH",
           "Water bath, burner and test tube clamp"
         ],
+        "principle": "Organic compounds with the same functional group show characteristic reactions. Carboxylic acids turn blue litmus red and liberate CO₂ from NaHCO₃ ( brisk effervescence). Phenols give a violet colour with neutral FeCl₃ and a dye with diazotised sulphanilic acid. Aniline (aromatic primary amine) gives the dye test and the foul-smelling isocyanide (Hofmann mustard oil) test with CHCl₃ + alcoholic KOH. Aldehydes and ketones both form orange-red 2,4-DNP derivatives, but only aldehydes reduce Fehling's solution (red-brown Cu₂O), Tollens' reagent (silver mirror) and Schiff's reagent (pink); ketones do not.",
+        "formulas": [
+          "Carboxylic acid — RCOOH: blue litmus → red; NaHCO₃ → brisk effervescence of CO₂",
+          "Phenol — ArOH: neutral FeCl₃ → violet colour; diazotised sulphanilic acid → orange dye",
+          "Aniline — ArNH₂: diazotisation + β-naphthol → orange-red dye; CHCl₃ + alc. KOH → foul-smelling isocyanide",
+          "Aldehyde — RCHO: 2,4-DNP → orange-red; Fehling's → red-brown Cu₂O; Tollens' → silver mirror; Schiff's → pink",
+          "Ketone — R₂CO: 2,4-DNP → orange-red; no reaction with Fehling's, Tollens' or Schiff's reagent"
+        ],
+        "diagramNote": "Sketch the test tube stand with the five labelled sample tubes, the reagent bottles (blue litmus paper, NaHCO₃, neutral FeCl₃, diazotised sulphanilic acid with β-naphthol, CHCl₃ and alcoholic KOH, 2,4-DNP, Fehling's, Tollens' and Schiff's reagents) and the water bath.",
         "procedure": [
           "Label the five given samples and note their colour and smell.",
           "Test each sample with blue litmus and then with a pinch of NaHCO₃; brisk effervescence confirms a carboxylic acid.",
           "Add neutral FeCl₃ solution to each remaining sample; a violet colour confirms phenol. Confirm with the dye test using diazotised sulphanilic acid and β-naphthol.",
           "Warm a sample with CHCl₃ and alcoholic KOH; the offensive mustard-oil smell of an isocyanide confirms aniline. Perform the dye test as a confirmatory test.",
           "For the remaining samples add 2,4-DNP reagent; an orange-red precipitate indicates an aldehyde or ketone. Warm with Fehling's solution (and Tollens' / Schiff's reagent) — a red-brown precipitate or silver mirror confirms an aldehyde; no reaction confirms a ketone."
-        ]
-      }
+        ],
+        "tabularNote": "Tabulate the sample, the test performed, the reagent added, the observation and the inference (functional group) for every test — preliminary colour and smell first, then the litmus + NaHCO₃ screen, neutral FeCl₃, the isocyanide test, the dye test, and the 2,4-DNP + Fehling's / Tollens' / Schiff's series on the remaining samples.",
+        "calculation": "No numerical calculation is needed. Write the balanced equation for each identifying reaction — e.g. RCOOH + NaHCO₃ → RCOONa + H₂O + CO₂↑ (carboxylic acid) and the azo-dye formation from diazotised sulphanilic acid with β-naphthol in alkaline medium (phenol / aniline).",
+        "result": "Sample 1 contains ______ (functional group); sample 2 ______; sample 3 ______; sample 4 ______; sample 5 ______. Each group confirmed by its characteristic test: carboxylic acid (blue litmus + NaHCO₃), phenol (neutral FeCl₃ + dye test), aniline (isocyanide test + dye test), aldehyde (2,4-DNP + Fehling's / Tollens' / Schiff's), ketone (2,4-DNP positive, no reduction)."
+      },
+      "vivaBank": [
+        {
+          "id": "che-05-v1",
+          "difficulty": "easy",
+          "question": "How is a carboxylic acid quickly distinguished from a phenol in the given set?",
+          "answer": "Blue litmus turns red and NaHCO₃ gives brisk effervescence of CO₂ only with the carboxylic acid; phenol changes neither, and is confirmed instead by the violet colour with neutral FeCl₃."
+        },
+        {
+          "id": "che-05-v2",
+          "difficulty": "easy",
+          "question": "Why can the dye test not distinguish phenol from aniline?",
+          "answer": "Both couple with diazotised sulphanilic acid in alkaline medium (with β-naphthol) to form orange / orange-red azo dyes; the distinction comes from neutral FeCl₃ (violet only with phenol) and the CHCl₃ + alcoholic KOH isocyanide test (foul smell only with aniline)."
+        },
+        {
+          "id": "che-05-v3",
+          "difficulty": "medium",
+          "question": "Both the aldehyde and the ketone give an orange-red precipitate with 2,4-DNP. How is the aldehyde confirmed?",
+          "answer": "Warm with Fehling's solution (red-brown Cu₂O precipitate), Tollens' reagent (silver mirror) or Schiff's reagent (pink); ketones do not reduce these reagents, so no reaction confirms a ketone."
+        },
+        {
+          "id": "che-05-v4",
+          "difficulty": "hard",
+          "question": "A sample shows no change with blue litmus, no violet with neutral FeCl₃, no isocyanide smell with CHCl₃ + alcoholic KOH, an orange-red precipitate with 2,4-DNP and a silver mirror with Tollens' reagent. Identify the functional group.",
+          "answer": "An aldehyde: litmus, FeCl₃ and the isocyanide test exclude carboxylic acid, phenol and aniline; the 2,4-DNP precipitate includes aldehyde or ketone; the Tollens' silver mirror confirms the aldehyde."
+        }
+      ],
+      "faultDebugger": [
+        {
+          "id": "che-05-f1",
+          "symptom": "Every sample seems to give the orange-red 2,4-DNP precipitate",
+          "cause": "The reagent was applied before the screening tests narrowed the set, or samples were cross-contaminated by carry-over on the dropper or glass rod.",
+          "fix": "Run the screening order (litmus + NaHCO₃ → FeCl₃ → isocyanide) on fresh portions with rinsed droppers, and add 2,4-DNP only to the samples still unidentified."
+        },
+        {
+          "id": "che-05-f2",
+          "symptom": "The phenol and aniline conclusions keep swapping",
+          "cause": "The violet FeCl₃ colour was missed (too little reagent or an acidic solution), so the dye test alone was used to separate them.",
+          "fix": "Use neutral FeCl₃ for the violet phenol screen and the CHCl₃ + alcoholic KOH isocyanide smell for aniline; treat the dye test only as the confirmatory for both."
+        },
+        {
+          "id": "che-05-f3",
+          "symptom": "The aldehyde is reported as a ketone (or the reverse)",
+          "cause": "Fehling's was not warmed in a boiling water bath, or the Tollens' tube was dirty so the silver mirror never formed.",
+          "fix": "Warm Fehling's for 2–3 minutes in a boiling water bath and use a clean grease-free tube for Tollens'; no reaction after proper warming confirms a ketone."
+        }
+      ],
+      "videoSlot": null
     }
   ]
 }

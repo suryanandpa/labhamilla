@@ -30,12 +30,22 @@ import {
   type SaltStationId,
 } from './engine';
 import { SALT_COACH_STEPS, SALT_DEMO_FRAMES, type SaltDemoFrame } from './saltAnalysisCoachSteps';
+import type { OrganicGroupsPreset } from './organicGroupsLab';
+import type { BiomoleculeTestsPreset } from './biomoleculeTestsLab';
+import type { UrineAnalysisPreset } from './urineAnalysisLab';
+import { ORGANIC_PRESET } from './organicGroupsLab';
+import { BIO_PRESET } from './biomoleculeTestsLab';
+import { URINE_PRESET } from './urineAnalysisLab';
 
-export type TestTubeRackLabId = 'che-04-salt-analysis';
+export type TestTubeRackLabId =
+  | 'che-04-salt-analysis'
+  | 'che-05-organic-functional-groups'
+  | 'zoo-01-biomolecule-tests'
+  | 'zoo-02-urine-analysis';
 
 export interface StationSpec {
   /** DOM id of the station option-set wrapper, e.g. ttr-stn-dilute-hcl. */
-  id: SaltStationId;
+  id: string;
   /** Catalog-verbatim reagent/test name, e.g. 'Dilute HCl'. */
   label: string;
   /** One-line how-to (all modes; zero species names). */
@@ -46,6 +56,8 @@ export interface StationSpec {
   inferenceOptions: readonly string[];
   /** Every station copy is exam-neutral by construction. */
   examNeutral: boolean;
+  /** Catalog-verbatim reagent name for the reagent column (five-column presets only). */
+  reagent?: string;
 }
 
 export interface SaltConclusionMenu {
@@ -78,8 +90,41 @@ export interface SaltAnalysisPreset {
     saltBottleLabel: string;
     solutionReadyLabel: string;
     stageRailLabels: readonly string[];
+    benchBadge?: string;
+    bottleRows?: { top: readonly string[]; bottom: readonly string[] };
   };
 }
+
+/** Generic neutral conclusion menu used by the three preset labs. */
+export interface RackConclusionMenuSpec {
+  id: string;
+  label: string;
+  /** All candidates + 'Not identified yet' in fixed order — never truth-marked. */
+  options: readonly string[];
+}
+
+/** Generic Watch How demo frame for the three preset labs (structurally extends SaltDemoFrame). */
+export interface RackDemoFrame {
+  id: string;
+  stationId: string;
+  /** Sample slot focused on the bench in this frame (when the lab has sample slots). */
+  sampleId?: string;
+  solutionReady: boolean;
+  loggedRows: readonly {
+    stationId: string;
+    sampleId?: string;
+    observation: string;
+    inference: string;
+  }[];
+  caption: string;
+}
+
+/** Any of the four lab presets served by the shared Test Tube Rack rig. */
+export type RackLabPreset =
+  | SaltAnalysisPreset
+  | OrganicGroupsPreset
+  | BiomoleculeTestsPreset
+  | UrineAnalysisPreset;
 
 /** The 15 stations in bench order: preliminary + 5 anion reagents + confirm + zero + I..VI + confirm. */
 const STATIONS_IN_ORDER: readonly SaltStationId[] = [
@@ -176,11 +221,21 @@ export const SALT_PRESET: SaltAnalysisPreset = {
   },
 };
 
-export const TEST_TUBE_RACK_PRESETS: Readonly<Record<TestTubeRackLabId, SaltAnalysisPreset>> = {
+export const TEST_TUBE_RACK_PRESETS: Readonly<Record<TestTubeRackLabId, RackLabPreset>> = {
   'che-04-salt-analysis': SALT_PRESET,
+  'che-05-organic-functional-groups': ORGANIC_PRESET,
+  'zoo-01-biomolecule-tests': BIO_PRESET,
+  'zoo-02-urine-analysis': URINE_PRESET,
 };
 
 /** Unknown lab ids fall back to SALT_PRESET and never crash. */
-export function getTestTubeRackPreset(labId: string): SaltAnalysisPreset {
+export function getTestTubeRackPreset(labId: 'che-04-salt-analysis'): SaltAnalysisPreset;
+export function getTestTubeRackPreset(
+  labId: 'che-05-organic-functional-groups',
+): OrganicGroupsPreset;
+export function getTestTubeRackPreset(labId: 'zoo-01-biomolecule-tests'): BiomoleculeTestsPreset;
+export function getTestTubeRackPreset(labId: 'zoo-02-urine-analysis'): UrineAnalysisPreset;
+export function getTestTubeRackPreset(labId: string): RackLabPreset;
+export function getTestTubeRackPreset(labId: string): RackLabPreset {
   return TEST_TUBE_RACK_PRESETS[labId as TestTubeRackLabId] ?? SALT_PRESET;
 }

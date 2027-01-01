@@ -1,19 +1,29 @@
 import { Award, CheckCircle2, CircleAlert } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
-import type { SaltReadinessItem, SaltVivaPrompt } from './engine';
-import type { SaltAnalysisPreset } from './saltAnalysisPresets';
+import type { SaltVivaPrompt } from './engine';
+import type {
+  RackConclusionMenuSpec,
+  RackLabPreset,
+  SaltFormulaInputCopy,
+} from './saltAnalysisPresets';
 
 export interface AnalysisFormProps {
-  preset: SaltAnalysisPreset;
+  preset: RackLabPreset;
   examMode: boolean;
   /** True while the Watch How autoplay owns the bench (all controls disabled). */
   disabled: boolean;
   activeStationId: string;
+  /** Sample slots for the active lab (single implicit slot for salt and urine). */
+  sampleSlots: readonly { id: string; label: string }[];
+  activeSampleId: string;
+  onSelectSample: (sampleId: string) => void;
   onSelectStation: (stationId: string) => void;
   /** Unlock state per station id — derived from the student's own recorded rows. */
   stationUnlocked: Readonly<Record<string, boolean>>;
+  /** Performed map keyed stationId:sampleId. */
   stationPerformed: Readonly<Record<string, boolean>>;
+  /** Logged map keyed station id (any sample). */
   stationLogged: Readonly<Record<string, boolean>>;
   /** Instrument output text for the active station, only when that station is performed. */
   activeOutcome: string | null;
@@ -27,16 +37,20 @@ export interface AnalysisFormProps {
   logFeedback: { tone: 'ok' | 'bad'; text: string } | null;
   onPerformActiveStation: () => void;
   solutionPrepared: boolean;
-  conclusionAnion: string | null;
-  conclusionCation: string | null;
-  onConclusionAnionChange: (value: string) => void;
-  onConclusionCationChange: (value: string) => void;
+  /** Fixed-order neutral conclusion menus (salt's two legacy menus included). */
+  conclusionMenus: readonly RackConclusionMenuSpec[];
+  conclusionValues: Readonly<Record<string, string | null>>;
+  onConclusionChange: (menuId: string, value: string) => void;
+  /** Salt-only charge-balanced formula input copy (null for the preset labs). */
+  formulaCopy: SaltFormulaInputCopy | null;
   formulaInput: string;
   onFormulaInputChange: (value: string) => void;
   vivaPrompt: SaltVivaPrompt;
   vivaSelectedIndex: number | null;
   onVivaSelect: (index: number) => void;
-  readiness: readonly SaltReadinessItem[];
+  vivaBadge: string;
+  vivaFootnote: string;
+  readiness: readonly { id: string; label: string; passed: boolean; detail: string }[];
   submitted: boolean;
   onSubmit: () => void;
   highlightSubmit: boolean;
@@ -56,6 +70,9 @@ export function AnalysisForm({
   examMode,
   disabled,
   activeStationId,
+  sampleSlots,
+  activeSampleId,
+  onSelectSample,
   onSelectStation,
   stationUnlocked,
   stationPerformed,
@@ -71,26 +88,28 @@ export function AnalysisForm({
   logFeedback,
   onPerformActiveStation,
   solutionPrepared,
-  conclusionAnion,
-  conclusionCation,
-  onConclusionAnionChange,
-  onConclusionCationChange,
+  conclusionMenus,
+  conclusionValues,
+  onConclusionChange,
+  formulaCopy,
   formulaInput,
   onFormulaInputChange,
   vivaPrompt,
   vivaSelectedIndex,
   onVivaSelect,
+  vivaBadge,
+  vivaFootnote,
   readiness,
   submitted,
   onSubmit,
   highlightSubmit,
 }: AnalysisFormProps) {
   const activeStation = preset.stations.find((station) => station.id === activeStationId) ?? preset.stations[0];
-  const activePerformed = Boolean(stationPerformed[activeStation.id]);
-  const activeLogged = Boolean(stationLogged[activeStation.id]);
+  const activeKey = activeStation.id + ':' + activeSampleId;
+  const activePerformed = Boolean(stationPerformed[activeKey]);
+  const activeLogged = rowAlreadyLogged;
   const activeUnlocked = Boolean(stationUnlocked[activeStation.id]);
-  const isPreliminary = activeStation.id === 'ttr-stn-preliminary';
-  const shortId = activeStation.id.replace('ttr-stn-', '');
+  const isSaltPreliminary = activeStation.id === 'ttr-stn-preliminary';
   const radiosDisabled = disabled || submitted || !activePerformed;
 
   return (
@@ -104,7 +123,7 @@ export function AnalysisForm({
               const unlocked = Boolean(stationUnlocked[station.id]);
               const logged = Boolean(stationLogged[station.id]);
               const active = station.id === activeStation.id;
-              const tabId = 'ttr-tab-' + station.id.replace('ttr-stn-', '');
+              const tabId = station.id.replace('-stn-', '-tab-');
               return (
                 <button
                   key={station.id}
@@ -150,7 +169,41 @@ export function AnalysisForm({
           </div>
           <p className="text-xs font-semibold leading-relaxed text-ink-2">{activeStation.hint}</p>
 
-          {isPreliminary ? (
+          {sampleSlots.length > 1 ? (
+            <div
+              data-ttr-sample-set="true"
+              data-ttr-seed-independent="true"
+              role="group"
+              aria-label="Sample for this test"
+              className="flex flex-wrap gap-1.5"
+            >
+              {sampleSlots.map((slot) => {
+                const active = slot.id === activeSampleId;
+                return (
+                  <button
+                    key={slot.id}
+                    id={slot.id}
+                    type="button"
+                    data-ttr-sample-chip="true"
+                    aria-pressed={active}
+                    aria-label={slot.label}
+                    disabled={disabled || submitted}
+                    onClick={() => onSelectSample(slot.id)}
+                    className={
+                      'inline-flex min-h-11 items-center rounded-full border-[2.5px] px-3 py-2 font-display text-xs font-semibold leading-none transition-[transform,box-shadow,background-color] duration-100 disabled:cursor-not-allowed ' +
+                      (active
+                        ? 'border-rim bg-mango text-[#1A1412] shadow-[0_3px_0_var(--shadow-ink)]'
+                        : 'border-rim bg-card text-ink hover:bg-elevated active:translate-y-[2px]')
+                    }
+                  >
+                    {slot.label}
+                  </button>
+                );
+              })}
+            </div>
+          ) : null}
+
+          {isSaltPreliminary ? (
             <div className="flex flex-wrap items-center gap-2">
               <Button
                 id="ttr-solution-btn"
@@ -169,7 +222,7 @@ export function AnalysisForm({
           ) : (
             <div className="flex flex-wrap items-center gap-2">
               <Button
-                id={'ttr-perform-' + shortId}
+                id={activeStation.id.replace('-stn-', '-perform-')}
                 variant={activePerformed ? 'secondary' : 'primary'}
                 size="md"
                 sfx={false}
@@ -279,74 +332,56 @@ export function AnalysisForm({
         </div>
       </section>
 
-      {/* Conclusion: neutral anion/cation menus + charge-balanced formula */}
+      {/* Conclusion: neutral fixed-order menus + salt-only formula input */}
       <section aria-label="Conclusion" className="comic-card-soft flex flex-col gap-3.5 p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="font-display text-base font-bold text-ink">Conclusion</h3>
-          <Badge tone="outline">Formula balances your selected ions</Badge>
+          {formulaCopy ? <Badge tone="outline">Formula balances your selected ions</Badge> : null}
         </div>
 
-        <fieldset
-          id="ttr-conclusion-anion"
-          data-ttr-option-set="true"
-          data-ttr-seed-independent="true"
-          aria-label="Anion in the salt"
-          className="flex flex-col gap-1.5"
-        >
-          <legend className="text-xs font-bold text-ink-2">{preset.conclusionAnion.label}</legend>
-          {preset.conclusionAnion.options.map((option) => (
-            <label key={option} className={ROW_CLASS}>
-              <input
-                type="radio"
-                name="ttr-conclusion-anion"
-                checked={conclusionAnion === option}
-                disabled={disabled || submitted}
-                onChange={() => onConclusionAnionChange(option)}
-                className={RADIO_CLASS}
-              />
-              <span>{option}</span>
-            </label>
-          ))}
-        </fieldset>
+        {conclusionMenus.map((menu) => (
+          <fieldset
+            key={menu.id}
+            id={menu.id}
+            data-ttr-option-set="true"
+            data-ttr-seed-independent="true"
+            aria-label={menu.label}
+            className="flex flex-col gap-1.5"
+          >
+            <legend className="text-xs font-bold text-ink-2">{menu.label}</legend>
+            {menu.options.map((option) => (
+              <label key={option} className={ROW_CLASS}>
+                <input
+                  type="radio"
+                  name={menu.id}
+                  checked={conclusionValues[menu.id] === option}
+                  disabled={disabled || submitted}
+                  onChange={() => onConclusionChange(menu.id, option)}
+                  className={RADIO_CLASS}
+                />
+                <span>{option}</span>
+              </label>
+            ))}
+          </fieldset>
+        ))}
 
-        <fieldset
-          id="ttr-conclusion-cation"
-          data-ttr-option-set="true"
-          data-ttr-seed-independent="true"
-          aria-label="Cation in the salt"
-          className="flex flex-col gap-1.5"
-        >
-          <legend className="text-xs font-bold text-ink-2">{preset.conclusionCation.label}</legend>
-          {preset.conclusionCation.options.map((option) => (
-            <label key={option} className={ROW_CLASS}>
-              <input
-                type="radio"
-                name="ttr-conclusion-cation"
-                checked={conclusionCation === option}
-                disabled={disabled || submitted}
-                onChange={() => onConclusionCationChange(option)}
-                className={RADIO_CLASS}
-              />
-              <span>{option}</span>
-            </label>
-          ))}
-        </fieldset>
-
-        <label htmlFor="ttr-conclusion-formula" className="flex flex-col gap-1">
-          <span className="text-xs font-bold text-ink-2">{preset.formulaInput.label}</span>
-          <input
-            id="ttr-conclusion-formula"
-            name="ttr-conclusion-formula"
-            type="text"
-            autoComplete="off"
-            aria-label={preset.formulaInput.ariaLabel}
-            value={formulaInput}
-            disabled={disabled || submitted}
-            onChange={(event) => onFormulaInputChange(event.target.value)}
-            placeholder={examMode ? preset.formulaInput.examPlaceholder : preset.formulaInput.placeholder}
-            className="mono-num min-h-11 rounded-btn border-2 border-rim bg-card px-3 text-sm font-bold text-ink"
-          />
-        </label>
+        {formulaCopy ? (
+          <label htmlFor="ttr-conclusion-formula" className="flex flex-col gap-1">
+            <span className="text-xs font-bold text-ink-2">{formulaCopy.label}</span>
+            <input
+              id="ttr-conclusion-formula"
+              name="ttr-conclusion-formula"
+              type="text"
+              autoComplete="off"
+              aria-label={formulaCopy.ariaLabel}
+              value={formulaInput}
+              disabled={disabled || submitted}
+              onChange={(event) => onFormulaInputChange(event.target.value)}
+              placeholder={examMode ? formulaCopy.examPlaceholder : formulaCopy.placeholder}
+              className="mono-num min-h-11 rounded-btn border-2 border-rim bg-card px-3 text-sm font-bold text-ink"
+            />
+          </label>
+        ) : null}
       </section>
 
       {/* Quick Viva (seeded neutral MCQ: options unmarked, no explanation pre-submit) + submit */}
@@ -360,7 +395,7 @@ export function AnalysisForm({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="font-display text-base font-bold text-ink">Quick Viva</h3>
             <Badge tone="neutral" mono>
-              2 verified marks
+              {vivaBadge}
             </Badge>
           </div>
           <p className="text-sm font-bold leading-snug text-ink">{vivaPrompt.question}</p>
@@ -383,10 +418,7 @@ export function AnalysisForm({
         </div>
 
         <div className="flex flex-col gap-2">
-          <p className="text-[11px] font-semibold leading-snug text-ink-2">
-            Verified surface: viva voce (2 marks). Qualitative performance is practice readiness
-            only — qualitative sub-marks stay pending official circular verification.
-          </p>
+          <p className="text-[11px] font-semibold leading-snug text-ink-2">{vivaFootnote}</p>
           <Button
             id="ttr-submit-btn"
             variant={highlightSubmit ? 'mango' : 'primary'}

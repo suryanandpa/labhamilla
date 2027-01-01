@@ -75,7 +75,7 @@ export const SECTION_LABELS: Readonly<Record<LabSection, { label: string; long: 
   B: { label: 'Section B', long: 'Section B, Second Year' },
   quantitative: { label: 'Quantitative', long: 'Quantitative, Volumetric analysis' },
   qualitative: { label: 'Qualitative', long: 'Qualitative, Salt analysis' },
-  organic: { label: 'Organic', long: 'Organic, Functional group analysis' },
+  organic: { label: 'Organic', long: 'Organic, Functional group tests — Record & viva linked' },
   microscopy: { label: 'Microscopy', long: 'Microscopy & slide study' },
   spotter: { label: 'Spotters', long: 'Timed spotters' },
   taxonomy: { label: 'Taxonomy', long: 'Taxonomy, Floral diagram & formula' },

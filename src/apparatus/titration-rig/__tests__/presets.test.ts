@@ -131,12 +131,16 @@ describe('1. Preset lookup', () => {
     expect(getTitrationPreset('che-99-unknown')).toBe(CHE_01_PRESET);
   });
 
-  it('keeps preset labIds inside the chemistry catalog app-titration-rig labs', () => {
+  it('keeps che-01 on the titration rig and che-02/che-03 on the Lab Table', () => {
     const rigLabs = catalog.labs
       .filter((lab) => lab.apparatusId === 'app-titration-rig')
       .map((lab) => lab.id);
-    for (const preset of ALL_PRESETS) {
-      expect(rigLabs).toContain(preset.labId);
+    const tableLabs = catalog.labs
+      .filter((lab) => lab.apparatusId === 'app-lab-table')
+      .map((lab) => lab.id);
+    expect(rigLabs).toContain(CHE_01_PRESET.labId);
+    for (const preset of [CHE_02_PRESET, CHE_03_PRESET]) {
+      expect(tableLabs).toContain(preset.labId);
     }
   });
 });
@@ -366,12 +370,12 @@ describe('7. Observation keys (catalog verified)', () => {
 /* -------------------------------------------------------------------------- */
 
 describe('8. Catalog + index flips (honest marks: null)', () => {
-  it('flips only che-02/che-03 to live with marks null and apparatus unchanged', () => {
+  it('flips only che-02/che-03 to live with marks null and apparatus on the Lab Table', () => {
     for (const id of ['che-02-acidimetry-titration', 'che-03-alkalimetry-titration']) {
       const lab = catalogLab(id);
       expect(lab.status).toBe('live');
       expect(lab.marks).toBeNull();
-      expect(lab.apparatusId).toBe('app-titration-rig');
+      expect(lab.apparatusId).toBe('app-lab-table');
       expect(lab.imperfectionsSupported).toEqual([
         'buretteOvershoot',
         'parallaxOffset',
@@ -379,6 +383,7 @@ describe('8. Catalog + index flips (honest marks: null)', () => {
       ]);
     }
     expect(catalogLab('che-01-kmno4-oxalic-titration').status).toBe('live');
+    expect(catalogLab('che-01-kmno4-oxalic-titration').apparatusId).toBe('app-titration-rig');
     expect(catalogLab('che-04-salt-analysis').status).toBe('live');
     expect(catalogLab('che-05-organic-functional-groups').status).toBe('live');
   });

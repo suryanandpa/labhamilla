@@ -8,12 +8,28 @@
  * honest bench state (a lit flame, hot vapour) animates.
  */
 import { memo } from 'react';
+import { MeniscusFill } from '../../MeniscusFill';
 import { APPARATUS_TOKENS as T } from '../../tokens';
 import type { LabObject } from '../objectModel';
 import type { ReactionGlyph } from '../reactionTables';
 
 const INK = T.ink;
 const OUTLINE = 3.2;
+const BURETTE_CAPACITY_ML = 50;
+const FLASK_CAPACITY_ML = 120;
+
+function clampNumber(value: number, min: number, max: number): number {
+  if (!Number.isFinite(value)) return min;
+  return Math.min(max, Math.max(min, value));
+}
+
+/** Burette reading in integer hundredths derived from the liquid level (0 empty .. 0.00 full reading). */
+export function buretteReadingHundredths(object: LabObject): number {
+  const contents = object.contents;
+  if (contents.kind !== 'solution') return 0;
+  const volume = clampNumber(contents.volumeMl, 0, BURETTE_CAPACITY_ML);
+  return Math.round((BURETTE_CAPACITY_ML - volume) * 100);
+}
 
 export interface TableObjectArtProps {
   object: LabObject;
@@ -221,6 +237,161 @@ function TubeHolder() {
   );
 }
 
+function BuretteArt(props: { object: LabObject }) {
+  const { object } = props;
+  const contents = object.contents;
+  const level =
+    contents.kind === 'solution'
+      ? clampNumber(contents.volumeMl / BURETTE_CAPACITY_ML, 0, 1)
+      : 0;
+  const tint = contents.kind === 'solution' ? contents.tintHex ?? T.glassTint : T.glassTint;
+  const meniscus = contents.kind === 'solution' ? contents.meniscus ?? 'lower' : 'lower';
+  const graduationTicks = Array.from({ length: 12 }, (_, index) => ({
+    y: 15 + index * 5,
+    major: index % 4 === 0,
+  }));
+  return (
+    <g>
+      {/* retort stand base + rod */}
+      <ellipse cx="30" cy="90" rx="26" ry="8" fill={INK} />
+      <rect x="8" y="82" width="44" height="11" rx="5" fill={T.metalSand} stroke={INK} strokeWidth={OUTLINE} />
+      <rect x="22" y="11" width="8" height="74" rx="3" fill={T.metalChampagne} stroke={INK} strokeWidth={2.6} />
+      <circle cx="26" cy="10" r="5" fill={T.accent} stroke={INK} strokeWidth={2.4} />
+      {/* clamp arms */}
+      <rect x="28" y="26" width="18" height="6" rx="3" fill={T.metalSand} stroke={INK} strokeWidth={2.2} />
+      <rect x="28" y="54" width="18" height="6" rx="3" fill={T.metalSand} stroke={INK} strokeWidth={2.2} />
+      {/* graduated glass column */}
+      <rect x="44" y="8" width="22" height="68" rx="6" fill={T.glassTint} stroke={INK} strokeWidth={OUTLINE} />
+      {contents.kind === 'solution' && level > 0 ? (
+        <MeniscusFill
+          x={47}
+          y={11}
+          width={16}
+          height={62}
+          level={level}
+          meniscus={meniscus}
+          curveDepth={4}
+          fillColor={tint}
+          surfaceColor={T.liquidPale}
+          bottomRadius={3}
+        />
+      ) : null}
+      <g stroke={INK} strokeWidth={1.6} strokeLinecap="round">
+        {graduationTicks.map((tick) => (
+          <line
+            key={'burette-grad-' + tick.y}
+            x1={58}
+            y1={tick.y}
+            x2={tick.major ? 64 : 61}
+            y2={tick.y}
+          />
+        ))}
+      </g>
+      <path d="M49 16 L49 58" stroke={T.glassShine} strokeWidth={2.6} strokeLinecap="round" />
+      {/* stopcock key + tip */}
+      <rect x="46" y="76" width="18" height="8" rx="3" fill={T.metalChampagne} stroke={INK} strokeWidth={2.4} />
+      <rect x="66" y="72" width="13" height="15" rx="4" fill={T.accentDeep} stroke={INK} strokeWidth={2.4} />
+      <circle cx="72.5" cy="79.5" r="2.4" fill={T.mango} />
+      <path d="M52 84 L58 84 L56 95 L54 95 Z" fill={T.glassTint} stroke={INK} strokeWidth={2.2} />
+    </g>
+  );
+}
+
+function ConicalFlaskArt(props: { object: LabObject }) {
+  const { object } = props;
+  const contents = object.contents;
+  const ratio =
+    contents.kind === 'solution'
+      ? clampNumber(contents.volumeMl / FLASK_CAPACITY_ML, 0, 1)
+      : 0;
+  const tint = contents.kind === 'solution' ? contents.tintHex ?? T.liquidPale : T.liquidPale;
+  const neckLeft = 43;
+  const neckRight = 57;
+  const neckBottom = 38;
+  const baseY = 82;
+  const baseLeft = 23;
+  const baseRight = 77;
+  const surfaceY = baseY - ratio * (baseY - neckBottom);
+  const widthAt = (y: number) => {
+    const t = clampNumber((y - neckBottom) / (baseY - neckBottom), 0, 1);
+    return {
+      left: neckLeft + (baseLeft - neckLeft) * t,
+      right: neckRight + (baseRight - neckRight) * t,
+    };
+  };
+  const surface = widthAt(surfaceY);
+  return (
+    <g>
+      {/* white tile plate baked under the flask */}
+      <rect x="12" y="83" width="76" height="10" rx="3" fill={T.card} stroke={INK} strokeWidth={2.4} />
+      <line x1="20" y1="88" x2="44" y2="88" stroke={T.sand} strokeWidth="2" strokeLinecap="round" />
+      {/* conical glass body */}
+      <path
+        d="M43 38 L23 78 Q21 82 27 82 L73 82 Q79 82 77 78 L57 38 Z"
+        fill={T.card}
+        stroke={INK}
+        strokeWidth={OUTLINE}
+        strokeLinejoin="round"
+      />
+      {contents.kind === 'solution' && ratio > 0 ? (
+        <g>
+          <path
+            d={
+              'M ' +
+              surface.left.toFixed(2) +
+              ' ' +
+              surfaceY.toFixed(2) +
+              ' L 27 80 L 73 80 L ' +
+              surface.right.toFixed(2) +
+              ' ' +
+              surfaceY.toFixed(2) +
+              ' Z'
+            }
+            fill={tint}
+          />
+          <line x1={surface.left + 1} y1={surfaceY} x2={surface.right - 1} y2={surfaceY} stroke={T.glassEdge} strokeWidth={2} strokeLinecap="round" />
+        </g>
+      ) : null}
+      {/* neck + lip */}
+      <rect x="43" y="18" width="14" height="24" fill={T.card} stroke={INK} strokeWidth={OUTLINE} />
+      <rect x="38" y="14" width="24" height="8" rx="4" fill={T.card} stroke={INK} strokeWidth={2.6} />
+      <path d="M36 66 L48 50" stroke={T.glassShine} strokeWidth={3} strokeLinecap="round" />
+      <path d="M33 74 L37 69" stroke={T.glassEdge} strokeWidth={2} strokeLinecap="round" />
+      {object.hot ? (
+        <g stroke={T.accent} strokeWidth={2.4} strokeLinecap="round" fill="none" opacity={0.9}>
+          <path d="M46 8 Q50 0 46 -6" />
+          <path d="M56 8 Q60 0 56 -6" />
+        </g>
+      ) : null}
+    </g>
+  );
+}
+
+function PipetteArt(props: { object: LabObject }) {
+  const { object } = props;
+  const contents = object.contents;
+  const filled = contents.kind === 'solution' && contents.volumeMl > 0;
+  const tint = contents.kind === 'solution' ? contents.tintHex ?? T.glassTint : T.glassTint;
+  return (
+    <g>
+      <path d="M46 72 L54 72 L52 94 L48 94 Z" fill={T.glassTint} stroke={INK} strokeWidth={2.6} strokeLinejoin="round" />
+      <rect x="45" y="8" width="10" height="66" rx="4" fill={T.glassTint} stroke={INK} strokeWidth={2.6} />
+      <ellipse cx="50" cy="40" rx="13" ry="16" fill={T.glassTint} stroke={INK} strokeWidth={2.6} />
+      {filled ? (
+        <g>
+          <rect x="48" y="56" width="4" height="16" fill={tint} />
+          <ellipse cx="50" cy="40" rx="9" ry="12" fill={tint} />
+          <path d="M47 68 L53 68 L51.5 88 L48.5 88 Z" fill={tint} opacity={0.85} />
+        </g>
+      ) : null}
+      <rect x="42" y="3" width="16" height="6" rx="3" fill={T.metalShade} stroke={INK} strokeWidth={2.2} />
+      <line x1="45" y1="62" x2="55" y2="62" stroke={INK} strokeWidth="1.6" strokeLinecap="round" />
+      <line x1="45" y1="66" x2="55" y2="66" stroke={INK} strokeWidth="1.6" strokeLinecap="round" />
+      <path d="M47 16 L47 26" stroke={T.glassShine} strokeWidth="2.4" strokeLinecap="round" />
+    </g>
+  );
+}
+
 /**
  * Memoised object art. Props are the object identity plus its layout cell, so a pointer
  * frame that only moves the carry chip never re-renders the whole bench.
@@ -266,6 +437,15 @@ export const TableObjectArt = memo(function TableObjectArt(props: TableObjectArt
     case 'tube-rack':
       art = <TubeHolder />;
       break;
+    case 'burette':
+      art = <BuretteArt object={object} />;
+      break;
+    case 'conical-flask':
+      art = <ConicalFlaskArt object={object} />;
+      break;
+    case 'pipette':
+      art = <PipetteArt object={object} />;
+      break;
   }
 
   return (
@@ -286,6 +466,124 @@ export const TableObjectArt = memo(function TableObjectArt(props: TableObjectArt
           stroke={T.mango}
           strokeWidth={5}
         />
+      ) : null}
+    </g>
+  );
+});
+
+/**
+ * Magnified meniscus gauge for a graduated column (100 x 100 local box). The liquid surface
+ * sits at the centre; graduations every 0.05 mL and numerals every 0.10 mL stay inside a
+ * +/-0.32 mL window around the reading. In Exam Test only the scale and its tick numerals
+ * render (`showReadout` false): no readout chip, no colour word, no meniscus name.
+ */
+export const BuretteGauge = memo(function BuretteGauge({
+  object,
+  showReadout,
+}: {
+  object: LabObject;
+  showReadout: boolean;
+}) {
+  const contents = object.contents;
+  const reading = buretteReadingHundredths(object);
+  const tint = contents.kind === 'solution' ? contents.tintHex ?? T.glassTint : T.glassTint;
+  const meniscus = contents.kind === 'solution' ? contents.meniscus ?? 'lower' : 'lower';
+  const colX = 26;
+  const colW = 40;
+  const colTop = 8;
+  const colBottom = 92;
+  const surfaceY = 50;
+  const pxPerHundredth = 84 / 64;
+  const ticks: Array<{ hundredths: number; y: number; major: boolean; label: string | null }> = [];
+  const first = Math.max(0, Math.ceil((reading - 32) / 5) * 5);
+  const last = Math.min(5000, Math.floor((reading + 32) / 5) * 5);
+  for (let hundredths = first; hundredths <= last; hundredths += 5) {
+    ticks.push({
+      hundredths,
+      y: surfaceY + (hundredths - reading) * pxPerHundredth,
+      major: hundredths % 10 === 0,
+      label: hundredths % 10 === 0 ? (hundredths / 100).toFixed(1) : null,
+    });
+  }
+  return (
+    <g data-burette-gauge="true">
+      <rect x={colX} y={colTop} width={colW} height={colBottom - colTop} rx="5" fill={T.elevated} />
+      <MeniscusFill
+        x={colX + 3}
+        y={surfaceY}
+        width={colW - 6}
+        height={colBottom - surfaceY - 3}
+        level={1}
+        meniscus={meniscus}
+        curveDepth={6}
+        fillColor={tint}
+        surfaceColor={T.liquidPale}
+        bottomRadius={2}
+      />
+      <line x1={colX} y1={colTop - 1} x2={colX} y2={colBottom + 1} stroke={INK} strokeWidth={3} strokeLinecap="round" />
+      <line x1={colX + colW} y1={colTop - 1} x2={colX + colW} y2={colBottom + 1} stroke={INK} strokeWidth={3} strokeLinecap="round" />
+      <rect x={colX} y={colTop} width={colW} height={colBottom - colTop} rx="5" fill="none" stroke={INK} strokeWidth={3} />
+      {ticks.map((tick) => (
+        <line
+          key={'gauge-tick-' + tick.hundredths}
+          x1={colX + colW}
+          y1={tick.y}
+          x2={colX + colW + (tick.major ? 12 : 6)}
+          y2={tick.y}
+          stroke={INK}
+          strokeWidth={tick.major ? 1.6 : 1}
+          strokeLinecap="round"
+        />
+      ))}
+      {ticks.map((tick) =>
+        tick.label !== null ? (
+          <text
+            key={'gauge-label-' + tick.hundredths}
+            x={colX + colW + 14}
+            y={tick.y + 1.6}
+            textAnchor="start"
+            fill={INK}
+            fontSize="4.6"
+            fontWeight="700"
+            style={{ fontFamily: T.tickFont, fontVariantNumeric: 'tabular-nums' }}
+          >
+            {tick.label}
+          </text>
+        ) : null,
+      )}
+      <path
+        d={
+          'M ' +
+          (colX - 3) +
+          ' ' +
+          (surfaceY - 4) +
+          ' l -3 4 l 3 4 M ' +
+          (colX - 3) +
+          ' ' +
+          (surfaceY + 4) +
+          ' l -3 -4 l 3 -4'
+        }
+        fill="none"
+        stroke={T.accentDeep}
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      {showReadout ? (
+        <g data-gauge-readout="true">
+          <rect x="17" y="1.5" width="66" height="13" rx="5" fill={T.cream} stroke={INK} strokeWidth="1.6" />
+          <text
+            x="50"
+            y="10.6"
+            textAnchor="middle"
+            fill={INK}
+            fontSize="6.6"
+            fontWeight="700"
+            style={{ fontFamily: T.tickFont, fontVariantNumeric: 'tabular-nums' }}
+          >
+            {(reading / 100).toFixed(2) + ' mL'}
+          </text>
+        </g>
       ) : null}
     </g>
   );

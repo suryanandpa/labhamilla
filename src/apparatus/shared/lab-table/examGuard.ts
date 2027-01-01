@@ -6,6 +6,7 @@
  * source of truth instead of scattered `mode === 'exam'` checks.
  */
 import type { ExamMode } from '@/types';
+import type { LabObjectKind } from './objectModel';
 
 /** Outcomes render ONLY after the student's own action in Exam Test; always in Guided/Watch. */
 export function outcomeVisible(mode: ExamMode, actionTaken: boolean): boolean {
@@ -21,6 +22,16 @@ export function hintSurfaceVisible(mode: ExamMode): boolean {
 /** The reveal card is post-submit in every mode. */
 export function revealVisible(submitted: boolean): boolean {
   return submitted;
+}
+
+/**
+ * Graduated-instrument kinds whose magnifier stays usable in Exam Test: the optical scale is
+ * the instrument's own face (tick numerals only, never an auto-computed readout).
+ */
+export const OPTICAL_LOUPE_KINDS: readonly LabObjectKind[] = ['burette'];
+
+export function opticalLoupeKind(kind: LabObjectKind): boolean {
+  return OPTICAL_LOUPE_KINDS.includes(kind);
 }
 
 /** Attributes that must never be emitted anywhere in the kernel or its rigs. */

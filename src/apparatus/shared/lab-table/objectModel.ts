@@ -18,10 +18,16 @@ export type LabObjectKind =
   | 'wire-gauze'
   | 'glass-rod'
   | 'dropper'
-  | 'watch-glass';
+  | 'watch-glass'
+  | 'burette'
+  | 'conical-flask'
+  | 'pipette';
 
 /** Lab-defined reagent identifier (the kernel never inspects its meaning). */
 export type ReagentId = string;
+
+/** Meniscus curve direction for a liquid surface (generic glassware reading). */
+export type MeniscusDirection = 'upper' | 'lower';
 
 export type LabContents =
   | { kind: 'empty' }
@@ -31,6 +37,7 @@ export type LabContents =
       ofSalt?: boolean;
       tintHex?: string;
       volumeMl: number;
+      meniscus?: MeniscusDirection;
     }
   | { kind: 'powder'; material: string; scoops: number };
 
@@ -72,6 +79,9 @@ export const LAB_OBJECT_KINDS: readonly LabObjectKind[] = [
   'glass-rod',
   'dropper',
   'watch-glass',
+  'burette',
+  'conical-flask',
+  'pipette',
 ] as const;
 
 export const EMPTY_CONTENTS: LabContents = { kind: 'empty' };
@@ -87,7 +97,7 @@ function finiteOr(value: number, fallback: number): number {
 }
 
 function clampVolume(value: number): number {
-  return Math.max(0, Math.min(MAX_VESSEL_VOLUME_ML, Math.round(finiteOr(value, 0))));
+  return Math.max(0, Math.min(MAX_VESSEL_VOLUME_ML, Math.round(finiteOr(value, 0) * 100) / 100));
 }
 
 function clampScoops(value: number): number {
@@ -115,6 +125,9 @@ export function normaliseContents(contents: LabContents | null | undefined): Lab
         ? { tintHex: contents.tintHex }
         : {}),
       volumeMl: clampVolume(contents.volumeMl),
+      ...(contents.meniscus === 'upper' || contents.meniscus === 'lower'
+        ? { meniscus: contents.meniscus }
+        : {}),
     };
   }
   if (contents.kind === 'powder') {
@@ -214,11 +227,16 @@ export function isScoopable(obj: LabObject): boolean {
 }
 
 export function isVessel(obj: LabObject): boolean {
-  return obj.kind === 'test-tube' || obj.kind === 'beaker' || obj.kind === 'watch-glass';
+  return (
+    obj.kind === 'test-tube' ||
+    obj.kind === 'beaker' ||
+    obj.kind === 'watch-glass' ||
+    obj.kind === 'conical-flask'
+  );
 }
 
 export function isHeatable(obj: LabObject): boolean {
-  return obj.kind === 'test-tube' || obj.kind === 'beaker';
+  return obj.kind === 'test-tube' || obj.kind === 'beaker' || obj.kind === 'conical-flask';
 }
 
 export function isStirrer(obj: LabObject): boolean {

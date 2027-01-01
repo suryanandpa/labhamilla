@@ -13,6 +13,7 @@ import {
   addReagent,
   EMPTY_CONTENTS,
   isEmpty,
+  isHeatable,
   isLitBurner,
   isPourable,
   isScoopable,
@@ -153,13 +154,16 @@ export function resolvePairVerb(actor: LabObject, target: LabObject | null): Tab
     return actor.capped ? 'cap' : null;
   }
   if (isPourable(actor) && isVessel(target)) return 'pour';
+  if (isPourable(actor) && target.kind === 'burette') return 'pour';
   if (isScoopable(actor) && isVessel(target)) return 'scoop';
-  if (isLitBurner(actor) && (target.kind === 'test-tube' || target.kind === 'beaker')) return 'heat';
+  if (isLitBurner(actor) && isHeatable(target)) return 'heat';
   if (isStirrer(actor)) {
     if (isPourable(target)) return 'dip';
     if (isVessel(target)) return 'stir';
     return null;
   }
+  if (actor.kind === 'pipette' && isPourable(target)) return 'dip';
+  if (actor.kind === 'pipette' && isVessel(target)) return 'pour';
   return null;
 }
 
@@ -178,18 +182,21 @@ export function singleTargetVerbs(obj: LabObject | null | undefined): TableVerbI
 export const IDLE_PROMPT_TEXT = 'Tap anything on the bench to pick it up';
 
 const CARRY_GUIDANCE: Readonly<Record<LabObjectKind, string>> = {
-  'reagent-bottle': 'Tap a test tube or beaker to pour it.',
-  'wash-bottle': 'Tap a test tube or beaker to pour it.',
+  'reagent-bottle': 'Tap a vessel on the bench to pour it.',
+  'wash-bottle': 'Tap a vessel on the bench to pour it.',
   'salt-container': 'Tap a test tube to scoop a pinch into it.',
   'test-tube': 'Tap a bottle, the burner or the rod to use it — or put it back.',
   'beaker': 'Tap a bottle, the burner or the rod to use it — or put it back.',
   'watch-glass': 'Tap a bottle, the burner or the rod to use it — or put it back.',
-  'burner': 'Tap a test tube or beaker to heat it.',
+  'burner': 'Tap a vessel on the bench to heat it.',
   'glass-rod': 'Tap a bottle to dip it, or a tube to stir it.',
   'dropper': 'Tap another object to use it — or put it back.',
   'tube-rack': 'Tap another object to use it — or put it back.',
   'tube-holder': 'Tap another object to use it — or put it back.',
   'wire-gauze': 'Tap another object to use it — or put it back.',
+  'burette': 'The burette is clamped — use the stopcock pad to run it.',
+  'conical-flask': 'The flask sits on the tile — swirl or log a trial from the bench.',
+  'pipette': 'Tap the given solution bottle to fill it, or the flask to deliver.',
 };
 
 /** Held-object guidance: one neutral line per object kind (never identity, never chemistry). */

@@ -5,7 +5,7 @@ import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { PunchText } from '@/components/mascot/CoachBar';
 import { useCoachEngine } from '@/components/mascot/useCoachEngine';
-import type { ApparatusContract, ObservationRecord } from '@/types';
+import type { ApparatusContract, ExamMode, ObservationRecord } from '@/types';
 import type { RubricBreakdown } from '@/types/rubric';
 import { checkMeasurement } from '@/utils/unitChecker';
 import { playSfx } from '@/utils/sfx';
@@ -15,7 +15,7 @@ import { PreGateCard } from './PreGateCard';
 import { TitrationSvg } from './TitrationSvg';
 import { deriveBenchStage, nextSetupAction, type BenchStage } from './benchStage';
 import { coachStepsFor, demoFramesFor } from './titrationCoachSteps';
-import { getTitrationPreset } from './titrationPresets';
+import { getTitrationPreset, type TitrationPreset } from './titrationPresets';
 import {
   BURETTE_CAPACITY_HUNDREDTHS,
   COLD_MAX_C,
@@ -48,6 +48,39 @@ import {
   type TitrationSpec,
   type TitrationVivaPrompt,
 } from './engine';
+
+/** True when a staged viva prompt restates the seeded exam truth at the token's own precision. */
+export function stagedVivaLeaksTruth(prompt: TitrationVivaPrompt, spec: TitrationSpec): boolean {
+  const text = prompt.question + ' ' + prompt.options.join(' ') + ' ' + prompt.explanation;
+  const re = /(\d+(?:\.\d+)?)\s*(N\b|mL\b|g\/L|g L⁻¹)/g;
+  for (let match = re.exec(text); match !== null; match = re.exec(text)) {
+    const token = match[1];
+    const unit = match[2];
+    const decimals = (token.split('.')[1] ?? '').length;
+    if (unit === 'N' && spec.n2True.toFixed(decimals) === token) return true;
+    if (unit === 'mL' && (spec.vTrueHundredths / 100).toFixed(decimals) === token) return true;
+    if ((unit === 'g/L' || unit === 'g L⁻¹') && spec.massPerLitreTrue.toFixed(decimals) === token) return true;
+  }
+  return false;
+}
+
+/** Frozen pick, then (Exam Test only) a deterministic cyclic skip of any prompt that leaks the seeded truth. */
+export function pickStagedTitrationViva(
+  seed: number,
+  mode: ExamMode,
+  preset: TitrationPreset,
+  spec: TitrationSpec,
+): TitrationVivaPrompt {
+  const first = pickTitrationViva(seed, mode, preset);
+  if (mode !== 'exam') return first; // Guided Practice / Watch How untouched (bank[3] worked example)
+  const bank = preset.vivaBank;
+  const start = Math.max(0, bank.findIndex((prompt) => prompt.id === first.id));
+  for (let step = 0; step < bank.length; step += 1) {
+    const candidate = bank[(start + step) % bank.length];
+    if (!stagedVivaLeaksTruth(candidate, spec)) return candidate;
+  }
+  return first;
+}
 
 type Feedback = { tone: 'ok' | 'bad'; text: string } | null;
 
@@ -119,7 +152,10 @@ function TitrationRigInner({
   const demoFrames = useMemo(() => demoFramesFor(preset), [preset]);
 
   const spec = useMemo(() => generateTitrationSpec(seed, mode, preset), [seed, mode, preset]);
-  const vivaPrompt = useMemo(() => pickTitrationViva(seed, mode, preset), [seed, mode, preset]);
+  const vivaPrompt = useMemo(
+    () => pickStagedTitrationViva(seed, mode, preset, spec),
+    [seed, mode, preset, spec],
+  );
 
   const coach = useCoachEngine({
     steps: coachSteps,

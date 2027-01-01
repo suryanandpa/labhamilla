@@ -28,6 +28,8 @@ import { formatAttemptId } from '@/utils/seededRandom';
 import { playSfx } from '@/utils/sfx';
 import { SaltLogPanel } from './SaltLogPanel';
 import { SALT_TABLE_COACH_STEPS, SALT_TABLE_QUIPS } from './saltTableCoachSteps';
+import TitrationLabTable from './TitrationLabTable';
+import { isTitrationTableLab } from './titrationTableLab';
 import {
   SALT_TABLE_ANION_MENU_ID,
   SALT_TABLE_CATION_MENU_ID,
@@ -599,6 +601,7 @@ function LabTableInner(props: ApparatusContract) {
 
 /** Keyed wrapper so mode / seed / New Attempt resets every piece of state atomically. */
 export default function LabTable(props: ApparatusContract) {
+  if (isTitrationTableLab(props.labId)) return <TitrationLabTable {...props} />;
   return (
     <LabTableInner
       key={props.labId + ':' + props.mode + ':' + props.seed + ':' + props.resetSignal}

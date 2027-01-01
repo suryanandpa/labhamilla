@@ -1,4 +1,7 @@
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
+import { isBlueDominantHex } from '../tokens';
 import {
   EMPTY_CONTENTS,
   LAB_OBJECT_KINDS,
@@ -8,10 +11,14 @@ import {
   createLabObject,
   createTableObjectSet,
   isEmpty,
+  isHeatable,
+  isVessel,
+  normaliseContents,
   objectById,
   reagentIdOf,
   updateObject,
   withContents,
+  type LabContents,
   type LabObject,
   type TableObjectSet,
 } from '../lab-table/objectModel';
@@ -47,11 +54,14 @@ import {
 } from '../lab-table/eventLog';
 import {
   LAB_TABLE_FORBIDDEN_ATTRS,
+  OPTICAL_LOUPE_KINDS,
   hintSurfaceVisible,
   listLabTableGuardSweep,
+  opticalLoupeKind,
   outcomeVisible,
   revealVisible,
 } from '../lab-table/examGuard';
+import { BuretteGauge, buretteReadingHundredths } from '../lab-table/scene/TableObjectArt';
 import {
   BEAT_FRAME_MS,
   CLOSE_UP_EASE_CURVE,
@@ -192,8 +202,8 @@ function buildIncremental(seed: number, steps: number): TableObjectSet {
 describe('1. Lab-table object model', () => {
   it('creates objects with finite, serialisable values and a closed kind union', () => {
     const set = baseSet();
-    expect(LAB_OBJECT_KINDS).toHaveLength(12);
-    expect(new Set(LAB_OBJECT_KINDS).size).toBe(12);
+    expect(LAB_OBJECT_KINDS).toHaveLength(15);
+    expect(new Set(LAB_OBJECT_KINDS).size).toBe(15);
     for (const obj of set.objects) {
       expect(LAB_OBJECT_KINDS).toContain(obj.kind);
       expect(JSON.parse(JSON.stringify(obj))).toEqual(obj);
@@ -1012,6 +1022,210 @@ describe('7. Held-item tray, idle prompt and guard-sweep coherence', () => {
     );
     expect(roundTripped.focus).toEqual(focus);
     expect(roundTripped.timeline).toEqual(closeUpTimeline('pour', false));
+  });
+});
+
+/* ================================ group 8 ================================= */
+
+function buretteWith(
+  volumeMl: number,
+  meniscus: 'upper' | 'lower',
+  tintHex = '#F7ECD4',
+): LabObject {
+  return createLabObject({
+    id: 'burette',
+    kind: 'burette',
+    label: 'Burette',
+    slotId: 'bench-burette',
+    contents: { kind: 'solution', reagents: ['titrant'], volumeMl, tintHex, meniscus },
+  });
+}
+
+describe('8. Glassware kinds, gauge and optical loupe seam', () => {
+  it('adds the three glassware kinds with unique ids and neutral guidance lines', () => {
+    expect(LAB_OBJECT_KINDS).toHaveLength(15);
+    expect(new Set(LAB_OBJECT_KINDS).size).toBe(15);
+    for (const kind of ['burette', 'conical-flask', 'pipette'] as const) {
+      expect(LAB_OBJECT_KINDS).toContain(kind);
+      const line = carryGuidanceFor(kind);
+      expect(typeof line).toBe('string');
+      expect(line.length).toBeLessThanOrEqual(90);
+      expect(line.endsWith('.')).toBe(true);
+      expect(/^[\x20-\x7E\u2014]+$/.test(line)).toBe(true);
+      expect(CHEMISTRY_WORDS.test(line)).toBe(false);
+    }
+  });
+
+  it('keeps hundredth-mL precision and an optional meniscus direction through normaliseContents', () => {
+    const precise = normaliseContents({
+      kind: 'solution',
+      reagents: ['titrant'],
+      volumeMl: 33.95,
+      meniscus: 'lower',
+    });
+    expect(precise.kind).toBe('solution');
+    if (precise.kind !== 'solution') return;
+    expect(precise.volumeMl).toBe(33.95);
+    expect(precise.meniscus).toBe('lower');
+    expect(JSON.parse(JSON.stringify(precise))).toEqual(precise);
+
+    const clamped = normaliseContents({ kind: 'solution', reagents: [], volumeMl: 120.13 });
+    if (clamped.kind === 'solution') expect(clamped.volumeMl).toBe(120);
+    const nan = normaliseContents({ kind: 'solution', reagents: [], volumeMl: Number.NaN });
+    if (nan.kind === 'solution') expect(nan.volumeMl).toBe(0);
+    const integer = normaliseContents({ kind: 'solution', reagents: [], volumeMl: 40 });
+    if (integer.kind === 'solution') expect(integer.volumeMl).toBe(40);
+
+    const upper = normaliseContents({
+      kind: 'solution',
+      reagents: [],
+      volumeMl: 10,
+      meniscus: 'upper',
+    });
+    if (upper.kind === 'solution') expect(upper.meniscus).toBe('upper');
+
+    const invalid = normaliseContents({
+      kind: 'solution',
+      reagents: [],
+      volumeMl: 10,
+      meniscus: 'sideways' as unknown as 'lower',
+    });
+    expect('meniscus' in invalid).toBe(false);
+    const plain = normaliseContents({ kind: 'solution', reagents: [], volumeMl: 10 });
+    expect('meniscus' in plain).toBe(false);
+  });
+
+  it('resolves the glassware pair verbs without changing any salt pair', () => {
+    const make = (kind: LabObject['kind'], id: string, lit = false) =>
+      createLabObject({ id, kind, label: id, slotId: 's', lit });
+    const bottle = make('reagent-bottle', 'bottle');
+    const wash = make('wash-bottle', 'wash');
+    const salt = make('salt-container', 'salt');
+    const tube = make('test-tube', 'tube');
+    const beaker = make('beaker', 'beaker');
+    const burner = make('burner', 'burner', true);
+    const rod = make('glass-rod', 'rod');
+    const burette = make('burette', 'burette');
+    const flask = make('conical-flask', 'flask');
+    const pipette = make('pipette', 'pipette');
+
+    expect(resolvePairVerb(bottle, burette)).toBe('pour');
+    expect(resolvePairVerb(bottle, flask)).toBe('pour');
+    expect(resolvePairVerb(wash, burette)).toBe('pour');
+    expect(resolvePairVerb(pipette, bottle)).toBe('dip');
+    expect(resolvePairVerb(pipette, flask)).toBe('pour');
+    expect(resolvePairVerb(burner, flask)).toBe('heat');
+
+    /* Salt pairs stay exactly as shipped. */
+    expect(resolvePairVerb(bottle, tube)).toBe('pour');
+    expect(resolvePairVerb(wash, beaker)).toBe('pour');
+    expect(resolvePairVerb(salt, tube)).toBe('scoop');
+    expect(resolvePairVerb(burner, tube)).toBe('heat');
+    expect(resolvePairVerb(rod, bottle)).toBe('dip');
+    expect(resolvePairVerb(rod, tube)).toBe('stir');
+    expect(resolvePairVerb(burner, bottle)).toBeNull();
+    expect(resolvePairVerb(tube, beaker)).toBeNull();
+
+    expect(isVessel(flask)).toBe(true);
+    expect(isVessel(burette)).toBe(false);
+    expect(isVessel(pipette)).toBe(false);
+    expect(isHeatable(flask)).toBe(true);
+    expect(isHeatable(burette)).toBe(false);
+  });
+
+  it('keeps the optical loupe seam scoped to the graduated instrument', () => {
+    expect(OPTICAL_LOUPE_KINDS).toEqual(['burette']);
+    for (const kind of LAB_OBJECT_KINDS) {
+      expect(opticalLoupeKind(kind), kind).toBe(kind === 'burette');
+    }
+    expect(listLabTableGuardSweep()).toEqual([
+      '#lt-scene',
+      '#lt-tray',
+      '#lt-tray-label',
+      '#lt-tray-putback',
+      '#lt-tray-hint',
+      '#lt-idle-prompt',
+      '#lt-outcome-caption',
+      '#lt-quip',
+      '#lt-loupe',
+      '#lt-stage-rail',
+      '#lt-shelf-legend',
+      '#lt-verb-toolbar',
+      '#lt-log-panel',
+      '#lt-log-btn',
+      '#lt-readiness',
+      '#lt-reveal-card',
+      '#lt-submit-btn',
+      '[data-lt-option-set]',
+      '[data-lt-scene]',
+      ...LAB_TABLE_FORBIDDEN_ATTRS,
+    ]);
+  });
+
+  it('renders the meniscus gauge under SSR with tick numerals only when the readout is hidden', () => {
+    const lower = buretteWith(34, 'lower');
+    const upper = buretteWith(34, 'upper');
+    expect(buretteReadingHundredths(lower)).toBe(1600);
+    expect(buretteReadingHundredths(createLabObject({ id: 'e', kind: 'burette', label: 'B', slotId: 's' }))).toBe(0);
+
+    const withReadout = renderToStaticMarkup(
+      createElement(BuretteGauge, { object: lower, showReadout: true }),
+    );
+    expect(withReadout).toContain('16.00 mL');
+
+    const optical = renderToStaticMarkup(
+      createElement(BuretteGauge, { object: lower, showReadout: false }),
+    );
+    expect(optical.includes('mL')).toBe(false);
+    expect(optical.includes('16.00')).toBe(false);
+    expect(optical).toMatch(/<text[^>]*>16\.0<\/text>/);
+
+    const upperOptical = renderToStaticMarkup(
+      createElement(BuretteGauge, { object: upper, showReadout: false }),
+    );
+    expect(upperOptical).not.toBe(optical);
+    const pathsOf = (markup: string) => markup.match(/ d="[^"]*"/g) ?? [];
+    expect(pathsOf(upperOptical)).not.toEqual(pathsOf(optical));
+
+    const empty = renderToStaticMarkup(
+      createElement(BuretteGauge, {
+        object: createLabObject({ id: 'e', kind: 'burette', label: 'B', slotId: 's' }),
+        showReadout: true,
+      }),
+    );
+    expect(empty).toContain('0.00 mL');
+
+    for (const markup of [withReadout, optical, upperOptical, empty]) {
+      const hexes = markup.match(/#[0-9a-fA-F]{6}\b/g) ?? [];
+      for (const hex of hexes) expect(isBlueDominantHex(hex), hex).toBe(false);
+    }
+  });
+
+  it('keeps the kernel additions free of chemistry words, unseeded randomness, URLs and governance refs', () => {
+    const privateGovernanceRe = new RegExp('\\b(?:' + 'DEC' + '-\\d+|' + 'TASK' + '-\\d+|' + 'com' + 'ms' + '\\/)');
+    const privateFilesRe = new RegExp('AGEN' + 'TS\\.md|opencode\\.json' + 'c|\\.open' + 'code|scri' + 'pts\\/');
+    const names = [
+      'objectModel.ts',
+      'verbs.ts',
+      'examGuard.ts',
+      'index.ts',
+      'scene/TableObjectArt.tsx',
+      'scene/LabTableScene.tsx',
+    ];
+    const files = Object.entries(RAW_SOURCE);
+    for (const suffix of names) {
+      const entry = files.find(([path]) => path.endsWith(suffix));
+      expect(entry, suffix).toBeDefined();
+      if (!entry) continue;
+      const content = entry[1];
+      expect(CHEMISTRY_WORDS.test(content), suffix).toBe(false);
+      expect(content.includes(UNSEEDED_RANDOM), suffix).toBe(false);
+      expect(/https?:\/\//.test(content), suffix).toBe(false);
+      expect(privateGovernanceRe.test(content), suffix).toBe(false);
+      expect(privateFilesRe.test(content), suffix).toBe(false);
+    }
+    const meniscus: LabContents = { kind: 'solution', reagents: [], volumeMl: 1, meniscus: 'upper' };
+    expect(meniscus.kind).toBe('solution');
   });
 });
 

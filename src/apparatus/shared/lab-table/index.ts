@@ -14,6 +14,7 @@ export { LabTableScene, type LabTableSceneProps } from './scene/LabTableScene';
 export {
   TableObjectArt,
   OutcomeGlyph,
+  BuretteGauge,
   type TableObjectArtProps,
   type OutcomeGlyphProps,
 } from './scene/TableObjectArt';

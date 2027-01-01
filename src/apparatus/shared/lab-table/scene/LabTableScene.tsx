@@ -23,7 +23,7 @@ import {
   singleTargetVerbs,
   type TableVerbId,
 } from '../verbs';
-import { hintSurfaceVisible, outcomeVisible } from '../examGuard';
+import { hintSurfaceVisible, opticalLoupeKind, outcomeVisible } from '../examGuard';
 import {
   TABLE_VIEWBOX,
   ZOOM_LEVELS,
@@ -42,7 +42,7 @@ import {
   type TableBreakpoint,
   type TableLayoutEntry,
 } from './geometry';
-import { OutcomeGlyph, TableObjectArt } from './TableObjectArt';
+import { BuretteGauge, OutcomeGlyph, TableObjectArt } from './TableObjectArt';
 
 export interface LabTableSceneProps {
   objectSet: TableObjectSet;
@@ -248,10 +248,12 @@ export function LabTableScene(props: LabTableSceneProps) {
   const dockSurface = dockSurfaceFor({ carryId, demoMode, locked });
   const outcomeAllowed = outcomeVisible(examMode ? 'exam' : 'learn', Boolean(outcome) && !demoMode);
   const hintsAllowed = hintSurfaceVisible(examMode ? 'exam' : 'learn') && !demoMode;
-  const loupeAllowed = hintsAllowed || demoMode;
   const loupeId = demoMode
     ? (focusObjectId ?? null)
     : (carryLoupeId ?? (carryId && hintsAllowed ? carryId : null));
+  const loupeObject = loupeId ? objectById(objectSet, loupeId) : undefined;
+  const optical = Boolean(loupeObject && opticalLoupeKind(loupeObject.kind));
+  const loupeAllowed = hintsAllowed || demoMode || (examMode && optical);
   const loupePlacement = loupeId ? placementById(layout, loupeId) : undefined;
 
   const applyZoom = useCallback((next: number) => {
@@ -303,7 +305,12 @@ export function LabTableScene(props: LabTableSceneProps) {
         pinchStartRef.current = { distance, zoom };
         return;
       }
-      if (object.kind === 'reagent-bottle' || object.kind === 'wash-bottle' || object.kind === 'salt-container') {
+      if (
+        object.kind === 'reagent-bottle' ||
+        object.kind === 'wash-bottle' ||
+        object.kind === 'salt-container' ||
+        object.kind === 'pipette'
+      ) {
         dragRef.current = { id: objectId, pointerId: event.pointerId, moved: false };
         try {
           event.currentTarget.setPointerCapture(event.pointerId);
@@ -556,7 +563,7 @@ export function LabTableScene(props: LabTableSceneProps) {
               viewBox={`0 0 ${TABLE_VIEWBOX.width} ${viewBoxHeight}`}
               className="block h-auto w-full select-none"
               role="img"
-              aria-label="Lab table with reagent shelf, given salt, test tubes and burner"
+              aria-label="Lab table with reagent shelf and bench apparatus"
             >
               <Backdrop
                 farY={layout.desk.farY}
@@ -690,37 +697,62 @@ export function LabTableScene(props: LabTableSceneProps) {
             id="lt-loupe"
             className="m-0 inline-flex flex-col items-center gap-1.5 rounded-card border-[2.5px] border-rim bg-elevated p-2 shadow-[0_3px_0_var(--shadow-ink)]"
           >
-            <svg
-              width={148}
-              height={148}
-              viewBox={`${loupePlacement.x} ${loupePlacement.y} ${loupePlacement.size} ${loupePlacement.size}`}
-              role="img"
-              aria-label={demoMode ? 'Magnified view of the object on the bench' : 'Magnified view of the object in hand'}
-              className="rounded-full border-[3px] border-rim"
-            >
-              <rect
-                x={loupePlacement.x}
-                y={loupePlacement.y}
-                width={loupePlacement.size}
-                height={loupePlacement.size}
-                fill={T.elevated}
-              />
-              {(() => {
-                const object = objectById(objectSet, loupeId);
-                if (!object) return null;
-                return (
-                  <TableObjectArt
-                    object={object}
+            {optical && loupeObject ? (
+              <>
+                <svg
+                  width={148}
+                  height={148}
+                  viewBox="0 0 100 100"
+                  role="img"
+                  aria-label={
+                    examMode
+                      ? 'Magnified view of the instrument scale'
+                      : demoMode
+                        ? 'Magnified view of the object on the bench'
+                        : 'Magnified view of the object in hand'
+                  }
+                  className="rounded-full border-[3px] border-rim"
+                >
+                  <rect x="0" y="0" width="100" height="100" fill={T.elevated} />
+                  <BuretteGauge object={loupeObject} showReadout={!examMode} />
+                </svg>
+                <figcaption className="mono-num text-[11px] font-bold text-ink-2">Magnified scale</figcaption>
+              </>
+            ) : (
+              <>
+                <svg
+                  width={148}
+                  height={148}
+                  viewBox={`${loupePlacement.x} ${loupePlacement.y} ${loupePlacement.size} ${loupePlacement.size}`}
+                  role="img"
+                  aria-label={demoMode ? 'Magnified view of the object on the bench' : 'Magnified view of the object in hand'}
+                  className="rounded-full border-[3px] border-rim"
+                >
+                  <rect
                     x={loupePlacement.x}
                     y={loupePlacement.y}
-                    size={loupePlacement.size}
-                    artScale={1}
-                    highlight={false}
+                    width={loupePlacement.size}
+                    height={loupePlacement.size}
+                    fill={T.elevated}
                   />
-                );
-              })()}
-            </svg>
-            <figcaption className="mono-num text-[11px] font-bold text-ink-2">2.5× loupe</figcaption>
+                  {(() => {
+                    const object = objectById(objectSet, loupeId);
+                    if (!object) return null;
+                    return (
+                      <TableObjectArt
+                        object={object}
+                        x={loupePlacement.x}
+                        y={loupePlacement.y}
+                        size={loupePlacement.size}
+                        artScale={1}
+                        highlight={false}
+                      />
+                    );
+                  })()}
+                </svg>
+                <figcaption className="mono-num text-[11px] font-bold text-ink-2">2.5× loupe</figcaption>
+              </>
+            )}
           </figure>
         ) : null}
       </div>

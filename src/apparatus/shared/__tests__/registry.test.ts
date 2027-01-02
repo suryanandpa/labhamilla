@@ -22,7 +22,7 @@ afterEach(() => {
 
 describe('apparatus registry and ApparatusContract', () => {
   it('registers live apparatus lazily and returns undefined for unregistered IDs', () => {
-    expect(REGISTERED_APPARATUS.size).toBe(13);
+    expect(REGISTERED_APPARATUS.size).toBe(14);
     expect(listApparatusIds()).toEqual([
       'app-vernier-callipers',
       'app-titration-rig',
@@ -37,6 +37,7 @@ describe('apparatus registry and ApparatusContract', () => {
       'app-balance-scale',
       'app-oscillation-rig',
       'app-lab-table',
+      'app-botany-bench',
     ]);
     expect(hasApparatus('app-vernier-callipers')).toBe(true);
     expect(getApparatusRegistration('app-vernier-callipers')?.name).toBe('Vernier Callipers');
@@ -90,6 +91,10 @@ describe('apparatus registry and ApparatusContract', () => {
     expect(getApparatusRegistration('app-lab-table')?.name).toBe('Lab Table');
     expect(getApparatusLoader('app-lab-table')).toBeTypeOf('function');
     expect(getLazyApparatus('app-lab-table')).toBeDefined();
+    expect(hasApparatus('app-botany-bench')).toBe(true);
+    expect(getApparatusRegistration('app-botany-bench')?.name).toBe('Botany Bench');
+    expect(getApparatusLoader('app-botany-bench')).toBeTypeOf('function');
+    expect(getLazyApparatus('app-botany-bench')).toBeDefined();
     expect(hasApparatus('app-unknown')).toBe(false);
     expect(getLazyApparatus(null)).toBeUndefined();
   });
@@ -144,6 +149,7 @@ describe('apparatus registry and ApparatusContract', () => {
     expect(getApparatusLabel('app-balance-scale', 'Fallback')).toBe('Balance & Scale Bench');
     expect(getApparatusLabel('app-oscillation-rig', 'Fallback')).toBe('Oscillation Rig');
     expect(getApparatusLabel('app-lab-table', 'Fallback')).toBe('Lab Table');
+    expect(getApparatusLabel('app-botany-bench', 'Fallback')).toBe('Botany Bench');
     expect(getApparatusLabel('custom-id', 'Fallback')).toBe('custom-id');
     expect(getApparatusLabel(null, 'Fallback')).toBe('Fallback');
   });

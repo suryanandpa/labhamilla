@@ -24,6 +24,7 @@ export const APPARATUS_LABELS: Readonly<Record<string, string>> = {
   'app-balance-scale': 'Balance & Scale Bench',
   'app-thermal-fluid-rig': 'Thermal & Fluid Rig',
   'app-lab-table': 'Lab Table',
+  'app-botany-bench': 'Botany Bench',
 };
 
 const registrations = new Map<string, ApparatusRegistration>();
@@ -186,4 +187,12 @@ registerApparatus({
   description:
     'Fullscreen hands-on 2D SVG lab tabletop — reagent bottles on a shelf, the given sample, test tubes in a rack and a burner — where students pick, pour, scoop, heat and stir with honest consequences, serving the systematic water-soluble salt analysis first, with seeded unknowns and honest DHSE grading.',
   loader: () => import('./lab-table/LabTable'),
+});
+
+registerApparatus({
+  id: 'app-botany-bench',
+  name: 'Botany Bench',
+  description:
+    'Interactive 2D SVG botany taxonomy and physiology bench covering Solanaceae floral diagrams and formulae and ascending paper chromatography of plant pigments, with seeded unknowns and honest 4-checkpoint Botany practice readiness grading.',
+  loader: () => import('./botany-bench/BotanyBench'),
 });

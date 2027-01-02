@@ -2622,8 +2622,8 @@ describe('11. Catalog/index migration + honesty', () => {
     ).toHaveLength(19);
     expect(
       syllabusIndex.labs.filter((entry) => entry.subject === 'botany' && entry.status === 'live'),
-    ).toHaveLength(5);
-    expect(syllabusIndex.labs.filter((entry) => entry.status === 'live')).toHaveLength(33);
+    ).toHaveLength(7);
+    expect(syllabusIndex.labs.filter((entry) => entry.status === 'live')).toHaveLength(35);
   });
 
   it('keeps the zoology rubric block byte-identical with honest pending sub-marks', () => {
@@ -2824,9 +2824,9 @@ describe('12. Zero-blue + raw-source audit', () => {
 /* ================================ group 13 ================================ */
 
 describe('13. Registry + kernel pins (no edits)', () => {
-  it('keeps the apparatus registry at thirteen registrations with both rigs present', () => {
+  it('keeps the apparatus registry at fourteen registrations with both rigs present', () => {
     const ids = listApparatusIds();
-    expect(ids).toHaveLength(13);
+    expect(ids).toHaveLength(14);
     expect(hasApparatus('app-lab-table')).toBe(true);
     expect(hasApparatus('app-test-tube-rack')).toBe(true);
     expect(hasApparatus('zoo-table')).toBe(false);

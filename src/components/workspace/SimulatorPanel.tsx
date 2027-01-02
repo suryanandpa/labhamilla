@@ -4,6 +4,7 @@ import {
   FlaskConical,
   Gauge,
   Layers,
+  Leaf,
   Lightbulb,
   Lock,
   MessageCircleQuestion,
@@ -58,6 +59,7 @@ const APPARATUS_ICONS: Readonly<Record<string, LucideIcon>> = {
   'app-balance-scale': Gauge,
   'app-thermal-fluid-rig': TestTube,
   'app-lab-table': Table2,
+  'app-botany-bench': Leaf,
 };
 
 const noop = () => undefined;

@@ -1509,7 +1509,7 @@ describe('13. Catalog and index parity + zero-blue and raw-source audit', () => 
     ).toHaveLength(5);
     expect(
       syllabusIndex.labs.filter((entry) => entry.subject === 'botany' && entry.status === 'live'),
-    ).toHaveLength(5);
+    ).toHaveLength(7);
     expect(
       syllabusIndex.labs.filter((entry) => entry.subject === 'zoology' && entry.status === 'live'),
     ).toHaveLength(4);

@@ -549,8 +549,8 @@
    "subject": "botany",
    "section": "taxonomy",
    "marks": null,
-   "status": "shell-ready",
-   "apparatusId": null,
+   "status": "live",
+   "apparatusId": "app-botany-bench",
    "title": "Family Solanaceae — Floral Diagram & Floral Formula",
    "shortDescription": "Describe the vegetative and floral characters of Solanaceae, draw the floral diagram of a typical flower and write its floral formula with examples."
   },
@@ -559,8 +559,8 @@
    "subject": "botany",
    "section": "physiology",
    "marks": null,
-   "status": "shell-ready",
-   "apparatusId": null,
+   "status": "live",
+   "apparatusId": "app-botany-bench",
    "title": "Paper Chromatography of Plant Pigments",
    "shortDescription": "Separate chlorophyll a, chlorophyll b, xanthophyll and carotene from a leaf extract by ascending paper chromatography and calculate their Rf values."
   },

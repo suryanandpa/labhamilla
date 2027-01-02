@@ -414,8 +414,8 @@
       "subject": "botany",
       "section": "taxonomy",
       "marks": null,
-      "status": "shell-ready",
-      "apparatusId": null,
+      "status": "live",
+      "apparatusId": "app-botany-bench",
       "title": "Family Solanaceae — Floral Diagram & Floral Formula",
       "shortDescription": "Describe the vegetative and floral characters of Solanaceae, draw the floral diagram of a typical flower and write its floral formula with examples.",
       "aim": "To describe the family Solanaceae with its vegetative and floral characters, draw the floral diagram and write the floral formula of a typical member, and list economically important plants.",
@@ -462,15 +462,62 @@
           "Show the bicarpellary syncarpous ovary with an obliquely placed septum, swollen placenta and axile ovules in the centre of the floral diagram.",
           "Write the floral formula with symbols and add a note on the fruit and examples such as Solanum nigrum, Datura metel, Petunia, Nicotiana tabacum and Lycopersicon esculentum."
         ]
-      }
+      },
+      "vivaBank": [
+        {
+          "id": "bot-06-v1",
+          "difficulty": "easy",
+          "question": "Why is the ovary of Solanaceae drawn with an oblique septum in the floral diagram?",
+          "answer": "In Solanaceae the bicarpellary syncarpous ovary is tilted obliquely (roughly 36°–45°) relative to the mother axis, with a swollen axile placenta bearing many ovules."
+        },
+        {
+          "id": "bot-06-v2",
+          "difficulty": "easy",
+          "question": "What does the arc drawn between C(5) and A5 in the Solanaceae floral formula represent?",
+          "answer": "The arc shows epipetalous stamens — the filaments of the five stamens are attached to the corolla tube, alternating with the petals."
+        },
+        {
+          "id": "bot-06-v3",
+          "difficulty": "medium",
+          "question": "What makes the ovary appear four-chambered (tetralocular) in Datura?",
+          "answer": "Although the ovary is fundamentally bicarpellary and bilocular, a false septum develops across the locules and makes it appear tetralocular."
+        },
+        {
+          "id": "bot-06-v4",
+          "difficulty": "hard",
+          "question": "Distinguish between the fruit types commonly found in Solanum and Datura.",
+          "answer": "Solanum nigrum and Lycopersicon produce fleshy berries with many seeds embedded in pulp, whereas Datura metel and Nicotiana tabacum produce dry capsules."
+        }
+      ],
+      "faultDebugger": [
+        {
+          "id": "bot-06-f1",
+          "symptom": "Floral diagram shows stamens directly opposite the petals instead of alternating with them.",
+          "cause": "Androecium angles were aligned with the corolla lobes instead of matching the calyx angles (odd sepal posterior).",
+          "fix": "Place the 5 sepals starting with the odd sepal facing the mother axis at 0°, rotate the 5 petals by 36°, and put the 5 stamens back at the sepal angles linked by short filaments to the petals."
+        },
+        {
+          "id": "bot-06-f2",
+          "symptom": "Formula is written as K5 C5 A5 G(2) without brackets, underline or epipetalous arc.",
+          "cause": "Sepal/petal fusion, superior ovary position and stamen-petal attachment were left out.",
+          "fix": "Enclose united whorls in parentheses — K(5) C(5) G̲(2) — underline G for a superior ovary, and link C and A with an arc."
+        },
+        {
+          "id": "bot-06-f3",
+          "symptom": "Ovary septum looks horizontal instead of oblique in the diagram.",
+          "cause": "Carpels were drawn straight across like a standard bilocular diagram instead of tilted to the posterior–anterior plane.",
+          "fix": "Rotate the bicarpellary ovary slightly so the septum lies obliquely across the centre with a swollen placenta on both sides."
+        }
+      ],
+      "videoSlot": null
     },
     {
       "id": "bot-07-pigment-chromatography",
       "subject": "botany",
       "section": "physiology",
       "marks": null,
-      "status": "shell-ready",
-      "apparatusId": null,
+      "status": "live",
+      "apparatusId": "app-botany-bench",
       "title": "Paper Chromatography of Plant Pigments",
       "shortDescription": "Separate chlorophyll a, chlorophyll b, xanthophyll and carotene from a leaf extract by ascending paper chromatography and calculate their Rf values.",
       "aim": "To separate the photosynthetic pigments of a green leaf by ascending paper chromatography and to calculate the Rf value of each pigment.",
@@ -540,7 +587,54 @@
           "Close the jar and keep it undisturbed until the solvent front rises to about 1–2 cm below the top of the strip; remove the strip and mark the solvent front immediately with a pencil.",
           "Mark the centre of each coloured band, measure the distance of each pigment and the solvent front from the baseline and calculate Rf = pigment distance / solvent distance."
         ]
-      }
+      },
+      "vivaBank": [
+        {
+          "id": "bot-07-v1",
+          "difficulty": "easy",
+          "question": "Why must the baseline on the chromatography strip be drawn with a pencil instead of a pen?",
+          "answer": "Graphite is insoluble in petroleum ether and acetone, whereas pen ink dissolves in the mobile phase and contaminates the pigment bands."
+        },
+        {
+          "id": "bot-07-v2",
+          "difficulty": "easy",
+          "question": "Why is the solvent depth kept strictly below the sample baseline?",
+          "answer": "If the solvent touches or covers the sample spot, the leaf pigments dissolve directly into the bulk solvent in the jar instead of ascending and separating on the paper."
+        },
+        {
+          "id": "bot-07-v3",
+          "difficulty": "medium",
+          "question": "List the four leaf pigments in descending order of Rf value.",
+          "answer": "Carotene (orange-yellow, highest Rf) > Xanthophyll (yellow) > Chlorophyll a (blue-green) > Chlorophyll b (yellow-green, lowest Rf)."
+        },
+        {
+          "id": "bot-07-v4",
+          "difficulty": "hard",
+          "question": "What happens to the calculated Rf if you forget to mark the solvent front immediately after removing the strip?",
+          "answer": "The volatile solvent evaporates rapidly, so the solvent front line vanishes or is misread too low, leading to inaccurate Rf values."
+        }
+      ],
+      "faultDebugger": [
+        {
+          "id": "bot-07-f1",
+          "symptom": "No bands climb the strip and the solvent pool turns pale green.",
+          "cause": "The solvent level in the jar was poured at or above the 2.0 cm baseline, washing the spot straight off the paper.",
+          "fix": "Pour only about 1 cm of solvent so it stays strictly below the baseline, prepare a fresh strip with a concentrated spot and re-hang it."
+        },
+        {
+          "id": "bot-07-f2",
+          "symptom": "Pigment bands are very faint and hard to locate with the ruler.",
+          "cause": "The leaf extract was too dilute or spotted only once.",
+          "fix": "Apply 3–4 repeated small capillary taps on the exact same baseline spot, letting it dry between taps."
+        },
+        {
+          "id": "bot-07-f3",
+          "symptom": "Calculated Rf value comes out greater than 1.00.",
+          "cause": "Pigment distance and solvent distance were swapped, or measurements were taken from the bottom edge instead of the 0 cm baseline.",
+          "fix": "Align the 0 cm mark of the ruler with the pencil baseline, measure to the band centre and solvent front, and divide pigment ÷ solvent."
+        }
+      ],
+      "videoSlot": null
     },
     {
       "id": "bot-08-hydrilla-photosynthesis",

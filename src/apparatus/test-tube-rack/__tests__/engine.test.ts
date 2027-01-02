@@ -2792,7 +2792,7 @@ describe('24. Catalog, index and relabel parity', () => {
     ).toHaveLength(19);
     expect(
       syllabusIndex.labs.filter((entry) => entry.subject === 'botany' && entry.status === 'live'),
-    ).toHaveLength(5);
+    ).toHaveLength(7);
     expect(zoologyCatalog.rubric.totalMarks).toBe(20);
     expect(zoologyCatalog.rubric.recordMarks).toBeNull();
     expect(zoologyCatalog.rubric.vivaMarks).toBeNull();

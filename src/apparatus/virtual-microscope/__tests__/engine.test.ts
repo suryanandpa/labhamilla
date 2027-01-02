@@ -341,7 +341,7 @@ describe('virtual microscope lab configs and observation validation', () => {
 });
 
 describe('botany catalog honesty (marks: null)', () => {
-  it('marks bot-01..05 live while bot-06..10 stay shell-ready', () => {
+  it('marks bot-01..07 live while bot-08..10 stay shell-ready', () => {
     type CatalogLab = {
       id: string;
       status: string;
@@ -364,7 +364,9 @@ describe('botany catalog honesty (marks: null)', () => {
       (entry) =>
         !(LAB_IDS as readonly string[]).includes(entry.id) &&
         entry.id !== 'bot-04-plant-spotters' &&
-        entry.id !== 'bot-05-ecology-biotech-spotters',
+        entry.id !== 'bot-05-ecology-biotech-spotters' &&
+        entry.id !== 'bot-06-solanaceae-taxonomy' &&
+        entry.id !== 'bot-07-pigment-chromatography',
     );
     expect(others.length).toBeGreaterThan(0);
     for (const lab of others) expect(lab.status).toBe('shell-ready');

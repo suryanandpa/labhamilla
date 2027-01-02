@@ -1866,7 +1866,7 @@ describe('10. Catalog and index migration', () => {
     ).toHaveLength(4);
     expect(hasApparatus('app-lab-table')).toBe(true);
     expect(hasApparatus('app-thermal-fluid-rig')).toBe(false);
-    expect(listApparatusIds()).toHaveLength(13);
+    expect(listApparatusIds()).toHaveLength(14);
   });
 
   it('keeps the physics index rows in catalog order', () => {
@@ -1965,7 +1965,7 @@ describe('12. DOM-contract and guard source pins', () => {
     const registrySource = registryRawSource();
     expect(registrySource).toBeTruthy();
     const registrationCount = registrySource.split('registerApparatus({').length - 1;
-    expect(registrationCount).toBe(13);
+    expect(registrationCount).toBe(14);
     expect(registrySource).not.toContain("id: 'app-thermal-fluid-rig'");
     expect(registrySource).not.toContain('id: "app-thermal-fluid-rig"');
     expect(hasApparatus('app-lab-table')).toBe(true);

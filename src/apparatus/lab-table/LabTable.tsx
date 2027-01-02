@@ -172,9 +172,9 @@ function LabTableInner(props: ApparatusContract) {
   /** The latest logged beat (identity-stable per log change): drives the scene close-up camera. */
   const beatRef = useMemo(() => lastTableBeat(activeLog), [activeLog]);
 
-  const stationId = !noopCaption && lastBeat?.stationId && stationMenuFor(lastBeat.stationId) ? lastBeat.stationId : null;
+  const stationId = lastBeat?.stationId && stationMenuFor(lastBeat.stationId) ? lastBeat.stationId : null;
   const stationMenu: SaltTableStationMenu | null = stationId ? stationMenuFor(stationId) : null;
-  const outcomeCaption = noopCaption ?? lastBeat?.outcome?.caption ?? null;
+  const outcomeCaption = lastBeat?.outcome?.caption ?? null;
   const sceneOutcome = noopCaption ? noopOutcomeForCaption(noopCaption) : (lastBeat?.outcome ?? null);
   const activeSelection = stationId ? selections[stationId] ?? EMPTY_SELECTION : EMPTY_SELECTION;
 
@@ -563,6 +563,7 @@ function LabTableInner(props: ApparatusContract) {
           stationMenu={stationMenu}
           testLabel={stationMenu?.label ?? null}
           outcomeCaption={outcomeCaption}
+          noticeCaption={noopCaption}
           observationChoice={activeSelection.observation}
           inferenceChoice={activeSelection.inference}
           onObservationChange={(value) => handleSelectChoice('observation', value)}

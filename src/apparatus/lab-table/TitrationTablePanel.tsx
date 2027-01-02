@@ -172,7 +172,7 @@ export function TitrationGateCard({
                 checked={Boolean(checks[item.key])}
                 disabled={disabled || complete}
                 onChange={(event) => onToggle(item.key, event.target.checked)}
-                className="mt-0.5 h-4 w-4 shrink-0 accent-[#F3722C]"
+                className="mt-0.5 h-4 w-4 shrink-0 accent-[#E09F1F]"
               />
               <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <span className="font-bold leading-snug">{item.label}</span>
@@ -269,7 +269,7 @@ export interface TitrationTablePanelProps {
 
 const ROW_CLASS =
   'flex min-h-11 cursor-pointer items-start gap-2 whitespace-normal rounded-btn border-2 border-line bg-card px-2.5 py-2 text-xs font-semibold leading-snug text-ink hover:border-rim';
-const RADIO_CLASS = 'mt-0.5 h-4 w-4 shrink-0 accent-[#F3722C]';
+const RADIO_CLASS = 'mt-0.5 h-4 w-4 shrink-0 accent-[#E09F1F]';
 
 export function TitrationTablePanel(props: TitrationTablePanelProps) {
   const {

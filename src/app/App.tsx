@@ -23,8 +23,16 @@ function ScrollToTop() {
 }
 
 /** Reports hash-routed page views to Vercel Web Analytics using [param] route patterns. */
-function RouteAnalytics() {
+export function RouteAnalytics() {
   const { pathname } = useLocation();
+  // Vercel only serves /_vercel/insights on *.vercel.app; custom domains can be added here if configured later.
+  if (
+    typeof window === 'undefined' ||
+    !window.location.hostname.endsWith('.vercel.app') ||
+    !navigator.onLine
+  ) {
+    return null;
+  }
   const route =
     ANALYTICS_ROUTES.find(([pattern]) => matchPath({ path: pattern, end: true }, pathname))?.[1] ??
     '/404';

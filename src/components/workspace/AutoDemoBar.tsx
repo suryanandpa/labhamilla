@@ -118,9 +118,11 @@ export function AutoDemoBar({
           <h2 id="auto-demo-heading" className="font-display text-lg font-bold text-ink">
             {COPY.label}
           </h2>
-          <Badge tone="subject" mono>
-            {COPY.step(index + 1, total)}
-          </Badge>
+          {!isLive ? (
+            <Badge tone="subject" mono>
+              {COPY.step(index + 1, total)}
+            </Badge>
+          ) : null}
         </div>
 
         <div className="flex items-center gap-2" role="group" aria-label={COPY.label}>

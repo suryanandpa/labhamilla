@@ -1,11 +1,14 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router-dom';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import chemistryCatalogJson from '@data/syllabus/chemistry/catalog.json';
+import { RouteAnalytics } from '@/app/App';
 import { AppProviders } from '@/app/AppProviders';
 import { CoachBar } from '@/components/mascot/CoachBar';
+import { AutoDemoBar } from '@/components/workspace/AutoDemoBar';
 import { ExamSummaryCard, formatSubmissionNote } from '@/components/workspace/ExamSummaryCard';
+import { DEFAULT_ROAST_TIER, ROAST_COPY } from '@/data/roastCopy';
 import { LabWorkspace, simulatorPanelHidden } from '@/components/workspace/LabWorkspace';
 import type { WorkspaceTabId } from '@/components/workspace/types';
 import type { AttemptSubmission, ExamMode, LabDefinition, SubjectCatalog } from '@/types';
@@ -92,9 +95,9 @@ describe('Lane A — keep-mounted bench wrapper', () => {
     expect(newAttempt).toContain('observations.reset()');
   });
 
-  it('hides the shell CoachBar step counter only when a live bench shows its own', () => {
+  it('hides the shell CoachBar step counter and Back/Next when a live bench shows its own', () => {
     const steps = ['Step one text', 'Step two text', 'Step three text'];
-    const renderBar = (mode: ExamMode, showStepCounter?: boolean) =>
+    const renderBar = (mode: ExamMode, showStepCounter?: boolean, clue?: string) =>
       renderToStaticMarkup(
         createElement(
           AppProviders,
@@ -103,6 +106,7 @@ describe('Lane A — keep-mounted bench wrapper', () => {
             mode,
             steps,
             ...(showStepCounter === undefined ? {} : { showStepCounter }),
+            ...(clue === undefined ? {} : { clue }),
           }),
         ),
       );
@@ -110,17 +114,47 @@ describe('Lane A — keep-mounted bench wrapper', () => {
     const shown = renderBar('learn');
     expect(shown).toContain('Step 1 of 3');
     expect(shown).toContain('Step one text');
+    expect(shown).toContain('Back');
+    expect(shown).toContain('Next');
 
     const hidden = renderBar('learn', false);
     expect(hidden).not.toContain('Step 1 of 3');
     expect(hidden).toContain('Step one text');
-    expect(hidden).toContain('Back');
-    expect(hidden).toContain('Next');
+    expect(hidden).not.toContain('Back');
+    expect(hidden).not.toContain('Next');
+    expect(hidden).not.toContain('mt-2.5 flex flex-wrap items-center gap-2');
+
+    const hiddenWithClue = renderBar('learn', false, 'Look closely at the tube.');
+    expect(hiddenWithClue).not.toContain('Back');
+    expect(hiddenWithClue).not.toContain('Next');
+    expect(hiddenWithClue).toContain('mt-2.5 flex flex-wrap items-center gap-2');
+    expect(hiddenWithClue).toContain(ROAST_COPY[DEFAULT_ROAST_TIER].clueBtn);
 
     const examDefault = renderBar('exam');
     const examGated = renderBar('exam', false);
     expect(examDefault).not.toMatch(/Step \d+ of \d+/);
     expect(examGated).not.toMatch(/Step \d+ of \d+/);
+  });
+
+  it('hides the AutoDemoBar step badge on live labs and keeps it on catalog previews', () => {
+    const steps = ['Frame one', 'Frame two', 'Frame three'];
+    const renderDemo = (isLive: boolean) =>
+      renderToStaticMarkup(
+        createElement(AutoDemoBar, {
+          steps,
+          stepIndex: 0,
+          onStepChange: () => undefined,
+          isLive,
+        }),
+      );
+
+    const preview = renderDemo(false);
+    expect(preview).toContain('Step 1 of 3');
+    expect(preview).toContain('Frame one');
+
+    const live = renderDemo(true);
+    expect(live).not.toMatch(/Step \d+ of \d+/);
+    expect(live).toContain('Frame one');
   });
 
   it('keys every apparatus wrapper on resetSignal so New Attempt remounts the hidden bench', () => {
@@ -205,5 +239,24 @@ describe('ExamSummaryCard note humanizer', () => {
     );
     expect(html).toContain('Practice readiness: 1/5');
     expect(html).not.toContain('practice-readiness-items:');
+  });
+});
+
+/* ------------------------------ App analytics --------------------------- */
+
+describe('RouteAnalytics host guard', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('renders no Vercel insights on SSR (no window) and non-Vercel hosts', () => {
+    const render = () =>
+      renderToStaticMarkup(
+        createElement(MemoryRouter, null, createElement(RouteAnalytics)),
+      );
+    expect(render()).not.toContain('_vercel/insights');
+    vi.stubGlobal('window', { location: { hostname: 'localhost' } });
+    vi.stubGlobal('navigator', { onLine: true });
+    expect(render()).not.toContain('_vercel/insights');
   });
 });

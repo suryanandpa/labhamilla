@@ -541,8 +541,8 @@
    "marks": null,
    "status": "live",
    "apparatusId": "app-timed-spotter",
-   "title": "Ecology & Biotechnology Spotters: Lichen, Epiphytes, Parasites, Bt Cotton, Bioreactor & Cloning Vector",
-   "shortDescription": "Identify timed ecology and biotechnology spotters — lichen, epiphytes, Cuscuta, Loranthus, Bt cotton, bioreactor and cloning vector — with reasons and significance."
+   "title": "Ecology & Biotechnology Spotters: Lichen, Epiphytes, Parasites, Bt Cotton & Bioreactor",
+   "shortDescription": "Identify timed ecology and biotechnology spotters — lichen, epiphytes, Cuscuta, Loranthus, Bt cotton and bioreactor — with reasons and significance."
   },
   {
    "id": "bot-06-solanaceae-taxonomy",

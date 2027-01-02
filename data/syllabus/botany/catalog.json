@@ -362,16 +362,15 @@
       "marks": null,
       "status": "live",
       "apparatusId": "app-timed-spotter",
-      "title": "Ecology & Biotechnology Spotters: Lichen, Epiphytes, Parasites, Bt Cotton, Bioreactor & Cloning Vector",
-      "shortDescription": "Identify timed ecology and biotechnology spotters — lichen, epiphytes, Cuscuta, Loranthus, Bt cotton, bioreactor and cloning vector — with reasons and significance.",
+      "title": "Ecology & Biotechnology Spotters: Lichen, Epiphytes, Parasites, Bt Cotton & Bioreactor",
+      "shortDescription": "Identify timed ecology and biotechnology spotters — lichen, epiphytes, Cuscuta, Loranthus, Bt cotton and bioreactor — with reasons and significance.",
       "aim": "To identify the given ecology and biotechnology spotters, give their identifying characters and note their ecological, agricultural or biotechnological significance.",
       "principleAndFormula": {
-        "summary": "Lichen is a symbiotic association of a fungus (mycobiont) and an alga or cyanobacterium (photobiont); it is a sensitive indicator of air pollution, especially SO₂. Epiphytes such as orchids grow on other plants for support only and do not absorb nutrients from the host; they often have velamen-covered aerial roots. Cuscuta is a leafless, total stem parasite with haustoria, while Loranthus is a partial stem parasite with green leaves and haustoria. Bt cotton is a transgenic crop carrying cry genes (e.g. cry1Ac) from Bacillus thuringiensis that make it resistant to bollworms. A bioreactor is a large sterile vessel with agitator, sparger and sensors used for large-scale production of microbial products. A cloning vector (e.g. pBR322, Ti plasmid) is a self-replicating DNA molecule with an origin of replication, selectable markers and a cloning site used to carry foreign DNA into a host.",
+        "summary": "Lichen is a symbiotic association of a fungus (mycobiont) and an alga or cyanobacterium (photobiont); it is a sensitive indicator of air pollution, especially SO₂. Epiphytes such as orchids grow on other plants for support only and do not absorb nutrients from the host; they often have velamen-covered aerial roots. Cuscuta is a leafless, total stem parasite with haustoria, while Loranthus is a partial stem parasite with green leaves and haustoria. Bt cotton is a transgenic crop carrying cry genes (e.g. cry1Ac) from Bacillus thuringiensis that make it resistant to bollworms. A bioreactor is a large sterile vessel with agitator, sparger and sensors used for large-scale production of microbial products.",
         "formulas": [
           "Lichen = Fungus (mycobiont) + Alga/Cyanobacterium (photobiont) — pollution indicator",
           "Cuscuta: total stem parasite (haustoria, no leaves); Loranthus: partial stem parasite",
           "Bt cotton: cry1Ac / cry2Ab genes from Bacillus thuringiensis",
-          "Vector features: ori site + selectable marker + unique restriction/cloning site",
           "Bioreactor: sterile vessel + agitator + sparger + temperature/pH/foam control"
         ]
       },
@@ -399,7 +398,7 @@
       "graphSchema": null,
       "recordBlueprint": {
         "apparatus": [
-          "Spotter specimens, models, charts and photographs of lichen, epiphytes, parasites, Bt cotton, bioreactor and cloning vector",
+          "Spotter specimens, models, charts and photographs of lichen, epiphytes, parasites, Bt cotton and bioreactor",
           "Hand lens, compound microscope (for sections) and timer",
           "Practical record and pencil"
         ],

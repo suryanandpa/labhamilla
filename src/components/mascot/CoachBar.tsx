@@ -233,30 +233,34 @@ export function CoachBar({
 
         {isExam && examControls ? <div className="mt-2.5">{examControls}</div> : null}
 
-        {!isExam ? (
+        {!isExam && (showStepCounter || (isGuided && clue)) ? (
           <div className="mt-2.5 flex flex-wrap items-center gap-2">
-            <Button
-              variant="secondary"
-              size="sm"
-              sfx={false}
-              onClick={() => changeStep(index - 1)}
-              disabled={index <= 0 || total < 2}
-              aria-label="Previous step"
-            >
-              <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-              Back
-            </Button>
-            <Button
-              variant="primary"
-              size="sm"
-              sfx={false}
-              onClick={() => changeStep(index + 1)}
-              disabled={index >= lastIndex || total < 2}
-              aria-label="Next step"
-            >
-              Next
-              <ChevronRight className="h-4 w-4" aria-hidden="true" />
-            </Button>
+            {showStepCounter ? (
+              <>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  sfx={false}
+                  onClick={() => changeStep(index - 1)}
+                  disabled={index <= 0 || total < 2}
+                  aria-label="Previous step"
+                >
+                  <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                  Back
+                </Button>
+                <Button
+                  variant="primary"
+                  size="sm"
+                  sfx={false}
+                  onClick={() => changeStep(index + 1)}
+                  disabled={index >= lastIndex || total < 2}
+                  aria-label="Next step"
+                >
+                  Next
+                  <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                </Button>
+              </>
+            ) : null}
             {isGuided && clue ? (
               <Button
                 variant={clueOpen ? 'mango' : 'soft'}

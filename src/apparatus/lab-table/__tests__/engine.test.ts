@@ -1522,9 +1522,14 @@ describe('17. Honest feedback (tints, refusals, no-op reasons)', () => {
     expect(source).toContain('if (result.outcome?.refused)');
     expect(source).toContain("playSfx('alla-thud')");
     expect(source).toContain('setNoopCaption(result.outcome.caption)');
-    expect(source).toContain('noopCaption ?? lastBeat?.outcome?.caption ?? null');
+    expect(source).toContain('lastBeat?.outcome?.caption ?? null');
+    expect(source).not.toContain('noopCaption ?? lastBeat?.outcome?.caption');
     expect(source).toContain('noopOutcomeForCaption(noopCaption)');
-    expect(source).toContain('!noopCaption && lastBeat?.stationId');
+    expect(source).toContain(
+      'const stationId = lastBeat?.stationId && stationMenuFor(lastBeat.stationId) ? lastBeat.stationId : null;',
+    );
+    expect(source).not.toContain('!noopCaption && lastBeat?.stationId');
+    expect(source).toContain('noticeCaption={noopCaption}');
     expect(source).not.toContain('lastBeat?.outcome?.caption ?? noopCaption');
   });
 });
@@ -1604,41 +1609,42 @@ describe('18. Clarity copy (readiness, guided viva, badges, catalog)', () => {
     expect(getSaltTableWiring('che-04-salt-analysis').pickViva(0, 'learn').id).toBe('ttr-v4-cu');
   });
 
+  const panelWiring = getSaltTableWiring('che-04-salt-analysis');
+  const panelBase = {
+    stationMenu: null,
+    testLabel: null,
+    outcomeCaption: null,
+    observationChoice: null,
+    inferenceChoice: null,
+    onObservationChange: () => undefined,
+    onInferenceChange: () => undefined,
+    onLogRow: () => undefined,
+    canLog: false,
+    rowAlreadyLogged: false,
+    logFeedback: null,
+    conclusionMenus: SALT_TABLE_CONCLUSION_MENUS,
+    conclusionValues: {},
+    onConclusionChange: () => undefined,
+    formulaLabel: SALT_TABLE_FORMULA_COPY.label,
+    formulaAriaLabel: SALT_TABLE_FORMULA_COPY.ariaLabel,
+    formulaPlaceholder: SALT_TABLE_FORMULA_COPY.placeholder,
+    formulaInput: '',
+    onFormulaInputChange: () => undefined,
+    vivaPrompt: panelWiring.pickViva(0, 'learn'),
+    vivaSelectedIndex: null,
+    onVivaSelect: () => undefined,
+    readiness: [],
+    examMode: false,
+    disabled: false,
+    submitted: false,
+    onSubmit: () => undefined,
+    highlightSubmit: false,
+    submitLabel: SALT_TABLE_SUBMIT_LABEL,
+  };
+
   it('labels the bench-record badge and Observed tag honestly', () => {
-    const wiring = getSaltTableWiring('che-04-salt-analysis');
-    const base = {
-      stationMenu: null,
-      testLabel: null,
-      outcomeCaption: null,
-      observationChoice: null,
-      inferenceChoice: null,
-      onObservationChange: () => undefined,
-      onInferenceChange: () => undefined,
-      onLogRow: () => undefined,
-      canLog: false,
-      rowAlreadyLogged: false,
-      logFeedback: null,
-      conclusionMenus: SALT_TABLE_CONCLUSION_MENUS,
-      conclusionValues: {},
-      onConclusionChange: () => undefined,
-      formulaLabel: SALT_TABLE_FORMULA_COPY.label,
-      formulaAriaLabel: SALT_TABLE_FORMULA_COPY.ariaLabel,
-      formulaPlaceholder: SALT_TABLE_FORMULA_COPY.placeholder,
-      formulaInput: '',
-      onFormulaInputChange: () => undefined,
-      vivaPrompt: wiring.pickViva(0, 'learn'),
-      vivaSelectedIndex: null,
-      onVivaSelect: () => undefined,
-      readiness: [],
-      examMode: false,
-      disabled: false,
-      submitted: false,
-      onSubmit: () => undefined,
-      highlightSubmit: false,
-      submitLabel: SALT_TABLE_SUBMIT_LABEL,
-    };
     const noStation = renderToStaticMarkup(
-      createElement(SaltLogPanel, { ...base, outcomeCaption: 'No visible change.' }),
+      createElement(SaltLogPanel, { ...panelBase, outcomeCaption: 'No visible change.' }),
     );
     expect(noStation).toContain('Perform a test');
     expect(noStation).not.toContain('Record the row');
@@ -1648,7 +1654,7 @@ describe('18. Clarity copy (readiness, guided viva, badges, catalog)', () => {
     expect(station).not.toBeNull();
     const withStation = renderToStaticMarkup(
       createElement(SaltLogPanel, {
-        ...base,
+        ...panelBase,
         stationMenu: station,
         testLabel: station?.label ?? null,
         outcomeCaption: 'No visible change.',
@@ -1659,7 +1665,7 @@ describe('18. Clarity copy (readiness, guided viva, badges, catalog)', () => {
 
     const logged = renderToStaticMarkup(
       createElement(SaltLogPanel, {
-        ...base,
+        ...panelBase,
         stationMenu: station,
         testLabel: station?.label ?? null,
         outcomeCaption: 'No visible change.',
@@ -1667,6 +1673,44 @@ describe('18. Clarity copy (readiness, guided viva, badges, catalog)', () => {
       }),
     );
     expect(logged).toContain('Row recorded');
+  });
+
+  it('keeps the active station menu and renders noticeCaption separately without Observed', () => {
+    const station = stationMenuFor('ttr-stn-bacl2');
+    expect(station).not.toBeNull();
+    const notice = 'Given salt and Wire gauze do not do anything together on this bench.';
+    const html = renderToStaticMarkup(
+      createElement(SaltLogPanel, {
+        ...panelBase,
+        stationMenu: station,
+        testLabel: station?.label ?? null,
+        outcomeCaption: 'No visible change.',
+        noticeCaption: notice,
+        canLog: false,
+      }),
+    );
+    expect(html).toContain('Observation menu');
+    expect(html).toContain('Inference menu');
+    expect(html).toContain('Observed');
+    expect(html).toContain('Record the row');
+    expect(html).toContain(notice);
+    const noticeTag = html.match(/<p[^>]*data-lt-bench-notice="true"[^>]*>.*?<\/p>/)?.[0] ?? '';
+    expect(noticeTag).toContain(notice);
+    expect(noticeTag).not.toContain('Observed');
+    const logBtnTag = html.match(/<button[^>]*id="lt-log-btn"[^>]*>/)?.[0] ?? '';
+    expect(logBtnTag).toContain('disabled');
+
+    const noticeOnly = renderToStaticMarkup(
+      createElement(SaltLogPanel, {
+        ...panelBase,
+        outcomeCaption: null,
+        noticeCaption: notice,
+      }),
+    );
+    expect(noticeOnly).toContain(notice);
+    expect(noticeOnly).toContain('Perform a test');
+    expect(noticeOnly).not.toContain('Observed');
+    expect(noticeOnly).not.toContain('Record the row');
   });
 
   it('pins the fresh-pinch clarifier on catalog procedure step 2', () => {

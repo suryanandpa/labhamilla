@@ -66,7 +66,7 @@ These **33** labs currently ship with a working, interactive apparatus and bench
 | `bot-02-dicot-monocot-anatomy` | T.S. Dicot & Monocot Stem and Root — Ground Plan & Enlarged Portion |
 | `bot-03-cs-anther` | C.S. of Anther — Structure & Microsporangium |
 | `bot-04-plant-spotters` | Plant Spotters: Algae, Fungi, Bryophytes, Pteridophytes & Gymnosperms |
-| `bot-05-ecology-biotech-spotters` | Ecology & Biotechnology Spotters: Lichen, Epiphytes, Parasites, Bt Cotton, Bioreactor & Cloning Vector |
+| `bot-05-ecology-biotech-spotters` | Ecology & Biotechnology Spotters: Lichen, Epiphytes, Parasites, Bt Cotton & Bioreactor |
 
 #### Zoology (4)
 

@@ -25,6 +25,8 @@ export interface SaltLogPanelProps {
   testLabel: string | null;
   /** Outcome caption for the beat (rendered only after the student's own action). */
   outcomeCaption: string | null;
+  /** No-op/refusal notice; shown as a neutral callout without the Observed label. */
+  noticeCaption?: string | null;
   observationChoice: string | null;
   inferenceChoice: string | null;
   onObservationChange: (value: string) => void;
@@ -62,6 +64,7 @@ export function SaltLogPanel(props: SaltLogPanelProps) {
     stationMenu,
     testLabel,
     outcomeCaption,
+    noticeCaption,
     observationChoice,
     inferenceChoice,
     onObservationChange,
@@ -108,6 +111,18 @@ export function SaltLogPanel(props: SaltLogPanelProps) {
             <Badge tone="neutral">Perform a test</Badge>
           )}
         </div>
+
+        {noticeCaption ? (
+          <p
+            role="status"
+            aria-live="polite"
+            data-lt-bench-notice="true"
+            className="flex items-start gap-2 rounded-btn border-2 border-rim bg-subtle px-3 py-2 text-xs font-bold leading-relaxed text-ink"
+          >
+            <CircleAlert className="mt-0.5 h-4 w-4 shrink-0 text-ink-2" aria-hidden="true" />
+            <span>{noticeCaption}</span>
+          </p>
+        ) : null}
 
         {outcomeCaption ? (
           <p

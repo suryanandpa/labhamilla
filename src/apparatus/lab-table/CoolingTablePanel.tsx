@@ -33,7 +33,7 @@ const ROW_CLASS =
   'flex min-h-11 cursor-pointer items-start gap-2 whitespace-normal rounded-btn border-2 border-line bg-card px-2.5 py-2 text-xs font-semibold leading-snug text-ink hover:border-rim';
 const FORMULA_ROW_CLASS =
   'flex min-h-11 cursor-pointer items-start gap-2 whitespace-normal rounded-btn border-2 border-line bg-card px-2.5 py-2 text-xs font-semibold leading-snug text-ink hover:border-rim';
-const RADIO_CLASS = 'mt-0.5 h-4 w-4 shrink-0 accent-[#F3722C]';
+const RADIO_CLASS = 'mt-0.5 h-4 w-4 shrink-0 accent-[#E09F1F]';
 
 const GRAPH_ANALYSIS_HINT =
   'The curve falls like an exponential decay; a plot of log(θ − θ₀) against t is a straight line with slope −k.';
@@ -188,7 +188,7 @@ export function CoolingTablePanel(props: CoolingTablePanelProps) {
                   checked={Boolean(formulaChecks[option.key])}
                   disabled={disabled}
                   onChange={(event) => onFormulaToggle(option.key, event.target.checked)}
-                  className="mt-0.5 h-4 w-4 shrink-0 accent-[#F3722C]"
+                  className="mt-0.5 h-4 w-4 shrink-0 accent-[#E09F1F]"
                 />
                 <span className="min-w-0 flex-1">{option.label}</span>
                 <span className="mono-num shrink-0 rounded-full border-2 border-line bg-elevated px-2 py-0.5 text-[11px] font-bold text-ink-2">

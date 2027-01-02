@@ -102,10 +102,10 @@ export function SaltLogPanel(props: SaltLogPanelProps) {
           </h3>
           {rowAlreadyLogged ? (
             <Badge tone="ok">Row recorded</Badge>
-          ) : outcomeCaption ? (
+          ) : stationMenu && outcomeCaption ? (
             <Badge tone="warn">Record the row</Badge>
           ) : (
-            <Badge tone="neutral">Perform a test on the bench</Badge>
+            <Badge tone="neutral">Perform a test</Badge>
           )}
         </div>
 
@@ -114,7 +114,7 @@ export function SaltLogPanel(props: SaltLogPanelProps) {
             data-lt-bench-outcome="true"
             className="rounded-btn border-2 border-rim bg-card px-3 py-2 text-xs font-bold leading-relaxed text-ink"
           >
-            <span className="micro-label mr-1.5">Observed</span>
+            {stationMenu ? <span className="micro-label mr-1.5">Observed</span> : null}
             {outcomeCaption}
           </p>
         ) : (

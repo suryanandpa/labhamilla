@@ -791,11 +791,21 @@ export function LabTableScene(props: LabTableSceneProps) {
               key={verb}
               id={'lt-verb-' + verb}
               type="button"
-              aria-label={verb + ' the object in hand'}
+              aria-label={
+                verb === 'cap'
+                  ? carried?.capped
+                    ? 'Uncap the object in hand'
+                    : 'Cap the object in hand'
+                  : verb + ' the object in hand'
+              }
               onClick={() => handleToolbarVerb(verb)}
               className="inline-flex min-h-11 items-center rounded-full border-[2.5px] border-rim bg-card px-3 font-display text-xs font-semibold leading-none text-ink shadow-[0_3px_0_var(--shadow-ink)] transition-transform active:translate-y-[2px]"
             >
-              {verb.charAt(0).toUpperCase() + verb.slice(1)}
+              {verb === 'cap'
+                ? carried?.capped
+                  ? 'Uncap'
+                  : 'Cap'
+                : verb.charAt(0).toUpperCase() + verb.slice(1)}
             </button>
           ))}
         </div>

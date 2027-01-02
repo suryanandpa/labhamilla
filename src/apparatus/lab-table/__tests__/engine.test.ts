@@ -1,3 +1,5 @@
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import catalogJson from '@data/syllabus/chemistry/catalog.json';
 import zoologyCatalogJson from '@data/syllabus/zoology/catalog.json';
@@ -23,6 +25,7 @@ import {
   pickSaltViva,
   saltFormula,
   saltName,
+  saltVivaOptionOrder,
   stationInferenceFor,
   stationObservationFor,
   vivaConclusionLeaksSalt,
@@ -88,13 +91,18 @@ import {
   deriveSaltTableStage,
   getSaltTableWiring,
   gradeSaltTableAttempt,
+  liquidTintForOutcome,
   listSaltTableHexes,
+  noopOutcomeForCaption,
+  pickSaltTableViva,
+  replaySaltTableWithTints,
   resolveTableActivation,
   outcomeForStation,
   routeTablePour,
   stationMenuFor,
   type SaltTableRow,
 } from '../saltTableLab';
+import { SaltLogPanel } from '../SaltLogPanel';
 
 /* -------------------------------------------------------------------------- */
 
@@ -1331,5 +1339,339 @@ describe('16. Experience pass — measured 360 bench, close-up beats, dock coher
     expect(carryGuidanceFor.length).toBe(1);
     const sweep = listLabTableGuardSweep();
     for (const attr of LAB_TABLE_FORBIDDEN_ATTRS) expect(sweep).toContain(attr);
+  });
+});
+
+/* ================================ group 17 ================================ */
+
+function stripTints(set: TableObjectSet): TableObjectSet {
+  return {
+    ...set,
+    objects: set.objects.map((object) => {
+      if (object.contents.kind !== 'solution' || object.contents.tintHex === undefined) return object;
+      const { tintHex: _tintHex, ...contents } = object.contents;
+      return { ...object, contents };
+    }),
+  };
+}
+
+function foldCopperLog(events: readonly RawEvent[], initial?: TableObjectSet) {
+  const spec = LEARN_SALT;
+  const reactions = buildSaltTableReactions(spec);
+  let state = initial ?? createSaltTableObjectSet();
+  let log = [] as ReturnType<typeof appendTableEvent>;
+  events.forEach((event, index) => {
+    const result = applyVerb(state, event.verb, event.actorId, event.targetId, reactions, {
+      seq: index,
+    });
+    state = result.state;
+    log = appendTableEvent(log, result.event);
+  });
+  return { log, state, reactions };
+}
+
+describe('17. Honest feedback (tints, refusals, no-op reasons)', () => {
+  it('paints only colour-bearing outcome glyph tints from the frozen palette', () => {
+    const hexes = listSaltTableHexes();
+    let painted = 0;
+    let unpainted = 0;
+    for (const spec of PAIR_SPECS) {
+      for (const stationId of SALT_STATION_IDS) {
+        const outcome = outcomeForStation(spec, stationId);
+        const shape = outcome.glyph.shape;
+        const colourBearing = shape === 'swatch' || shape === 'ppt-cluster' || shape === 'flame-tongue';
+        const tint = liquidTintForOutcome(outcome);
+        if (colourBearing) {
+          expect(tint, stationId).toBe(outcome.glyph.tintHex);
+          expect(tint, stationId).not.toBeNull();
+          if (tint) {
+            expect(hexes).toContain(tint);
+            expect(isBlueDominantHex(tint), tint).toBe(false);
+          }
+          painted += 1;
+        } else {
+          expect(tint, stationId).toBeNull();
+          unpainted += 1;
+        }
+      }
+    }
+    expect(painted).toBeGreaterThan(0);
+    expect(unpainted).toBeGreaterThan(0);
+    expect(
+      liquidTintForOutcome({ ...outcomeForStation(LEARN_SALT, 'ttr-stn-group-2'), refused: true }),
+    ).toBeNull();
+    expect(liquidTintForOutcome(null)).toBeNull();
+  });
+
+  it('replays the canonical copper log with honest tints and exact chemistry parity', () => {
+    const initial = createSaltTableObjectSet();
+    const tubeContents = (set: TableObjectSet) =>
+      set.objects.find((object) => object.id === 'tube-1')?.contents;
+
+    /* Preliminary glyph is the documented smell-squiggle quirk: no tint yet. */
+    const prelim = foldCopperLog([SCOOP('tube-1'), POUR(R_WASH, 'tube-1')], initial);
+    const afterPrelim = replaySaltTableWithTints(initial, prelim.log, prelim.reactions);
+    const prelimContents = tubeContents(afterPrelim);
+    expect(prelimContents?.kind).toBe('solution');
+    if (prelimContents?.kind === 'solution') expect(prelimContents.tintHex).toBeUndefined();
+
+    /* Group II black precipitate paints the blackPpt tint. */
+    const group2 = foldCopperLog(
+      [
+        SCOOP('tube-1'),
+        POUR(R_WASH, 'tube-1'),
+        POUR(R_NAOH, 'tube-1'),
+        POUR(R_DILUTE_HCL, 'tube-1'),
+        POUR(R_H2S_ACID, 'tube-1'),
+      ],
+      initial,
+    );
+    const afterGroup2 = replaySaltTableWithTints(initial, group2.log, group2.reactions);
+    const group2Contents = tubeContents(afterGroup2);
+    expect(group2Contents?.kind).toBe('solution');
+    if (group2Contents?.kind === 'solution') expect(group2Contents.tintHex).toBe(SALT_PALETTE.blackPpt);
+
+    /* Excess NH4OH confirm paints the deepSlate tint. */
+    const full = foldCopperLog(
+      [
+        SCOOP('tube-1'),
+        POUR(R_WASH, 'tube-1'),
+        POUR(R_NAOH, 'tube-1'),
+        POUR(R_DILUTE_HCL, 'tube-1'),
+        POUR(R_H2S_ACID, 'tube-1'),
+        POUR(R_NH4OH, 'tube-1'),
+        POUR(R_NH4OH, 'tube-1'),
+      ],
+      initial,
+    );
+    const afterConfirm = replaySaltTableWithTints(initial, full.log, full.reactions);
+    const confirmContents = tubeContents(afterConfirm);
+    expect(confirmContents?.kind).toBe('solution');
+    if (confirmContents?.kind === 'solution') expect(confirmContents.tintHex).toBe(SALT_PALETTE.deepSlate);
+    expect(replaySaltTableWithTints(initial, full.log, full.reactions)).toEqual(afterConfirm);
+
+    /* Parity: stripping the tint reproduces the plain kernel replay exactly. */
+    const plain = replayTableEvents(initial, full.log, full.reactions);
+    expect(stripTints(afterConfirm)).toEqual(plain);
+    expect(tubeContents(stripTints(afterConfirm))).toEqual(tubeContents(plain));
+
+    /* A refused pour leaves the tinted contents untouched. */
+    const tintedRun = foldCopperLog(
+      [SCOOP('tube-1'), POUR(R_WASH, 'tube-1'), POUR(R_BACL2, 'tube-1')],
+      initial,
+    );
+    const beforeRefusal = replaySaltTableWithTints(initial, tintedRun.log, tintedRun.reactions);
+    const beforeContents = tubeContents(beforeRefusal);
+    expect(beforeContents?.kind).toBe('solution');
+    if (beforeContents?.kind === 'solution') expect(beforeContents.tintHex).toBe(SALT_PALETTE.whitePpt);
+    const refused = applyVerb(beforeRefusal, 'pour', R_NH4CL, 'tube-1', tintedRun.reactions, {
+      seq: tintedRun.log.length,
+    });
+    expect(refused.outcome?.refused).toBe(true);
+    const withRefusal = appendTableEvent(tintedRun.log, refused.event);
+    const afterRefusal = replaySaltTableWithTints(initial, withRefusal, tintedRun.reactions);
+    expect(tubeContents(afterRefusal)).toEqual(beforeContents);
+
+    /* Drained tube shows empty contents. */
+    const drainedRun = foldCopperLog(
+      [SCOOP('tube-1'), POUR(R_WASH, 'tube-1'), { verb: 'drain', actorId: 'tube-1', targetId: null }],
+      initial,
+    );
+    const afterDrain = replaySaltTableWithTints(initial, drainedRun.log, drainedRun.reactions);
+    expect(tubeContents(afterDrain)).toEqual({ kind: 'empty' });
+  });
+
+  it('refuses a pour onto a capped tube with a visible reason', () => {
+    const spec = LEARN_SALT;
+    const capped = applyVerb(
+      createSaltTableObjectSet(),
+      'cap',
+      'tube-1',
+      null,
+      buildSaltTableReactions(spec),
+      { seq: 0 },
+    ).state;
+    expect(capped.objects.find((object) => object.id === 'tube-1')?.capped).toBe(true);
+    const blocked = resolveTableActivation(R_WASH, 'tube-1', capped);
+    expect(blocked.kind).toBe('none');
+    if (blocked.kind === 'none') {
+      expect(blocked.reason).toContain('capped');
+      expect(blocked.reason).toContain('uncap');
+    }
+    expect(resolveTableActivation(R_WASH, 'tube-1', createSaltTableObjectSet())).toEqual({
+      kind: 'verb',
+      verb: 'pour',
+      actorId: R_WASH,
+      targetId: 'tube-1',
+    });
+  });
+
+  it('builds a neutral no-op outcome for bench refusal captions', () => {
+    const caption = 'Given salt and Wire gauze do not do anything together on this bench.';
+    const outcome = noopOutcomeForCaption(caption);
+    expect(outcome.kind).toBe('none');
+    expect(outcome.glyph).toEqual({ shape: 'clear', tintHex: SALT_PALETTE.cream });
+    expect(outcome.caption).toBe(caption);
+    expect(outcome.refused).toBeUndefined();
+  });
+
+  it('pins the refused-beat and caption-priority wiring in LabTable source', () => {
+    const source = RIG_SOURCE['../LabTable.tsx'] ?? '';
+    expect(source.length).toBeGreaterThan(500);
+    expect(source).toContain('replaySaltTableWithTints(');
+    expect(source).toContain('if (result.outcome?.refused)');
+    expect(source).toContain("playSfx('alla-thud')");
+    expect(source).toContain('setNoopCaption(result.outcome.caption)');
+    expect(source).toContain('noopCaption ?? lastBeat?.outcome?.caption ?? null');
+    expect(source).toContain('noopOutcomeForCaption(noopCaption)');
+    expect(source).toContain('!noopCaption && lastBeat?.stationId');
+    expect(source).not.toContain('lastBeat?.outcome?.caption ?? noopCaption');
+  });
+});
+
+/* ================================ group 18 ================================ */
+
+const READINESS_DETAIL =
+  'Walk the zero group and the group reagents one by one in classic order, logging each row — the order is read from the sequence the tests were actually run in, so an earlier out-of-order test fails this item.';
+
+const GUIDED_VIVA_OPTIONS = [
+  'CuSO₄',
+  'CuCO₃ — an insoluble salt',
+  'ZnSO₄ — a white salt',
+  'PbSO₄ — an insoluble salt',
+];
+
+describe('18. Clarity copy (readiness, guided viva, badges, catalog)', () => {
+  it('explains the log-order rule on a failing cation-walk readiness item only', () => {
+    const spec = LEARN_SALT;
+    const passed = buildSaltTableReadiness(perfectInputs(spec), spec).find(
+      (item) => item.id === 'cation-walk',
+    );
+    expect(passed?.passed).toBe(true);
+    expect(passed?.detail).toBe('Every station from the zero group to the hit group is recorded.');
+
+    const { log } = foldCopperLog([
+      SCOOP('tube-1'),
+      POUR(R_WASH, 'tube-1'),
+      POUR(R_NAOH, 'tube-1'),
+      POUR(R_H2S_ACID, 'tube-1'),
+      POUR(R_DILUTE_HCL, 'tube-1'),
+    ]);
+    const failedInputs = {
+      log,
+      rows: canonicalRows(spec),
+      conclusions: {
+        [SALT_TABLE_ANION_MENU_ID]: ANION_LABELS[spec.anion],
+        [SALT_TABLE_CATION_MENU_ID]: CATION_LABELS[spec.cation],
+      },
+      formulaInput: spec.formula,
+      vivaCorrect: true,
+      vivaAnswered: true,
+    };
+    const liveFail = buildSaltTableReadiness(failedInputs, spec).find(
+      (item) => item.id === 'cation-walk',
+    );
+    expect(liveFail?.passed).toBe(false);
+    expect(liveFail?.detail).toBe(READINESS_DETAIL);
+    expect(liveFail?.detail).toContain('classic order');
+    expect(liveFail?.detail).toContain('sequence');
+    const gradedFail = gradeSaltTableAttempt(failedInputs, spec).readiness.find(
+      (item) => item.id === 'cation-walk',
+    );
+    expect(gradedFail?.detail).toBe(READINESS_DETAIL);
+    expect(MALAYALAM_RE.test(READINESS_DETAIL)).toBe(false);
+  });
+
+  it('shows the copper worked example in Guided Practice and Watch How while exam delegates to the frozen picker', () => {
+    for (const [seed, mode] of [
+      [0, 'learn'],
+      [11, 'auto-demo'],
+    ] as const) {
+      const prompt = pickSaltTableViva(seed, mode);
+      expect(prompt.id, seed + '/' + mode).toBe('ttr-v4-cu');
+      expect(prompt.options).toHaveLength(4);
+      expect(prompt.options[prompt.correctIndex]).toBe('CuSO₄');
+      expect(prompt.explanation).toContain('copper(II) sulphate');
+      expect(prompt.explanation).not.toContain('zinc sulphate');
+      expect(prompt).toEqual(pickSaltTableViva(seed, mode));
+      const order = saltVivaOptionOrder(seed);
+      expect(prompt.options).toEqual(order.map((index) => GUIDED_VIVA_OPTIONS[index]));
+      expect(prompt.correctIndex).toBe(order.indexOf(0));
+    }
+    for (let seed = 1; seed <= 200; seed += 1) {
+      expect(pickSaltTableViva(seed, 'exam')).toEqual(pickSaltViva(seed, 'exam'));
+    }
+    expect(getSaltTableWiring('che-04-salt-analysis').pickViva(0, 'learn').id).toBe('ttr-v4-cu');
+  });
+
+  it('labels the bench-record badge and Observed tag honestly', () => {
+    const wiring = getSaltTableWiring('che-04-salt-analysis');
+    const base = {
+      stationMenu: null,
+      testLabel: null,
+      outcomeCaption: null,
+      observationChoice: null,
+      inferenceChoice: null,
+      onObservationChange: () => undefined,
+      onInferenceChange: () => undefined,
+      onLogRow: () => undefined,
+      canLog: false,
+      rowAlreadyLogged: false,
+      logFeedback: null,
+      conclusionMenus: SALT_TABLE_CONCLUSION_MENUS,
+      conclusionValues: {},
+      onConclusionChange: () => undefined,
+      formulaLabel: SALT_TABLE_FORMULA_COPY.label,
+      formulaAriaLabel: SALT_TABLE_FORMULA_COPY.ariaLabel,
+      formulaPlaceholder: SALT_TABLE_FORMULA_COPY.placeholder,
+      formulaInput: '',
+      onFormulaInputChange: () => undefined,
+      vivaPrompt: wiring.pickViva(0, 'learn'),
+      vivaSelectedIndex: null,
+      onVivaSelect: () => undefined,
+      readiness: [],
+      examMode: false,
+      disabled: false,
+      submitted: false,
+      onSubmit: () => undefined,
+      highlightSubmit: false,
+      submitLabel: SALT_TABLE_SUBMIT_LABEL,
+    };
+    const noStation = renderToStaticMarkup(
+      createElement(SaltLogPanel, { ...base, outcomeCaption: 'No visible change.' }),
+    );
+    expect(noStation).toContain('Perform a test');
+    expect(noStation).not.toContain('Record the row');
+    expect(noStation).not.toContain('Observed');
+
+    const station = stationMenuFor('ttr-stn-bacl2');
+    expect(station).not.toBeNull();
+    const withStation = renderToStaticMarkup(
+      createElement(SaltLogPanel, {
+        ...base,
+        stationMenu: station,
+        testLabel: station?.label ?? null,
+        outcomeCaption: 'No visible change.',
+      }),
+    );
+    expect(withStation).toContain('Record the row');
+    expect(withStation).toContain('Observed');
+
+    const logged = renderToStaticMarkup(
+      createElement(SaltLogPanel, {
+        ...base,
+        stationMenu: station,
+        testLabel: station?.label ?? null,
+        outcomeCaption: 'No visible change.',
+        rowAlreadyLogged: true,
+      }),
+    );
+    expect(logged).toContain('Row recorded');
+  });
+
+  it('pins the fresh-pinch clarifier on catalog procedure step 2', () => {
+    const lab = catalogLab('che-04-salt-analysis');
+    expect(lab.recordBlueprint.procedure[1]).toContain('fresh pinch');
+    expect(lab.recordBlueprint.procedure[1]).toContain('not on the dissolved solution');
   });
 });

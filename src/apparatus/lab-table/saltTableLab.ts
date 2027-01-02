@@ -36,6 +36,7 @@ import {
   pickSaltViva,
   saltFormula,
   saltName,
+  saltVivaOptionOrder,
   stationInferenceFor,
   stationObservationFor,
   type AnionId,
@@ -56,6 +57,7 @@ import {
   createLabObject,
   createTableObjectSet,
   objectById,
+  updateObject,
   type LabContents,
   type LabObject,
   type LabObjectKind,
@@ -358,6 +360,49 @@ export function outcomeForStation(spec: SaltSpec, stationId: SaltStationId): Rea
 function outcomeOf(caption: string): ReactionOutcome {
   const glyph = glyphForObservation(caption);
   return { kind: kindForGlyph(glyph), caption, glyph };
+}
+
+/** Exam-safe bench-refusal outcome for a pair that shares no verb (neutral caption, no chemistry). */
+export function noopOutcomeForCaption(caption: string): ReactionOutcome {
+  return { kind: 'none', caption, glyph: CLEAR_GLYPH };
+}
+
+/**
+ * Honest liquid tint for a resolved outcome: colour-change swatches and precipitate
+ * clusters paint the outcome glyph's own frozen tint; gas, fumes, smell and clear
+ * captions leave the tube's tint untouched. Returns null when nothing is painted.
+ */
+export function liquidTintForOutcome(outcome: ReactionOutcome | null): string | null {
+  if (!outcome || outcome.refused) return null;
+  const shape = outcome.glyph.shape;
+  if (shape === 'swatch' || shape === 'ppt-cluster' || shape === 'flame-tongue') {
+    return outcome.glyph.tintHex;
+  }
+  return null;
+}
+
+/** Replays a log exactly like replayTableEvents, painting each colour-bearing outcome's tint into its tube. */
+export function replaySaltTableWithTints(
+  initial: TableObjectSet,
+  log: TableLog,
+  reactions: ReactionTable,
+): TableObjectSet {
+  let state = initial;
+  for (const event of log) {
+    const result = applyVerb(state, event.verb, event.actorId, event.targetId, reactions, {
+      seq: event.seq,
+    });
+    state = result.state;
+    const tint = liquidTintForOutcome(result.outcome);
+    const targetId = event.targetId;
+    if (tint && targetId) {
+      const target = objectById(state, targetId);
+      if (target && target.contents.kind === 'solution') {
+        state = updateObject(state, targetId, { contents: { ...target.contents, tintHex: tint } });
+      }
+    }
+  }
+  return state;
 }
 
 /* ------------------------------ Route decisions --------------------------- */
@@ -788,13 +833,28 @@ export interface SaltTableGradedAttempt {
   readiness: ReturnType<typeof buildSaltReadinessChecklist>;
 }
 
+/** Readiness list with the che-04 clarity copy (frozen checklist untouched). */
+export function withSaltTableReadinessCopy(
+  items: ReturnType<typeof buildSaltReadinessChecklist>,
+): ReturnType<typeof buildSaltReadinessChecklist> {
+  return items.map((item) =>
+    item.id === 'cation-walk' && !item.passed
+      ? {
+          ...item,
+          detail:
+            'Walk the zero group and the group reagents one by one in classic order, logging each row — the order is read from the sequence the tests were actually run in, so an earlier out-of-order test fails this item.',
+        }
+      : item,
+  );
+}
+
 export function gradeSaltTableAttempt(
   inputs: SaltTableAttemptInputs,
   spec: SaltSpec,
 ): SaltTableGradedAttempt {
   const gradeInput = deriveSaltTableGradeInput(inputs, spec);
   const breakdown = gradeSaltAttempt(gradeInput);
-  const readiness = buildSaltReadinessChecklist(gradeInput, spec);
+  const readiness = withSaltTableReadinessCopy(buildSaltReadinessChecklist(gradeInput, spec));
   const passed = readiness.filter((item) => item.passed).length;
   return {
     breakdown,
@@ -804,7 +864,7 @@ export function gradeSaltTableAttempt(
 }
 
 export function buildSaltTableReadiness(inputs: SaltTableAttemptInputs, spec: SaltSpec) {
-  return buildSaltReadinessChecklist(deriveSaltTableGradeInput(inputs, spec), spec);
+  return withSaltTableReadinessCopy(buildSaltReadinessChecklist(deriveSaltTableGradeInput(inputs, spec), spec));
 }
 
 /* --------------------------------- Reveal --------------------------------- */
@@ -1026,11 +1086,40 @@ export interface SaltTableWiring {
   deriveStage(rows: readonly SaltTableRow[]): AnalysisStage;
 }
 
+/** Guided Practice / Watch How worked example aligned to the guided copper(II) sulphate bench. */
+const GUIDED_VIVA_BASE: SaltVivaPrompt = {
+  id: 'ttr-v4-cu',
+  question:
+    'A pale-blue water-soluble salt: no gas with dilute HCl; BaCl₂ gives a white precipitate insoluble in dilute HCl; H₂S in acidic medium gives a black precipitate; excess NH₄OH gives a deep blue solution. The salt is',
+  options: ['CuSO₄', 'CuCO₃ — an insoluble salt', 'ZnSO₄ — a white salt', 'PbSO₄ — an insoluble salt'],
+  correctIndex: 0,
+  explanation:
+    'No gas with dilute HCl rules out carbonate; the BaCl₂ precipitate insoluble in dilute HCl confirms sulphate; the black precipitate with H₂S in acidic medium places the cation in Group II — copper; excess NH₄OH turning it deep blue confirms Cu²⁺. The salt is CuSO₄ (copper(II) sulphate).',
+};
+
+/**
+ * Guided/Watch How show the copper worked example that matches the guided bench.
+ * Exam Test delegates to the frozen seeded picker unchanged (worked-conclusion guard intact).
+ */
+export function pickSaltTableViva(seed: number, mode: ExamMode): SaltVivaPrompt {
+  if (mode === 'exam') return pickSaltViva(seed, mode);
+  const order = saltVivaOptionOrder(seed);
+  const options = order.map((index) => GUIDED_VIVA_BASE.options[index] ?? '');
+  const correctIndex = order.indexOf(GUIDED_VIVA_BASE.correctIndex);
+  return {
+    id: GUIDED_VIVA_BASE.id,
+    question: GUIDED_VIVA_BASE.question,
+    options,
+    correctIndex: correctIndex >= 0 ? correctIndex : 0,
+    explanation: GUIDED_VIVA_BASE.explanation,
+  };
+}
+
 const SALT_TABLE_WIRING: SaltTableWiring = {
   labId: 'che-04-salt-analysis',
   labSlug: 'lab-table-salt',
   generateSpec: (seed, mode) => generateSaltSpec(seed, mode),
-  pickViva: (seed, mode) => pickSaltViva(seed, mode),
+  pickViva: (seed, mode) => pickSaltTableViva(seed, mode),
   reactions: (spec) => buildSaltTableReactions(spec),
   route: (spec, reagent, target, heated) => routeTablePour(spec, reagent, target, heated),
   objectSet: () => createSaltTableObjectSet(),
@@ -1102,10 +1191,23 @@ export function resolveTableActivation(
   if (carryId === tappedId) return { kind: 'put-down' };
   const carried = objectById(set, carryId);
   if (!carried) return { kind: 'pick', objectId: tappedId };
+  const verbActivation = (
+    verb: TableVerbId,
+    actorId: string,
+    targetId: string,
+  ): TableActivation => {
+    if (verb === 'pour') {
+      const target = objectById(set, targetId);
+      if (target && target.capped) {
+        return { kind: 'none', reason: target.label + ' is capped — uncap it first, then pour.' };
+      }
+    }
+    return { kind: 'verb', verb, actorId, targetId };
+  };
   const forward = resolvePairVerb(carried, tapped);
-  if (forward) return { kind: 'verb', verb: forward, actorId: carryId, targetId: tappedId };
+  if (forward) return verbActivation(forward, carryId, tappedId);
   const backward = resolvePairVerb(tapped, carried);
-  if (backward) return { kind: 'verb', verb: backward, actorId: tappedId, targetId: carryId };
+  if (backward) return verbActivation(backward, tappedId, carryId);
   return {
     kind: 'none',
     reason: carried.label + ' and ' + tapped.label + ' do not do anything together on this bench.',

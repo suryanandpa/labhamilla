@@ -125,6 +125,7 @@ import {
   type BackdropAnchors,
   type BackdropRect,
 } from '../lab-table/scene/TableBackdrop';
+import { LabTableScene } from '../lab-table/scene/LabTableScene';
 import { SFX_NAMES } from '@/utils/sfx';
 import { mulberry32 } from '@/utils/seededRandom';
 
@@ -2071,6 +2072,55 @@ describe('11. Pour-stream beat juice', () => {
     expect(block.includes('#')).toBe(false);
     expect(block.includes('tintHex')).toBe(false);
     expect(block.includes('contents')).toBe(false);
+  });
+});
+
+/* ================================ group 12 ================================ */
+
+describe('12. Cap toolbar label reflects the held vessel state', () => {
+  it('switches the cap verb label between Cap and Uncap with no chemistry words', () => {
+    const base = createTableObjectSet(
+      [createLabObject({ id: 'tube-1', kind: 'test-tube', label: 'Tube 1', slotId: 'rack-1' })],
+      [],
+    );
+    const layoutEntries: TableLayoutEntry[] = [{ id: 'tube-1', zone: 'bench' }];
+    const renderScene = (set: TableObjectSet): string =>
+      renderToStaticMarkup(
+        createElement(LabTableScene, {
+          objectSet: set,
+          layoutEntries,
+          carryId: 'tube-1',
+          outcome: null,
+          quip: null,
+          quipNonce: 0,
+          stageOrder: [],
+          stageLabels: {},
+          stageCurrent: '',
+          shelfLegend: [],
+          examMode: false,
+          demoMode: false,
+          lastBeat: null,
+          onActivate: () => undefined,
+          onVerb: () => undefined,
+        }),
+      );
+
+    const uncapped = renderScene(base);
+    expect(uncapped).toContain('id="lt-verb-cap"');
+    expect(uncapped).toContain('>Cap<');
+    expect(uncapped).not.toContain('>Uncap<');
+    expect(uncapped).toContain('aria-label="Cap the object in hand"');
+
+    const capped = applyVerb(base, 'cap', 'tube-1', null, TEST_RULES, { seq: 0 }).state;
+    expect(objectById(capped, 'tube-1')?.capped).toBe(true);
+    const cappedMarkup = renderScene(capped);
+    expect(cappedMarkup).toContain('id="lt-verb-cap"');
+    expect(cappedMarkup).toContain('>Uncap<');
+    expect(cappedMarkup).not.toContain('>Cap<');
+    expect(cappedMarkup).toContain('aria-label="Uncap the object in hand"');
+    expect(CHEMISTRY_WORDS.test('Uncap the object in hand')).toBe(false);
+    expect(CHEMISTRY_WORDS.test('Cap the object in hand')).toBe(false);
+    expect(CHEMISTRY_WORDS.test('Uncap')).toBe(false);
   });
 });
 

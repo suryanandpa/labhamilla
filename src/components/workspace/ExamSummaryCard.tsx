@@ -23,6 +23,17 @@ const VERDICT_META: Readonly<
   empty: { label: 'No marks earned', tone: 'bad', mood: 'shocked' },
 };
 
+/** Humanises internal machine notes (e.g. practice-readiness-items:3/5, trial_slot_reused). */
+export function formatSubmissionNote(note: string): string {
+  const readiness = note.match(/^practice-readiness-items:(\d+)\/(\d+)$/);
+  if (readiness) return 'Practice readiness: ' + readiness[1] + '/' + readiness[2];
+  if (/^[a-z0-9]+(?:_[a-z0-9]+)+$/.test(note)) {
+    const words = note.replace(/_/g, ' ');
+    return words.charAt(0).toUpperCase() + words.slice(1);
+  }
+  return note;
+}
+
 /**
  * Reusable chunky cartoon result card rendered after an Exam Test or Guided Practice submission.
  * Zero-blue warm progress bars, Roast Dial post-exam verdict, LabBuddy mood, and one-shot SFX.
@@ -141,7 +152,7 @@ export function ExamSummaryCard({
           <span className="micro-label">Flags</span>
           {notes.map((note, index) => (
             <Badge key={note + '-' + index} tone="neutral" mono>
-              {note}
+              {formatSubmissionNote(note)}
             </Badge>
           ))}
         </div>

@@ -1260,7 +1260,7 @@ describe('11. Catalog, index and zero-blue/raw-source audit', () => {
     expect(blueprint.result).toContain('The given salt is');
   });
 
-  it('keeps che-04 apparatus/procedure byte-identical (plus the sanctioned FeSO₄ completion) and the typo fix', () => {
+  it('keeps che-04 apparatus/procedure byte-identical (plus the sanctioned FeSO₄ completion, the fresh-pinch clarifier and the typo fix)', () => {
     const lab = catalogLab('che-04-salt-analysis');
     expect(lab.recordBlueprint.apparatus).toEqual([
       'Test tubes, test tube stand and test tube holder',
@@ -1271,7 +1271,7 @@ describe('11. Catalog, index and zero-blue/raw-source audit', () => {
     ]);
     expect(lab.recordBlueprint.procedure).toEqual([
       'Note the colour, smell and solubility of the given salt in water; prepare a clear aqueous solution.',
-      'Carry out the preliminary tests and systematic anion tests with dilute HCl, conc. H₂SO₄, BaCl₂, AgNO₃ and lime water as appropriate; confirm the anion with a specific test.',
+      'Carry out the preliminary tests and systematic anion tests with dilute HCl, conc. H₂SO₄, BaCl₂, AgNO₃ and lime water as appropriate — dilute HCl goes on a fresh pinch of the salt, not on the dissolved solution; confirm the anion with a specific test.',
       'Test the aqueous solution with group reagents from Group I to Group VI, one by one, and record the precipitate or colour change in each case.',
       'Perform the confirmatory test for the cation indicated by the group analysis and confirm it with the anion.',
       'Write the inferences in tabular form and deduce the chemical formula and name of the salt with balanced charges.',

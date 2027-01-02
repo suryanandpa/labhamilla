@@ -50,6 +50,8 @@ import {
   createSaltTableObjectSet,
   getSaltTableWiring,
   gradeSaltTableAttempt,
+  noopOutcomeForCaption,
+  replaySaltTableWithTints,
   resolveTableActivation,
   stationMenuFor,
   truthObservationFor,
@@ -147,7 +149,7 @@ function LabTableInner(props: ApparatusContract) {
   /* --------------------------- Derived bench ---------------------------- */
   const activeLog = isDemo ? demoFrame.events : log;
   const objectSet = useMemo(
-    () => replayTableEvents(initialSet, activeLog, reactions),
+    () => replaySaltTableWithTints(initialSet, activeLog, reactions),
     [initialSet, activeLog, reactions],
   );
 
@@ -170,9 +172,10 @@ function LabTableInner(props: ApparatusContract) {
   /** The latest logged beat (identity-stable per log change): drives the scene close-up camera. */
   const beatRef = useMemo(() => lastTableBeat(activeLog), [activeLog]);
 
-  const stationId = lastBeat?.stationId && stationMenuFor(lastBeat.stationId) ? lastBeat.stationId : null;
+  const stationId = !noopCaption && lastBeat?.stationId && stationMenuFor(lastBeat.stationId) ? lastBeat.stationId : null;
   const stationMenu: SaltTableStationMenu | null = stationId ? stationMenuFor(stationId) : null;
-  const outcomeCaption = lastBeat?.outcome?.caption ?? noopCaption;
+  const outcomeCaption = noopCaption ?? lastBeat?.outcome?.caption ?? null;
+  const sceneOutcome = noopCaption ? noopOutcomeForCaption(noopCaption) : (lastBeat?.outcome ?? null);
   const activeSelection = stationId ? selections[stationId] ?? EMPTY_SELECTION : EMPTY_SELECTION;
 
   const activeRows = useMemo<SaltTableRow[]>(
@@ -223,6 +226,11 @@ function LabTableInner(props: ApparatusContract) {
   const runVerb = useCallback(
     (verb: TableVerbId, actorId: string, targetId: string | null) => {
       const result = applyVerb(objectSet, verb, actorId, targetId, reactions, { seq: log.length });
+      if (result.outcome?.refused) {
+        playSfx('alla-thud');
+        setNoopCaption(result.outcome.caption);
+        return;
+      }
       const nextLog = appendTableEvent(log, result.event);
       setLog(nextLog);
       setNoopCaption(null);
@@ -520,7 +528,7 @@ function LabTableInner(props: ApparatusContract) {
         objectSet={objectSet}
         layoutEntries={SALT_TABLE_LAYOUT_ENTRIES}
         carryId={carryId}
-        outcome={lastBeat?.outcome ?? null}
+        outcome={sceneOutcome}
         quip={quip?.text ?? null}
         quipNonce={quip?.nonce ?? 0}
         stageOrder={wiring.stageOrder}

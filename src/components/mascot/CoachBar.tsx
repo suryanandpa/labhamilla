@@ -49,6 +49,8 @@ export interface CoachBarProps {
   /** Exam Test extras: elapsed timer text + the attempt controls node. */
   examElapsed?: string;
   examControls?: ReactNode;
+  /** Hide the shell step counter when a live bench shows its own (default true). */
+  showStepCounter?: boolean;
   className?: string;
 }
 
@@ -68,6 +70,7 @@ export function CoachBar({
   reaction = null,
   examElapsed,
   examControls,
+  showStepCounter = true,
   className,
 }: CoachBarProps) {
   const { roast, tier } = useRoast();
@@ -202,7 +205,7 @@ export function CoachBar({
 
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
           <Badge tone={isExam ? 'warn' : bonus ? 'ok' : reaction ? 'subject' : 'accent'}>{badge}</Badge>
-          {isStep && total > 0 ? (
+          {isStep && showStepCounter && total > 0 ? (
             <span className="mono-num text-xs font-medium text-ink-3">
               {'Step ' + (index + 1) + ' of ' + total}
             </span>

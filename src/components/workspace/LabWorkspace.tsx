@@ -64,6 +64,11 @@ const WORKSPACE_TABS: readonly TabItem<WorkspaceTabId>[] = [
   { id: 'video', label: WORKSPACE_TAB_LABELS.video ?? 'Real Video', icon: Video },
 ];
 
+/** Only the active non-bench tab renders; the bench panel stays mounted and hidden. */
+export function simulatorPanelHidden(activeTab: WorkspaceTabId): boolean {
+  return activeTab !== 'simulator';
+}
+
 function formatElapsed(totalSeconds: number): string {
   const safe = Math.max(0, Math.floor(totalSeconds));
   const minutes = Math.floor(safe / 60);
@@ -360,6 +365,7 @@ export function LabWorkspace({ lab, catalog }: { lab: LabDefinition; catalog: Su
           clue={mode === 'learn' ? clueText : undefined}
           examElapsed={formatElapsed(elapsed)}
           examControls={isExam ? examControls : undefined}
+          showStepCounter={!isLiveApparatus}
         />
       </section>
 
@@ -382,56 +388,67 @@ export function LabWorkspace({ lab, catalog }: { lab: LabDefinition; catalog: Su
           idBase={TABS_ID_BASE}
         />
 
+        {/* The bench stays mounted (hidden when inactive) so bench state survives tab switches. */}
         <div
-          role="tabpanel"
-          id={tabPanelId(TABS_ID_BASE, tab)}
-          aria-labelledby={tabId(TABS_ID_BASE, tab)}
-          tabIndex={0}
+          role={tab === 'simulator' ? 'tabpanel' : undefined}
+          id={tabPanelId(TABS_ID_BASE, 'simulator')}
+          aria-labelledby={tab === 'simulator' ? tabId(TABS_ID_BASE, 'simulator') : undefined}
+          tabIndex={tab === 'simulator' ? 0 : -1}
+          hidden={simulatorPanelHidden(tab)}
           className="min-w-0 rounded-card"
         >
-          {tab === 'simulator' ? (
-            <SimulatorPanel
-              lab={lab}
-              mode={mode}
-              seed={seed}
-              sessionReadings={observations.rows}
-              onRecordReading={handleRecordReading}
-              onDeleteReading={observations.deleteReading}
-              onClearReadings={observations.clearReadings}
-              onSubmitAttempt={handleSubmitAttempt}
-              onCoachEvent={handleCoachEvent}
-              onActionEvent={handleActionEvent}
-              onAutoDemoStateChange={handleAutoDemoStateChange}
-              demoStepIndex={mode === 'auto-demo' ? demoStep : undefined}
-              resetSignal={resetSignal}
-              submission={submission}
-              onNewAttempt={handleNewAttempt}
-              onJump={jumpToTab}
-            />
-          ) : null}
-          {tab === 'observations' ? (
-            <ObservationsPanel
-              lab={lab}
-              isLive={isLiveApparatus}
-              sessionReadings={observations.rows}
-              onAddReading={isLiveApparatus ? handleAddDraftRow : undefined}
-              onDeleteReading={observations.deleteReading}
-              onClearReadings={observations.clearReadings}
-              onJumpToBench={jumpToBench}
-            />
-          ) : null}
-          {tab === 'record' ? (
-            <RecordPanel
-              lab={lab}
-              catalog={catalog}
-              sessionReadings={observations.rows}
-            />
-          ) : null}
-          {tab === 'viva' ? (
-            <VivaDebuggerPanel lab={lab} mode={mode} onSwitchToLearn={switchToLearn} />
-          ) : null}
-          {tab === 'video' ? <VideoPanel lab={lab} /> : null}
+          <SimulatorPanel
+            lab={lab}
+            mode={mode}
+            seed={seed}
+            sessionReadings={observations.rows}
+            onRecordReading={handleRecordReading}
+            onDeleteReading={observations.deleteReading}
+            onClearReadings={observations.clearReadings}
+            onSubmitAttempt={handleSubmitAttempt}
+            onCoachEvent={handleCoachEvent}
+            onActionEvent={handleActionEvent}
+            onAutoDemoStateChange={handleAutoDemoStateChange}
+            demoStepIndex={mode === 'auto-demo' ? demoStep : undefined}
+            resetSignal={resetSignal}
+            submission={submission}
+            onNewAttempt={handleNewAttempt}
+            onJump={jumpToTab}
+          />
         </div>
+
+        {simulatorPanelHidden(tab) ? (
+          <div
+            role="tabpanel"
+            id={tabPanelId(TABS_ID_BASE, tab)}
+            aria-labelledby={tabId(TABS_ID_BASE, tab)}
+            tabIndex={0}
+            className="min-w-0 rounded-card"
+          >
+            {tab === 'observations' ? (
+              <ObservationsPanel
+                lab={lab}
+                isLive={isLiveApparatus}
+                sessionReadings={observations.rows}
+                onAddReading={isLiveApparatus ? handleAddDraftRow : undefined}
+                onDeleteReading={observations.deleteReading}
+                onClearReadings={observations.clearReadings}
+                onJumpToBench={jumpToBench}
+              />
+            ) : null}
+            {tab === 'record' ? (
+              <RecordPanel
+                lab={lab}
+                catalog={catalog}
+                sessionReadings={observations.rows}
+              />
+            ) : null}
+            {tab === 'viva' ? (
+              <VivaDebuggerPanel lab={lab} mode={mode} onSwitchToLearn={switchToLearn} />
+            ) : null}
+            {tab === 'video' ? <VideoPanel lab={lab} /> : null}
+          </div>
+        ) : null}
       </div>
 
       <p className="max-w-[68ch] px-1 text-xs leading-relaxed text-ink-3">

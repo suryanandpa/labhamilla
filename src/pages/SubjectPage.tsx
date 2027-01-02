@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, ChevronDown, Info, Search } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
-import { Button } from '@/components/ui/Button';
+import { Button, buttonClasses } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { SubjectIcon } from '@/components/ui/SubjectIcon';
 import {
@@ -24,6 +24,29 @@ function marksCell(marks: number | null, count?: number): string {
   if (marks === null) return HUB_COPY.notItemised;
   if (count && count > 1) return marks + ' × ' + count + ' = ' + marks * count;
   return String(marks);
+}
+
+type LockableOrientation = ScreenOrientation & {
+  lock?: (orientation: 'landscape') => Promise<void>;
+};
+
+/** Best-effort native fullscreen + landscape lock; unsupported browsers silently skip. */
+function requestLandscapeFullscreen(): void {
+  try {
+    const request = document.documentElement.requestFullscreen?.();
+    if (request) void request.catch(() => undefined);
+  } catch {
+    /* Navigation must never be blocked by fullscreen support. */
+  }
+  try {
+    if (typeof screen !== 'undefined') {
+      const orientation = screen.orientation as LockableOrientation | undefined;
+      const lock = orientation?.lock?.('landscape');
+      if (lock) void lock.catch(() => undefined);
+    }
+  } catch {
+    /* iOS Safari and webviews reject orientation lock; ignore. */
+  }
 }
 
 function SubjectHub({ summary }: { summary: SubjectSummary }) {
@@ -165,62 +188,42 @@ function SubjectHub({ summary }: { summary: SubjectSummary }) {
           />
         ) : (
           <div className="comic-card overflow-hidden">
-            <div
-              aria-hidden="true"
-              className="hidden border-b-[2.5px] border-rim bg-subtle px-4 py-2.5 lg:grid lg:grid-cols-[9rem_minmax(0,1fr)_9.5rem_5rem_8.5rem_1.5rem] lg:items-center lg:gap-x-4"
-            >
-              <span className="micro-label">{HUB_COPY.colId}</span>
-              <span className="micro-label">{HUB_COPY.colPractical}</span>
-              <span className="micro-label">{HUB_COPY.colSection}</span>
-              <span className="micro-label text-right">{HUB_COPY.colMarks}</span>
-              <span className="micro-label">{HUB_COPY.colStatus}</span>
-              <span className="sr-only">{HUB_COPY.openLab}</span>
-            </div>
             <ul>
               {filteredLabs.map((lab, index) => (
                 <li key={lab.id} className={index > 0 ? 'border-t-2 border-line' : undefined}>
-                  <Link
-                    to={'/lab/' + lab.id}
-                    className="group flex flex-col gap-2 px-4 py-4 transition-colors hover:bg-elevated lg:grid lg:grid-cols-[9rem_minmax(0,1fr)_9.5rem_5rem_8.5rem_1.5rem] lg:items-center lg:gap-x-4 lg:gap-y-0 lg:py-3.5"
-                  >
-                    <span className="flex items-center justify-between gap-3 lg:contents">
-                      <span className="mono-num text-[11px] font-semibold leading-tight text-ink-3 lg:col-start-1 lg:row-start-1 lg:break-all lg:text-xs">
-                        {lab.id}
-                      </span>
-                      <span className="mono-num text-xs font-semibold text-ink-2 lg:hidden">
-                        {lab.marks !== null ? lab.marks + ' ' + HUB_COPY.marksUnit : HUB_COPY.noMarks}
-                      </span>
-                    </span>
-
-                    <span className="text-[15px] font-bold leading-snug text-ink transition-colors group-hover:text-accent-text lg:col-start-2 lg:row-start-1 lg:text-sm xl:text-[15px]">
-                      {lab.title}
-                    </span>
-
-                    <span className="flex flex-wrap items-center justify-between gap-2 lg:contents">
-                      <span className="text-xs font-semibold text-ink-2 lg:col-start-3 lg:row-start-1 lg:text-sm">
-                        {SECTION_LABELS[lab.section].label}
-                      </span>
-                      <span className="flex items-center gap-3 lg:contents">
-                        <span className="mono-num hidden text-right text-sm font-semibold text-ink lg:col-start-4 lg:row-start-1 lg:inline-block">
-                          {lab.marks !== null
-                            ? lab.marks + ' ' + HUB_COPY.marksUnit
-                            : HUB_COPY.noMarks}
+                  <div className="flex flex-col gap-2.5 px-3 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-4">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                        <span className="mono-num text-[11px] font-semibold leading-tight text-ink-3">
+                          {lab.id}
                         </span>
-                        <span className="lg:col-start-5 lg:row-start-1">
-                          <Badge tone={STATUS_TONES[lab.status]} className="whitespace-nowrap">
-                            {STATUS_LABELS[lab.status]}
-                          </Badge>
+                        <span className="text-xs font-semibold text-ink-2">
+                          {SECTION_LABELS[lab.section].label}
                         </span>
-                        <span
-                          aria-hidden="true"
-                          className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 border-rim bg-card text-ink shadow-[0_2px_0_var(--shadow-ink)] transition-colors group-hover:bg-accent lg:col-start-6 lg:row-start-1 lg:justify-self-end"
-                        >
-                          <ArrowRight className="h-4 w-4" />
+                        <span className="mono-num text-xs font-semibold text-ink-2">
+                          {lab.marks !== null ? lab.marks + ' ' + HUB_COPY.marksUnit : HUB_COPY.noMarks}
                         </span>
-                        <span className="sr-only"> {HUB_COPY.openLab}</span>
-                      </span>
-                    </span>
-                  </Link>
+                        <Badge tone={STATUS_TONES[lab.status]} className="whitespace-nowrap">
+                          {STATUS_LABELS[lab.status]}
+                        </Badge>
+                      </div>
+                      <p className="mt-1 text-[15px] font-bold leading-snug text-ink">
+                        {lab.title}
+                      </p>
+                    </div>
+                    <Link
+                      to={'/lab/' + lab.id}
+                      onClick={requestLandscapeFullscreen}
+                      className={buttonClasses({
+                        variant: 'primary',
+                        size: 'md',
+                        className: 'min-h-11 w-full sm:w-auto sm:shrink-0',
+                      })}
+                    >
+                      Start Experiment
+                      <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    </Link>
+                  </div>
                 </li>
               ))}
             </ul>

@@ -25,6 +25,7 @@ import {
   type TableVerbId,
 } from '../verbs';
 import { hintSurfaceVisible, opticalLoupeKind, outcomeVisible } from '../examGuard';
+import { useInsideFullscreenStage } from '../../stageContext';
 import {
   POUR_STREAM_DRAW_MS,
   POUR_STREAM_DROPLETS,
@@ -123,6 +124,7 @@ export function LabTableScene(props: LabTableSceneProps) {
   /** The last beat whose close-up already finished its hold (identity-keyed, one per beat). */
   const [releasedBeat, setReleasedBeat] = useState<TableBeatRef | null>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const insideStage = useInsideFullscreenStage();
 
   useEffect(() => {
     if (typeof window === 'undefined') return undefined;
@@ -553,21 +555,23 @@ export function LabTableScene(props: LabTableSceneProps) {
           >
             <Plus className="h-4 w-4" aria-hidden="true" />
           </button>
-          <button
-            id="lt-fullscreen-btn"
-            type="button"
-            aria-label={isFullscreen ? 'Exit fullscreen' : 'Open the lab table fullscreen'}
-            aria-pressed={isFullscreen}
-            onClick={handleFullscreen}
-            className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-btn border-[2.5px] border-rim bg-card px-3 font-display text-xs font-semibold leading-none text-ink shadow-[0_3px_0_var(--shadow-ink)] transition-transform active:translate-y-[2px]"
-          >
-            {isFullscreen ? (
-              <Minimize2 className="h-4 w-4" aria-hidden="true" />
-            ) : (
-              <Maximize2 className="h-4 w-4" aria-hidden="true" />
-            )}
-            <span>{isFullscreen ? 'Exit' : 'Fullscreen'}</span>
-          </button>
+          {insideStage ? null : (
+            <button
+              id="lt-fullscreen-btn"
+              type="button"
+              aria-label={isFullscreen ? 'Exit fullscreen' : 'Open the lab table fullscreen'}
+              aria-pressed={isFullscreen}
+              onClick={handleFullscreen}
+              className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-btn border-[2.5px] border-rim bg-card px-3 font-display text-xs font-semibold leading-none text-ink shadow-[0_3px_0_var(--shadow-ink)] transition-transform active:translate-y-[2px]"
+            >
+              {isFullscreen ? (
+                <Minimize2 className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <Maximize2 className="h-4 w-4" aria-hidden="true" />
+              )}
+              <span>{isFullscreen ? 'Exit' : 'Fullscreen'}</span>
+            </button>
+          )}
         </div>
       </div>
 

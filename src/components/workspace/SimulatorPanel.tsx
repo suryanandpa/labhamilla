@@ -151,6 +151,7 @@ export interface SimulatorPanelProps {
   submission?: AttemptSubmission | null;
   onNewAttempt?: () => void;
   onJump: (tab: WorkspaceTabId) => void;
+  hideHeading?: boolean;
 }
 
 /**
@@ -174,6 +175,7 @@ export function SimulatorPanel({
   submission = null,
   onNewAttempt = noop,
   onJump,
+  hideHeading = false,
 }: SimulatorPanelProps) {
   const { tier } = useRoast();
   // Apparatus modules register themselves lazily via the apparatus registry.
@@ -197,17 +199,35 @@ export function SimulatorPanel({
   ];
 
   return (
-    <section className="flex flex-col gap-3" aria-labelledby="sim-stage-heading">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="sim-stage-heading" className="font-display text-xl font-bold text-ink">
-          {COPY.heading}
-        </h2>
-        {!isLive ? (
-          <Badge tone="warn" className="whitespace-normal text-left">
-            {COPY.shellBadge}
-          </Badge>
-        ) : null}
-      </div>
+    <section
+      className={cn('flex flex-col', hideHeading ? 'gap-2' : 'gap-3')}
+      aria-labelledby="sim-stage-heading"
+    >
+      {hideHeading ? (
+        <>
+          <h2 id="sim-stage-heading" className="sr-only">
+            {COPY.heading}
+          </h2>
+          {!isLive ? (
+            <div className="flex justify-end">
+              <Badge tone="warn" className="whitespace-normal text-left">
+                {COPY.shellBadge}
+              </Badge>
+            </div>
+          ) : null}
+        </>
+      ) : (
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 id="sim-stage-heading" className="font-display text-xl font-bold text-ink">
+            {COPY.heading}
+          </h2>
+          {!isLive ? (
+            <Badge tone="warn" className="whitespace-normal text-left">
+              {COPY.shellBadge}
+            </Badge>
+          ) : null}
+        </div>
+      )}
 
       {submission ? (
         <ExamSummaryCard submission={submission} onNewAttempt={onNewAttempt} />

@@ -42,6 +42,15 @@ describe('SubjectPage simplified hero', () => {
   });
 });
 
+describe('SubjectPage experiment cards', () => {
+  it('renders compact cards with a chunky Start Experiment link to each lab', () => {
+    const html = renderSubject('physics');
+    expect(html).toContain('Start Experiment');
+    expect(html).toContain('href="/lab/');
+    expect(html).toContain('min-h-11 w-full sm:w-auto');
+  });
+});
+
 describe('SubjectPage marking scheme accordion', () => {
   it('renders collapsed by default below the experiments list', () => {
     const html = renderSubject('physics');

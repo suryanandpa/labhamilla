@@ -193,6 +193,6 @@ registerApparatus({
   id: 'app-botany-bench',
   name: 'Botany Bench',
   description:
-    'Interactive 2D SVG botany taxonomy and physiology bench covering Solanaceae floral diagrams and formulae and ascending paper chromatography of plant pigments, with seeded unknowns and honest 4-checkpoint Botany practice readiness grading.',
+    'Interactive 2D SVG botany taxonomy and physiology bench covering Solanaceae floral diagrams and formulae, ascending paper chromatography of plant pigments, Hydrilla oxygen evolution, yeast fermentation and stomatal distribution, with seeded unknowns and honest 4-checkpoint Botany practice readiness grading.',
   loader: () => import('./botany-bench/BotanyBench'),
 });

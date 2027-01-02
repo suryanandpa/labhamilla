@@ -341,7 +341,7 @@ describe('virtual microscope lab configs and observation validation', () => {
 });
 
 describe('botany catalog honesty (marks: null)', () => {
-  it('marks bot-01..07 live while bot-08..10 stay shell-ready', () => {
+  it('marks all 10 botany labs live with honest null marks', () => {
     type CatalogLab = {
       id: string;
       status: string;
@@ -360,16 +360,10 @@ describe('botany catalog honesty (marks: null)', () => {
       expect(lab?.apparatusId).toBe('app-virtual-microscope');
       expect(lab?.imperfectionsSupported).toContain('parallaxOffset');
     }
-    const others = catalog.labs.filter(
-      (entry) =>
-        !(LAB_IDS as readonly string[]).includes(entry.id) &&
-        entry.id !== 'bot-04-plant-spotters' &&
-        entry.id !== 'bot-05-ecology-biotech-spotters' &&
-        entry.id !== 'bot-06-solanaceae-taxonomy' &&
-        entry.id !== 'bot-07-pigment-chromatography',
-    );
-    expect(others.length).toBeGreaterThan(0);
-    for (const lab of others) expect(lab.status).toBe('shell-ready');
+    for (const lab of catalog.labs) {
+      expect(lab.status, lab.id).toBe('live');
+      expect(lab.marks, lab.id).toBeNull();
+    }
     const spotterLab = catalog.labs.find((entry) => entry.id === 'bot-04-plant-spotters');
     expect(spotterLab?.status).toBe('live');
     expect(spotterLab?.marks).toBeNull();

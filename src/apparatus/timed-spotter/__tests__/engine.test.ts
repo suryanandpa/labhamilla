@@ -503,15 +503,11 @@ describe('botany catalog honesty and practice readiness scoring (marks: null)', 
     for (const id of [
       'bot-06-solanaceae-taxonomy',
       'bot-07-pigment-chromatography',
-    ]) {
-      expect(catalog.labs.find((entry) => entry.id === id)?.status, id).toBe('live');
-    }
-    for (const id of [
       'bot-08-hydrilla-photosynthesis',
       'bot-09-yeast-fermentation',
       'bot-10-stomata-distribution',
     ]) {
-      expect(catalog.labs.find((entry) => entry.id === id)?.status, id).toBe('shell-ready');
+      expect(catalog.labs.find((entry) => entry.id === id)?.status, id).toBe('live');
     }
     expect(catalog.rubric.internalSplitStatus).toBe('pending_official_circular_verification');
 
@@ -524,15 +520,11 @@ describe('botany catalog honesty and practice readiness scoring (marks: null)', 
     for (const id of [
       'bot-06-solanaceae-taxonomy',
       'bot-07-pigment-chromatography',
-    ]) {
-      expect(index.labs.find((entry) => entry.id === id)?.status, id).toBe('live');
-    }
-    for (const id of [
       'bot-08-hydrilla-photosynthesis',
       'bot-09-yeast-fermentation',
       'bot-10-stomata-distribution',
     ]) {
-      expect(index.labs.find((entry) => entry.id === id)?.status, id).toBe('shell-ready');
+      expect(index.labs.find((entry) => entry.id === id)?.status, id).toBe('live');
     }
   });
 

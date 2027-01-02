@@ -7,6 +7,9 @@ import {
   BOTANY_BENCH_RUBRIC_NOTE,
   BOT_06_ID,
   BOT_07_ID,
+  BOT_08_ID,
+  BOT_09_ID,
+  BOT_10_ID,
   listBotanyPaletteHexes,
 } from '../shared';
 import {
@@ -31,6 +34,32 @@ import {
   gradeChromatographyAttempt,
   pickChromatographyViva,
 } from '../chromatographyLab';
+import {
+  HYDRILLA_DEMO_FRAMES,
+  HYDRILLA_VIVA_POOL,
+  bubblesPerMinuteAt,
+  generateHydrillaSpec,
+  gradeHydrillaAttempt,
+  pickHydrillaViva,
+} from '../hydrillaLab';
+import {
+  YEAST_DEMO_FRAMES,
+  YEAST_VIVA_POOL,
+  fermentationAt,
+  generateYeastSpec,
+  gradeYeastAttempt,
+  pickYeastViva,
+} from '../yeastLab';
+import {
+  PEEL_ORDER,
+  STOMATA_DEMO_FRAMES,
+  STOMATA_VIVA_POOL,
+  fieldAreaFromRadius,
+  generateStomataDataset,
+  gradeStomataAttempt,
+  pickStomataViva,
+  stomatalIndexFor,
+} from '../stomataLab';
 
 const MALAYALAM_RE = /[\u0D00-\u0D7F]/;
 
@@ -45,7 +74,7 @@ describe('botany-bench palette and hygiene firewalls', () => {
   });
 
   it('keeps honest 4-checkpoint practice readiness rubrics with zero Malayalam Unicode', () => {
-    for (const id of [BOT_06_ID, BOT_07_ID]) {
+    for (const id of [BOT_06_ID, BOT_07_ID, BOT_08_ID, BOT_09_ID, BOT_10_ID]) {
       const spec = BOTANY_BENCH_RUBRIC_BY_LAB[id];
       expect(spec).toHaveLength(4);
       expect(spec.reduce((sum, item) => sum + item.maxMarks, 0)).toBe(4);
@@ -55,6 +84,9 @@ describe('botany-bench palette and hygiene firewalls', () => {
     expect(BOTANY_BENCH_RUBRIC_NOTE).toContain('pending');
     expect(JSON.stringify(SOLANACEAE_VIVA_POOL)).not.toMatch(MALAYALAM_RE);
     expect(JSON.stringify(CHROMATOGRAPHY_VIVA_POOL)).not.toMatch(MALAYALAM_RE);
+    expect(JSON.stringify(HYDRILLA_VIVA_POOL)).not.toMatch(MALAYALAM_RE);
+    expect(JSON.stringify(YEAST_VIVA_POOL)).not.toMatch(MALAYALAM_RE);
+    expect(JSON.stringify(STOMATA_VIVA_POOL)).not.toMatch(MALAYALAM_RE);
   });
 });
 
@@ -174,21 +206,111 @@ describe('bot-07 paper chromatography engine', () => {
   });
 });
 
-describe('bot-06 and bot-07 catalog & index parity', () => {
-  it('marks bot-06 and bot-07 live on app-botany-bench with honest null marks and 17 keys', () => {
+describe('bot-08 Hydrilla photosynthesis engine', () => {
+  it('models CO2 starvation, monotonic intensity rise and guarded viva', () => {
+    const spec = generateHydrillaSpec(1, 'learn');
+    expect(bubblesPerMinuteAt(spec, 10, { hasBicarbonate: false, hasFunnelSetup: true })).toBeLessThanOrEqual(3);
+    expect(bubblesPerMinuteAt(spec, 10, { hasBicarbonate: true, hasFunnelSetup: false })).toBe(0);
+    const far = bubblesPerMinuteAt(spec, 50, { hasBicarbonate: true, hasFunnelSetup: true });
+    const mid = bubblesPerMinuteAt(spec, 20, { hasBicarbonate: true, hasFunnelSetup: true });
+    const near = bubblesPerMinuteAt(spec, 10, { hasBicarbonate: true, hasFunnelSetup: true });
+    expect(near).toBeGreaterThan(mid);
+    expect(mid).toBeGreaterThan(far);
+    for (let seed = 1; seed <= 200; seed += 1) {
+      expect(pickHydrillaViva(seed, 'exam').workedConclusionTags ?? []).not.toContain('plateau-limit');
+    }
+    const viva = pickHydrillaViva(1, 'learn');
+    const full = gradeHydrillaAttempt({
+      spec,
+      hasBicarbonate: true,
+      hasFunnelSetup: true,
+      splinterPassed: true,
+      trials: [10, 20, 40].map((d) => ({
+        distanceCm: d,
+        bubblesPerMin: bubblesPerMinuteAt(spec, d, { hasBicarbonate: true, hasFunnelSetup: true }),
+      })),
+      vivaSelectedIndex: viva.correctIndex,
+      vivaPrompt: viva,
+    });
+    expect(full.breakdown.earnedTotal).toBe(4);
+    expect(HYDRILLA_DEMO_FRAMES.length).toBeGreaterThanOrEqual(4);
+  });
+});
+
+describe('bot-09 yeast fermentation engine', () => {
+  it('models missing reactants, milky -> cleared lime water and guarded viva', () => {
+    const spec = generateYeastSpec(1, 'learn');
+    expect(fermentationAt(spec, 'optimal', 5, { hasGlucose: false, hasYeast: true, hasTube: true }).bubblesPerMin).toBe(0);
+    expect(fermentationAt(spec, 'optimal', 5, { hasGlucose: true, hasYeast: false, hasTube: true }).bubblesPerMin).toBe(0);
+    expect(fermentationAt(spec, 'optimal', 5, { hasGlucose: true, hasYeast: true, hasTube: false }).limeWater).toBe('clear');
+    expect(fermentationAt(spec, 'optimal', spec.milkyMinOptimal, { hasGlucose: true, hasYeast: true, hasTube: true }).limeWater).toBe('milky');
+    expect(fermentationAt(spec, 'optimal', spec.milkyMinOptimal + 8, { hasGlucose: true, hasYeast: true, hasTube: true }).limeWater).toBe('cleared-excess');
+    expect(fermentationAt(spec, 'hot', 5, { hasGlucose: true, hasYeast: true, hasTube: true }).bubblesPerMin).toBe(0);
+    for (let seed = 1; seed <= 200; seed += 1) {
+      expect(pickYeastViva(seed, 'exam').workedConclusionTags ?? []).not.toContain('excess-co2-clear');
+    }
+    const viva = pickYeastViva(1, 'learn');
+    const full = gradeYeastAttempt({
+      spec,
+      hasGlucose: true,
+      hasYeast: true,
+      hasTube: true,
+      testedBaths: ['cold', 'optimal', 'hot'],
+      sawMilky: true,
+      sawCleared: true,
+      vivaSelectedIndex: viva.correctIndex,
+      vivaPrompt: viva,
+    });
+    expect(full.breakdown.earnedTotal).toBe(4);
+    expect(YEAST_DEMO_FRAMES.length).toBeGreaterThanOrEqual(4);
+  });
+});
+
+describe('bot-10 stomata distribution engine', () => {
+  it('models hypostomatic dicots vs amphistomatic monocots, SI math and guarded viva', () => {
+    const learn = generateStomataDataset(1, 'learn');
+    expect(learn.peels['dicot-lower'].stomata).toBeGreaterThan(learn.peels['dicot-upper'].stomata);
+    expect(Math.abs(learn.peels['monocot-lower'].stomata - learn.peels['monocot-upper'].stomata)).toBeLessThanOrEqual(3);
+    expect(fieldAreaFromRadius(0.25)).toBeCloseTo(0.196, 3);
+    expect(stomatalIndexFor(10, 40)).toBe(20);
+    for (let seed = 1; seed <= 200; seed += 1) {
+      expect(pickStomataViva(seed, 'exam').workedConclusionTags ?? []).not.toContain('hypostomatic');
+    }
+    const viva = pickStomataViva(1, 'learn');
+    const full = gradeStomataAttempt({
+      dataset: learn,
+      inspectedPeels: PEEL_ORDER,
+      entries: PEEL_ORDER.map((id) => {
+        const p = learn.peels[id];
+        return {
+          peelId: id,
+          areaMm2: learn.fieldAreaMm2,
+          siPct: stomatalIndexFor(p.stomata, p.epidermalCells),
+        };
+      }),
+      vivaSelectedIndex: viva.correctIndex,
+      vivaPrompt: viva,
+    });
+    expect(full.breakdown.earnedTotal).toBe(4);
+    expect(STOMATA_DEMO_FRAMES.length).toBeGreaterThanOrEqual(4);
+  });
+});
+
+describe('bot-06..bot-10 catalog & index parity', () => {
+  it('marks all 5 new botany labs live on app-botany-bench with honest null marks and 17 keys', () => {
     const catalog = botanyCatalog as { labs: Array<Record<string, unknown>> };
     const index = syllabusIndex as { labs: Array<Record<string, unknown>> };
-    for (const id of [BOT_06_ID, BOT_07_ID]) {
+    for (const id of [BOT_06_ID, BOT_07_ID, BOT_08_ID, BOT_09_ID, BOT_10_ID]) {
       const row = catalog.labs.find((entry) => entry.id === id);
       const idx = index.labs.find((entry) => entry.id === id);
-      expect(row?.status).toBe('live');
-      expect(row?.marks).toBeNull();
-      expect(row?.apparatusId).toBe('app-botany-bench');
-      expect(Object.keys(row ?? {})).toHaveLength(17);
-      expect((row?.vivaBank as unknown[]) ?? []).toHaveLength(4);
-      expect((row?.faultDebugger as unknown[]) ?? []).toHaveLength(3);
-      expect(idx?.status).toBe('live');
-      expect(idx?.apparatusId).toBe('app-botany-bench');
+      expect(row?.status, id).toBe('live');
+      expect(row?.marks, id).toBeNull();
+      expect(row?.apparatusId, id).toBe('app-botany-bench');
+      expect(Object.keys(row ?? {}), id).toHaveLength(17);
+      expect((row?.vivaBank as unknown[]) ?? [], id).toHaveLength(4);
+      expect((row?.faultDebugger as unknown[]) ?? [], id).toHaveLength(3);
+      expect(idx?.status, id).toBe('live');
+      expect(idx?.apparatusId, id).toBe('app-botany-bench');
     }
   });
 });

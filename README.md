@@ -14,15 +14,15 @@ It covers the four Kerala DHSE Higher Secondary science practicals:
 | --- | --- | --- |
 | **Physics** | 40 (two experiments of 18 marks + 4-mark Record Book) | 19 |
 | **Chemistry** | 40 (volumetric titration with examiner-supplied standard solution, salt analysis, organic functional groups, record book & viva) | 5 |
-| **Botany** | 20 (microscope slide study, timed spotters, taxonomy, physiology) | 5 |
+| **Botany** | 20 (microscope slide study, timed spotters, taxonomy, physiology) | 10 |
 | **Zoology** | 20 (biochemical tests, spotters, histology & models) | 4 |
-| **Total** | — | **33** |
+| **Total** | — | **38** |
 
 **Mathematics is explicitly excluded.**
 
 ### Live Labs
 
-These **33** labs currently ship with a working, interactive apparatus and bench workflow (**19** Physics, **5** Chemistry, **5** Botany, **4** Zoology). Six of them run on the hands-on **Lab Table**: `phy-a-12-rate-of-cooling`, `che-02-acidimetry-titration`, `che-03-alkalimetry-titration`, `che-04-salt-analysis`, `zoo-01-biomolecule-tests`, and `zoo-02-urine-analysis`.
+These **38** labs currently ship with a working, interactive apparatus and bench workflow (**19** Physics, **5** Chemistry, **10** Botany, **4** Zoology). Six of them run on the hands-on **Lab Table**: `phy-a-12-rate-of-cooling`, `che-02-acidimetry-titration`, `che-03-alkalimetry-titration`, `che-04-salt-analysis`, `zoo-01-biomolecule-tests`, and `zoo-02-urine-analysis`, and five Botany taxonomy/physiology labs run on the interactive **Botany Bench** (`bot-06..10`).
 
 #### Physics (19)
 
@@ -58,7 +58,7 @@ These **33** labs currently ship with a working, interactive apparatus and bench
 | `che-04-salt-analysis` | Systematic Salt Analysis: Water-Soluble Anion & Cation |
 | `che-05-organic-functional-groups` | Organic Functional Groups: Carboxylic Acid, Phenol, Aniline, Aldehyde & Ketone |
 
-#### Botany (5)
+#### Botany (10)
 
 | Lab ID | Lab |
 | --- | --- |
@@ -67,6 +67,11 @@ These **33** labs currently ship with a working, interactive apparatus and bench
 | `bot-03-cs-anther` | C.S. of Anther — Structure & Microsporangium |
 | `bot-04-plant-spotters` | Plant Spotters: Algae, Fungi, Bryophytes, Pteridophytes & Gymnosperms |
 | `bot-05-ecology-biotech-spotters` | Ecology & Biotechnology Spotters: Lichen, Epiphytes, Parasites, Bt Cotton & Bioreactor |
+| `bot-06-solanaceae-taxonomy` | Family Solanaceae — Floral Diagram & Floral Formula |
+| `bot-07-pigment-chromatography` | Paper Chromatography of Plant Pigments |
+| `bot-08-hydrilla-photosynthesis` | Hydrilla Photosynthesis — Oxygen Evolution & Light Intensity |
+| `bot-09-yeast-fermentation` | Yeast Fermentation — CO₂ Evolution & Rate |
+| `bot-10-stomata-distribution` | Stomata Distribution — Stomatal Index & Frequency |
 
 #### Zoology (4)
 
@@ -77,7 +82,7 @@ These **33** labs currently ship with a working, interactive apparatus and bench
 | `zoo-03-specimen-spotters` | Animal Spotters: Invertebrates & Vertebrates — Identification, Adaptations & Economic Importance |
 | `zoo-04-histology-models` | Histology & Models: Stained Tissue Slides, Interactive Labeling & Anatomy Models |
 
-Physics lists a curated subset of the DHSE practical scheme (the remaining experiments are left out of this build), and the 5 remaining Botany rows are honest catalog previews without a live apparatus yet.
+Physics lists a curated subset of the DHSE practical scheme (the remaining experiments are left out of this build). Chemistry, Botany, and Zoology are complete.
 
 ## Modes and Tools
 

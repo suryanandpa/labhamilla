@@ -2622,8 +2622,8 @@ describe('11. Catalog/index migration + honesty', () => {
     ).toHaveLength(19);
     expect(
       syllabusIndex.labs.filter((entry) => entry.subject === 'botany' && entry.status === 'live'),
-    ).toHaveLength(7);
-    expect(syllabusIndex.labs.filter((entry) => entry.status === 'live')).toHaveLength(35);
+    ).toHaveLength(10);
+    expect(syllabusIndex.labs.filter((entry) => entry.status === 'live')).toHaveLength(38);
   });
 
   it('keeps the zoology rubric block byte-identical with honest pending sub-marks', () => {

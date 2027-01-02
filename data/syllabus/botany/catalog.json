@@ -641,8 +641,8 @@
       "subject": "botany",
       "section": "physiology",
       "marks": null,
-      "status": "shell-ready",
-      "apparatusId": "app-test-tube-rack",
+      "status": "live",
+      "apparatusId": "app-botany-bench",
       "title": "Hydrilla Photosynthesis — Oxygen Evolution & Light Intensity",
       "shortDescription": "Demonstrate oxygen evolution from Hydrilla twigs in sodium bicarbonate solution and study how the rate of bubbling changes with light intensity and distance of the lamp.",
       "aim": "To demonstrate that oxygen is evolved during photosynthesis in Hydrilla and to study the effect of light intensity on the rate of photosynthesis by counting oxygen bubbles per minute.",
@@ -708,15 +708,62 @@
           "Count the number of oxygen bubbles evolved per minute; repeat at different lamp distances (e.g. 10, 20, 30, 40 cm) and tabulate the readings.",
           "Test the collected gas with a glowing splinter; it rekindles, confirming oxygen. Plot bubble rate against light intensity (1/d²)."
         ]
-      }
+      },
+      "vivaBank": [
+        {
+          "id": "bot-08-v1",
+          "difficulty": "easy",
+          "question": "Why is sodium bicarbonate (NaHCO₃) added to the water containing Hydrilla?",
+          "answer": "NaHCO₃ provides dissolved carbon dioxide so CO₂ availability does not limit the rate of photosynthesis while varying light intensity."
+        },
+        {
+          "id": "bot-08-v2",
+          "difficulty": "easy",
+          "question": "How do you test the gas collected in the inverted test tube?",
+          "answer": "Bring a glowing wooden splinter near the mouth of the tube; it rekindles brightly, confirming the evolved gas is oxygen."
+        },
+        {
+          "id": "bot-08-v3",
+          "difficulty": "medium",
+          "question": "Why does the bubble rate flatten out when the lamp is moved very close?",
+          "answer": "According to Blackman's law of limiting factors, once light is saturating, another factor such as dissolved CO₂ or temperature limits the rate."
+        },
+        {
+          "id": "bot-08-v4",
+          "difficulty": "hard",
+          "question": "How is light intensity calculated from lamp distance d?",
+          "answer": "By the inverse-square law, light intensity I is proportional to 1/d²."
+        }
+      ],
+      "faultDebugger": [
+        {
+          "id": "bot-08-f1",
+          "symptom": "Almost no oxygen bubbles rise even with the lamp placed at 10 cm.",
+          "cause": "Plain tap water was used without adding NaHCO₃, starving Hydrilla of dissolved CO₂.",
+          "fix": "Add a pinch of NaHCO₃ (~1%) to supply CO₂ and re-run the 1-minute bubble count."
+        },
+        {
+          "id": "bot-08-f2",
+          "symptom": "The glowing splinter test does not rekindle.",
+          "cause": "Too little oxygen gas has collected at the top of the inverted test tube yet.",
+          "fix": "Complete one or two bright-lamp trials to collect gas, then retest with the glowing splinter."
+        },
+        {
+          "id": "bot-08-f3",
+          "symptom": "Graph points slope downward instead of rising with light intensity.",
+          "cause": "Lamp distance d was plotted on the horizontal axis instead of relative intensity 1/d².",
+          "fix": "Convert each distance d to 1/d² (the bench plots 1000/d² automatically) so the saturation curve rises cleanly."
+        }
+      ],
+      "videoSlot": null
     },
     {
       "id": "bot-09-yeast-fermentation",
       "subject": "botany",
       "section": "physiology",
       "marks": null,
-      "status": "shell-ready",
-      "apparatusId": "app-test-tube-rack",
+      "status": "live",
+      "apparatusId": "app-botany-bench",
       "title": "Yeast Fermentation — CO₂ Evolution & Rate",
       "shortDescription": "Demonstrate anaerobic fermentation of glucose by yeast, identify the evolved gas as carbon dioxide using lime water, and compare fermentation activity at different temperatures.",
       "aim": "To show that yeast ferments glucose anaerobically producing carbon dioxide and ethanol, to test the evolved gas with lime water, and to study the effect of temperature on the rate of fermentation.",
@@ -771,15 +818,62 @@
           "Repeat the setup at different temperatures (e.g. ice-cold, 30–35 °C and 50 °C water bath) and compare the rate of bubble formation or the time taken for milkiness.",
           "Record the observations and infer that CO₂ is evolved and that fermentation is fastest near 30–35 °C."
         ]
-      }
+      },
+      "vivaBank": [
+        {
+          "id": "bot-09-v1",
+          "difficulty": "easy",
+          "question": "Which enzyme complex in yeast carries out anaerobic fermentation of glucose?",
+          "answer": "Zymase converts glucose anaerobically into ethanol and carbon dioxide."
+        },
+        {
+          "id": "bot-09-v2",
+          "difficulty": "easy",
+          "question": "Why does clear lime water turn milky during fermentation?",
+          "answer": "Evolved CO₂ reacts with calcium hydroxide to form insoluble calcium carbonate (CaCO₃↓), giving a milky suspension."
+        },
+        {
+          "id": "bot-09-v3",
+          "difficulty": "medium",
+          "question": "Why does the milkiness disappear when excess CO₂ bubbles through the tube?",
+          "answer": "Excess CO₂ converts insoluble CaCO₃ into soluble calcium bicarbonate, Ca(HCO₃)₂, turning the liquid clear again."
+        },
+        {
+          "id": "bot-09-v4",
+          "difficulty": "hard",
+          "question": "Why does bubbling cease in the 52 °C water bath?",
+          "answer": "High temperature denatures the zymase enzyme complex irreversibly, stopping fermentation."
+        }
+      ],
+      "faultDebugger": [
+        {
+          "id": "bot-09-f1",
+          "symptom": "Zero bubbles evolve at 33 °C.",
+          "cause": "Either glucose substrate or fresh yeast suspension was omitted from the conical flask.",
+          "fix": "Confirm both glucose solution and fresh yeast are added before fitting the cork and delivery tube."
+        },
+        {
+          "id": "bot-09-f2",
+          "symptom": "Bubbles rise in the flask but the lime water stays completely clear.",
+          "cause": "The cork and bent delivery tube were not fitted airtight into the lime water.",
+          "fix": "Fit the delivery tube dipping below the lime water surface so every bubble passes through Ca(OH)₂."
+        },
+        {
+          "id": "bot-09-f3",
+          "symptom": "Lime water never turned milky before clearing at 33 °C.",
+          "cause": "Time jumped straight past the milky window into excess CO₂.",
+          "fix": "Slide the elapsed time slowly across 3–8 min first to observe milkiness, then advance past 12 min to observe clearing."
+        }
+      ],
+      "videoSlot": null
     },
     {
       "id": "bot-10-stomata-distribution",
       "subject": "botany",
       "section": "physiology",
       "marks": null,
-      "status": "shell-ready",
-      "apparatusId": "app-virtual-microscope",
+      "status": "live",
+      "apparatusId": "app-botany-bench",
       "title": "Stomata Distribution — Stomatal Index & Frequency",
       "shortDescription": "Prepare lower and upper epidermal peels of a dicot and a monocot leaf, count stomata and epidermal cells under the microscope, and calculate stomatal frequency and stomatal index.",
       "aim": "To compare the distribution of stomata on the upper and lower surfaces of dicot and monocot leaves and to calculate stomatal frequency and stomatal index.",
@@ -847,7 +941,54 @@
           "Calculate the field area (πr²) with the help of the stage micrometer, find the mean number of stomata and epidermal cells, and compute stomatal frequency and stomatal index.",
           "Compare the values for the upper and lower surfaces and infer how stomatal distribution is adapted to reduce transpiration."
         ]
-      }
+      },
+      "vivaBank": [
+        {
+          "id": "bot-10-v1",
+          "difficulty": "easy",
+          "question": "How do guard cells differ between dicot and monocot (grass) leaves?",
+          "answer": "Dicot guard cells are bean/kidney-shaped with wavy epidermal cells; monocot grass guard cells are dumbbell-shaped within parallel rectangular cells."
+        },
+        {
+          "id": "bot-10-v2",
+          "difficulty": "easy",
+          "question": "Write the formula for stomatal index (SI).",
+          "answer": "SI = [S / (S + E)] × 100, where S is the number of stomata and E is the number of epidermal cells in the same microscopic field."
+        },
+        {
+          "id": "bot-10-v3",
+          "difficulty": "medium",
+          "question": "Why are dicot leaves usually hypostomatic?",
+          "answer": "Concentrating stomata on the shaded lower surface reduces excessive transpirational water loss under direct sunlight."
+        },
+        {
+          "id": "bot-10-v4",
+          "difficulty": "hard",
+          "question": "What does amphistomatic mean in monocot leaves?",
+          "answer": "Isobilateral monocot leaves receive equal light on both sides and carry roughly similar numbers of stomata on both upper and lower surfaces."
+        }
+      ],
+      "faultDebugger": [
+        {
+          "id": "bot-10-f1",
+          "symptom": "Field area πr² does not match the expected value.",
+          "cause": "Diameter was squared instead of radius r, or π was approximated too coarsely.",
+          "fix": "Use r directly in mm (shown in the bench header) and compute π × r² to 3 decimal places."
+        },
+        {
+          "id": "bot-10-f2",
+          "symptom": "Calculated stomatal index is higher than expected.",
+          "cause": "S / E × 100 was used instead of S / (S + E) × 100.",
+          "fix": "Include both stomata and epidermal cells in the denominator: total cells = S + E."
+        },
+        {
+          "id": "bot-10-f3",
+          "symptom": "One stoma was missed or double-counted.",
+          "cause": "Unmarked pores blend into the green peel background.",
+          "fix": "Tap every guard-cell pair directly inside the circular eyepiece so each counted pore gets a mango dot."
+        }
+      ],
+      "videoSlot": null
     }
   ]
 }

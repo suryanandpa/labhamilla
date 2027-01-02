@@ -569,8 +569,8 @@
    "subject": "botany",
    "section": "physiology",
    "marks": null,
-   "status": "shell-ready",
-   "apparatusId": "app-test-tube-rack",
+   "status": "live",
+   "apparatusId": "app-botany-bench",
    "title": "Hydrilla Photosynthesis — Oxygen Evolution & Light Intensity",
    "shortDescription": "Demonstrate oxygen evolution from Hydrilla twigs in sodium bicarbonate solution and study how the rate of bubbling changes with light intensity and distance of the lamp."
   },
@@ -579,8 +579,8 @@
    "subject": "botany",
    "section": "physiology",
    "marks": null,
-   "status": "shell-ready",
-   "apparatusId": "app-test-tube-rack",
+   "status": "live",
+   "apparatusId": "app-botany-bench",
    "title": "Yeast Fermentation — CO₂ Evolution & Rate",
    "shortDescription": "Demonstrate anaerobic fermentation of glucose by yeast, identify the evolved gas as carbon dioxide using lime water, and compare fermentation activity at different temperatures."
   },
@@ -589,8 +589,8 @@
    "subject": "botany",
    "section": "physiology",
    "marks": null,
-   "status": "shell-ready",
-   "apparatusId": "app-virtual-microscope",
+   "status": "live",
+   "apparatusId": "app-botany-bench",
    "title": "Stomata Distribution — Stomatal Index & Frequency",
    "shortDescription": "Prepare lower and upper epidermal peels of a dicot and a monocot leaf, count stomata and epidermal cells under the microscope, and calculate stomatal frequency and stomatal index."
   },

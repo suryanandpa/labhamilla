@@ -10,7 +10,7 @@
  * outcome, hint, legend truth or reveal can appear before the student's own action.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Maximize2, Minus, Plus } from 'lucide-react';
+import { Maximize2, Minimize2, Minus, Plus } from 'lucide-react';
 import { APPARATUS_TOKENS as T } from '../../tokens';
 import type { LabObject, TableObjectSet } from '../objectModel';
 import { isVessel, objectById } from '../objectModel';
@@ -20,6 +20,7 @@ import {
   IDLE_PROMPT_TEXT,
   carryGuidanceFor,
   dockSurfaceFor,
+  resolvePairVerb,
   singleTargetVerbs,
   type TableVerbId,
 } from '../verbs';
@@ -121,15 +122,27 @@ export function LabTableScene(props: LabTableSceneProps) {
   );
   /** The last beat whose close-up already finished its hold (identity-keyed, one per beat). */
   const [releasedBeat, setReleasedBeat] = useState<TableBeatRef | null>(null);
-
-  const fullscreenAvailable =
-    typeof document !== 'undefined' && Boolean(document.documentElement?.requestFullscreen);
+  const [isFullscreen, setIsFullscreen] = useState(false);
 
   useEffect(() => {
     if (typeof window === 'undefined') return undefined;
     const onResize = () => setBreakpoint(breakpointForWidth(window.innerWidth));
     window.addEventListener('resize', onResize);
     return () => window.removeEventListener('resize', onResize);
+  }, []);
+
+  /* Native fullscreen can be left from browser chrome (Escape, swipe, close button); keep in sync. */
+  useEffect(() => {
+    if (typeof document === 'undefined') return undefined;
+    const onChange = () => {
+      if (document.fullscreenElement === sceneRef.current) {
+        setIsFullscreen(true);
+      } else if (!document.fullscreenElement) {
+        setIsFullscreen(false);
+      }
+    };
+    document.addEventListener('fullscreenchange', onChange);
+    return () => document.removeEventListener('fullscreenchange', onChange);
   }, []);
 
   useEffect(() => {
@@ -215,13 +228,35 @@ export function LabTableScene(props: LabTableSceneProps) {
   const dockSurface = dockSurfaceFor({ carryId, demoMode, locked });
   const outcomeAllowed = outcomeVisible(examMode ? 'exam' : 'learn', Boolean(outcome) && !demoMode);
   const hintsAllowed = hintSurfaceVisible(examMode ? 'exam' : 'learn') && !demoMode;
-  const loupeId = demoMode
-    ? (focusObjectId ?? null)
-    : (carryLoupeId ?? (carryId && hintsAllowed ? carryId : null));
+  /* Normal play only magnifies graduated instruments; Watch How keeps its focus loupe. */
+  const loupeCandidateId = demoMode ? (focusObjectId ?? null) : (carryId ?? carryLoupeId);
+  const loupeCandidate = loupeCandidateId ? objectById(objectSet, loupeCandidateId) : undefined;
+  const loupeId =
+    demoMode || (loupeCandidate && opticalLoupeKind(loupeCandidate.kind)) ? loupeCandidateId : null;
   const loupeObject = loupeId ? objectById(objectSet, loupeId) : undefined;
   const optical = Boolean(loupeObject && opticalLoupeKind(loupeObject.kind));
   const loupeAllowed = hintsAllowed || demoMode || (examMode && optical);
   const loupePlacement = loupeId ? placementById(layout, loupeId) : undefined;
+
+  const placedIds = useMemo(
+    () => new Set(layout.placements.map((placement) => placement.id)),
+    [layout],
+  );
+  /* Every placed object the held object can act on (either direction, same pure verb matrix). */
+  const validTargets = useMemo(() => {
+    if (!carried) return [] as LabObject[];
+    return objectSet.objects.filter((candidate) => {
+      if (candidate.id === carried.id || !placedIds.has(candidate.id)) return false;
+      return (
+        resolvePairVerb(carried, candidate) !== null ||
+        resolvePairVerb(candidate, carried) !== null
+      );
+    });
+  }, [carried, objectSet, placedIds]);
+  const validTargetIds = useMemo(
+    () => new Set(validTargets.map((target) => target.id)),
+    [validTargets],
+  );
 
   const applyZoom = useCallback((next: number) => {
     const clamped = clampZoom(next);
@@ -238,14 +273,35 @@ export function LabTableScene(props: LabTableSceneProps) {
     [layout.stageHeight, layout.stageWidth, zoom],
   );
 
-  const handleFullscreen = useCallback(() => {
+  const exitFullscreen = useCallback(() => {
+    setIsFullscreen(false);
     try {
-      const root = document.documentElement;
-      if (root.requestFullscreen) void root.requestFullscreen().catch(() => undefined);
+      if (typeof document !== 'undefined' && document.fullscreenElement) {
+        const exit = document.exitFullscreen;
+        if (typeof exit === 'function') {
+          void Promise.resolve(exit.call(document)).catch(() => undefined);
+        }
+      }
     } catch {
       /* Fullscreen is a bonus, never a blocker. */
     }
   }, []);
+
+  const handleFullscreen = useCallback(() => {
+    if (isFullscreen) {
+      exitFullscreen();
+      return;
+    }
+    setIsFullscreen(true);
+    try {
+      const target = sceneRef.current;
+      if (target && typeof target.requestFullscreen === 'function') {
+        void Promise.resolve(target.requestFullscreen()).catch(() => undefined);
+      }
+    } catch {
+      /* The fixed bench overlay still fills the viewport without native fullscreen. */
+    }
+  }, [exitFullscreen, isFullscreen]);
 
   /* ------------------------------- Activation ----------------------------- */
   const activate = useCallback(
@@ -332,10 +388,14 @@ export function LabTableScene(props: LabTableSceneProps) {
     (event: React.KeyboardEvent<HTMLDivElement>) => {
       if (event.key === 'Escape') {
         setCarryLoupeId(null);
-        if (carryId) onActivate(carryId);
+        if (carryId) {
+          onActivate(carryId);
+          return;
+        }
+        if (isFullscreen) exitFullscreen();
       }
     },
-    [carryId, onActivate],
+    [carryId, exitFullscreen, isFullscreen, onActivate],
   );
 
   /** Arrow keys rove focus across the bench in layout order (Enter resolves the pair). */
@@ -433,7 +493,11 @@ export function LabTableScene(props: LabTableSceneProps) {
       ref={sceneRef}
       onKeyDown={handleKeyDown}
       className={
-        'relative flex flex-col gap-2.5 ' + (demoMode ? 'pointer-events-none select-none' : '')
+        'flex flex-col ' +
+        (isFullscreen
+          ? 'fixed inset-0 z-50 gap-3 overflow-y-auto bg-canvas p-3 sm:p-4 '
+          : 'relative gap-2.5 ') +
+        (demoMode ? 'pointer-events-none select-none' : '')
       }
     >
       {/* Stage rail: labels only — a progress strip, never advice */}
@@ -489,19 +553,78 @@ export function LabTableScene(props: LabTableSceneProps) {
           >
             <Plus className="h-4 w-4" aria-hidden="true" />
           </button>
-          {fullscreenAvailable ? (
-            <button
-              id="lt-fullscreen-btn"
-              type="button"
-              aria-label="Open the lab table fullscreen"
-              onClick={handleFullscreen}
-              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-btn border-[2.5px] border-rim bg-card text-ink shadow-[0_3px_0_var(--shadow-ink)] transition-transform active:translate-y-[2px]"
-            >
+          <button
+            id="lt-fullscreen-btn"
+            type="button"
+            aria-label={isFullscreen ? 'Exit fullscreen' : 'Open the lab table fullscreen'}
+            aria-pressed={isFullscreen}
+            onClick={handleFullscreen}
+            className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-btn border-[2.5px] border-rim bg-card px-3 font-display text-xs font-semibold leading-none text-ink shadow-[0_3px_0_var(--shadow-ink)] transition-transform active:translate-y-[2px]"
+          >
+            {isFullscreen ? (
+              <Minimize2 className="h-4 w-4" aria-hidden="true" />
+            ) : (
               <Maximize2 className="h-4 w-4" aria-hidden="true" />
-            </button>
-          ) : null}
+            )}
+            <span>{isFullscreen ? 'Exit' : 'Fullscreen'}</span>
+          </button>
         </div>
       </div>
+
+      {/* Held-item dock directly above the stage so actions surface in place */}
+      {dockSurface === 'tray' && carried ? (
+        <section
+          id="lt-tray"
+          aria-label="In hand"
+          className="flex flex-col gap-2 rounded-card border-[2.5px] border-rim bg-mango px-3 py-2 text-[#1A1412] shadow-[0_3px_0_var(--shadow-ink)]"
+        >
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <div className="flex min-w-0 flex-col gap-1">
+              <p id="lt-tray-label" className="whitespace-normal break-words font-display text-sm font-bold leading-snug">
+                In hand: {carried.label}
+              </p>
+              <p id="lt-tray-hint" className="whitespace-normal text-xs font-semibold leading-snug">
+                {carryGuidanceFor(carried.kind)}
+              </p>
+            </div>
+            <button
+              id="lt-tray-putback"
+              type="button"
+              onClick={() => onActivate(carried.id)}
+              className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center whitespace-normal rounded-btn border-[2.5px] border-rim bg-card px-3 font-display text-xs font-semibold leading-snug text-ink shadow-[0_3px_0_var(--shadow-ink)] transition-transform active:translate-y-[2px]"
+            >
+              Put back
+            </button>
+          </div>
+          {validTargets.length > 0 ? (
+            <div
+              id="lt-tray-targets"
+              className="flex flex-wrap items-center gap-1.5 border-t-2 border-[#1A1412] pt-2"
+            >
+              <span className="font-display text-xs font-bold leading-snug">Use on:</span>
+              {validTargets.map((target) => (
+                <button
+                  key={target.id}
+                  id={'lt-tray-target-' + target.id}
+                  type="button"
+                  aria-label={'Use ' + carried.label + ' on ' + target.label}
+                  onClick={() => onActivate(target.id)}
+                  className="inline-flex min-h-11 min-w-11 items-center justify-center whitespace-normal rounded-btn border-[2.5px] border-rim bg-card px-3 font-display text-xs font-semibold leading-snug text-ink shadow-[0_3px_0_var(--shadow-ink)] transition-transform active:translate-y-[2px]"
+                >
+                  {target.label}
+                </button>
+              ))}
+            </div>
+          ) : null}
+        </section>
+      ) : dockSurface === 'idle-prompt' ? (
+        <p
+          id="lt-idle-prompt"
+          className="w-full rounded-card border-[2.5px] border-rim bg-elevated px-3 py-2 text-center text-xs font-semibold leading-snug text-ink-2 shadow-[0_2px_0_var(--shadow-ink)]"
+        >
+          {IDLE_PROMPT_TEXT}
+        </p>
+      ) : null}
 
       {/* The tilted desk stage */}
       <div
@@ -545,7 +668,13 @@ export function LabTableScene(props: LabTableSceneProps) {
                     size={placement.size}
                     artScale={placement.artScale}
                     highlight={carryId === placement.id || focusObjectId === placement.id}
-                    demoted={Boolean(carryId) && carryId !== placement.id}
+                    held={carryId === placement.id}
+                    isValidTarget={Boolean(carryId) && validTargetIds.has(placement.id)}
+                    demoted={
+                      Boolean(carryId) &&
+                      carryId !== placement.id &&
+                      !validTargetIds.has(placement.id)
+                    }
                   />
                 );
               })}
@@ -653,42 +782,8 @@ export function LabTableScene(props: LabTableSceneProps) {
         </div>
       </div>
 
-      {/* Dock surface (tray / idle prompt), outcome caption, quip, loupe */}
+      {/* Outcome caption, quip, loupe */}
       <div className="flex flex-wrap items-start justify-between gap-2.5">
-        <div className="basis-full">
-          {dockSurface === 'tray' && carried ? (
-            <section
-              id="lt-tray"
-              aria-label="In hand"
-              className="flex flex-col gap-2 rounded-card border-[2.5px] border-rim bg-mango px-3 py-2 text-[#1A1412] shadow-[0_3px_0_var(--shadow-ink)] sm:flex-row sm:items-center sm:justify-between"
-            >
-              <div className="flex min-w-0 flex-col gap-1">
-                <p id="lt-tray-label" className="whitespace-normal break-words font-display text-sm font-bold leading-snug">
-                  In hand: {carried.label}
-                </p>
-                <p id="lt-tray-hint" className="whitespace-normal text-xs font-semibold leading-snug">
-                  {carryGuidanceFor(carried.kind)}
-                </p>
-              </div>
-              <button
-                id="lt-tray-putback"
-                type="button"
-                onClick={() => onActivate(carried.id)}
-                className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center whitespace-normal rounded-btn border-[2.5px] border-rim bg-card px-3 font-display text-xs font-semibold leading-snug text-ink shadow-[0_3px_0_var(--shadow-ink)] transition-transform active:translate-y-[2px]"
-              >
-                Put back
-              </button>
-            </section>
-          ) : dockSurface === 'idle-prompt' ? (
-            <p
-              id="lt-idle-prompt"
-              className="w-full rounded-card border-[2.5px] border-rim bg-elevated px-3 py-2 text-center text-xs font-semibold leading-snug text-ink-2 shadow-[0_2px_0_var(--shadow-ink)]"
-            >
-              {IDLE_PROMPT_TEXT}
-            </p>
-          ) : null}
-        </div>
-
         <div className="flex min-w-0 flex-col gap-2">
           {captionVisible && outcome ? (
             <p

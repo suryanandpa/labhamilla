@@ -67,6 +67,7 @@ import {
   TableObjectArt,
   ThermometerGauge,
   buretteReadingHundredths,
+  formatPlateLabel,
 } from '../lab-table/scene/TableObjectArt';
 import {
   BEAT_FRAME_MS,
@@ -2121,6 +2122,232 @@ describe('12. Cap toolbar label reflects the held vessel state', () => {
     expect(CHEMISTRY_WORDS.test('Uncap the object in hand')).toBe(false);
     expect(CHEMISTRY_WORDS.test('Cap the object in hand')).toBe(false);
     expect(CHEMISTRY_WORDS.test('Uncap')).toBe(false);
+  });
+});
+
+/* ================================ group 13 ================================ */
+
+const UX_TABLE_ENTRIES: TableLayoutEntry[] = [
+  { id: 'sample-jar', zone: 'bench' },
+  { id: 'rinse-bottle', zone: 'shelf' },
+  { id: 'bottle-fizz', zone: 'shelf' },
+  { id: 'bottle-quiet', zone: 'shelf' },
+  { id: 'tube-1', zone: 'bench' },
+  { id: 'tube-2', zone: 'bench' },
+  { id: 'burner-1', zone: 'bench' },
+  { id: 'rod-1', zone: 'bench' },
+];
+
+function renderUxScene(overrides: Partial<Parameters<typeof LabTableScene>[0]> = {}): string {
+  return renderToStaticMarkup(
+    createElement(LabTableScene, {
+      objectSet: baseSet(),
+      layoutEntries: UX_TABLE_ENTRIES,
+      carryId: null,
+      outcome: null,
+      quip: null,
+      quipNonce: 0,
+      stageOrder: [],
+      stageLabels: {},
+      stageCurrent: '',
+      shelfLegend: [],
+      examMode: false,
+      demoMode: false,
+      lastBeat: null,
+      onActivate: () => undefined,
+      onVerb: () => undefined,
+      ...overrides,
+    }),
+  );
+}
+
+function expectNoBlue(markup: string): void {
+  const hexes = markup.match(/#[0-9a-fA-F]{6}\b/g) ?? [];
+  for (const hex of hexes) expect(isBlueDominantHex(hex), hex).toBe(false);
+}
+
+describe('13. Readable plate labels, fullscreen toggle and actionable tray targets', () => {
+  it('formats plate labels purely, shortens cleanly and never bakes in object names', () => {
+    expect(formatPlateLabel('  Reagent A  ')).toBe('Reagent A');
+    expect(formatPlateLabel('Water')).toBe('Water');
+    expect(formatPlateLabel('   ')).toBe('');
+    const long = formatPlateLabel('A deliberately long bench label', 13);
+    expect(long.length).toBeLessThanOrEqual(13);
+    expect(long.endsWith('…')).toBe(true);
+    const tight = formatPlateLabel('Sample name here', 1);
+    expect(tight.length).toBeLessThanOrEqual(3);
+    expect(tight.endsWith('…')).toBe(true);
+    const hardCut = formatPlateLabel('abcdefghijklmnopqrstuvwxyz', 8);
+    expect(hardCut.length).toBeLessThanOrEqual(8);
+    expect(hardCut.endsWith('…')).toBe(true);
+    expect(formatPlateLabel('Unseen sample', Number.NaN)).toBe('Unseen sample');
+    for (const sample of ['Reagent A', 'Rinse water', 'Given sample', long, tight, hardCut]) {
+      expect(CHEMISTRY_WORDS.test(sample), sample).toBe(false);
+      expect(MALAYALAM_RE.test(sample), sample).toBe(false);
+      expect(/^[\x20-\x7E\u2026]+$/.test(sample), sample).toBe(true);
+    }
+  });
+
+  it('prints real public labels on bottles, wash bottles and sample containers', () => {
+    const cases: Array<{ kind: LabObject['kind']; label: string; plateLimit: number }> = [
+      { kind: 'reagent-bottle', label: 'Reagent A', plateLimit: 11 },
+      { kind: 'wash-bottle', label: 'Rinse water', plateLimit: 11 },
+      { kind: 'salt-container', label: 'Given sample', plateLimit: 10 },
+    ];
+    for (const item of cases) {
+      const object = createLabObject({
+        id: 'o-' + item.kind,
+        kind: item.kind,
+        label: item.label,
+        slotId: 'bench',
+      });
+      const markup = renderToStaticMarkup(
+        createElement(TableObjectArt, { object, x: 0, y: 0, size: 100, artScale: 1 }),
+      );
+      expect(markup).toContain('data-lt-object-art="' + item.kind + '"');
+      expect(markup).toContain('data-lt-name-plate="true"');
+      /* The name plate pill carries the full label and the object plate carries the fitted label. */
+      expect(markup).toContain('>' + item.label + '<');
+      expect(markup).toContain('>' + formatPlateLabel(item.label, item.plateLimit) + '<');
+      const texts = markup.match(/<text[^>]*>[^<]*<\/text>/g) ?? [];
+      expect(texts.length).toBeGreaterThanOrEqual(2);
+      for (const text of texts) {
+        expect(text).toContain('fill="#1A1412"');
+        expect(MALAYALAM_RE.test(text)).toBe(false);
+        expect(CHEMISTRY_WORDS.test(text)).toBe(false);
+      }
+      expect(markup).not.toMatch(/<text[^>]*>\s*<\/text>/);
+      expectNoBlue(markup);
+    }
+    const longBottle = createLabObject({
+      id: 'long',
+      kind: 'reagent-bottle',
+      label: 'A deliberately long bench label',
+      slotId: 'shelf-1',
+    });
+    const longMarkup = renderToStaticMarkup(
+      createElement(TableObjectArt, { object: longBottle, x: 0, y: 0, size: 100, artScale: 1 }),
+    );
+    expect(longMarkup).toContain('>A deliberate…<');
+    expect(longMarkup).toContain('>A delibera…<');
+    expectNoBlue(longMarkup);
+  });
+
+  it('always renders #lt-fullscreen-btn regardless of native requestFullscreen support', () => {
+    const markup = renderUxScene();
+    expect(markup).toContain('id="lt-fullscreen-btn"');
+    expect(markup).toContain('aria-label="Open the lab table fullscreen"');
+    expect(markup).toContain('<span>Fullscreen</span>');
+    expect(markup).toContain('aria-pressed="false"');
+
+    const globalWithDocument = globalThis as { document?: unknown };
+    const originalDocument = globalWithDocument.document;
+    try {
+      globalWithDocument.document = { documentElement: {} };
+      expect(renderUxScene()).toContain('id="lt-fullscreen-btn"');
+      globalWithDocument.document = {
+        documentElement: { requestFullscreen: () => Promise.resolve() },
+      };
+      expect(renderUxScene()).toContain('id="lt-fullscreen-btn"');
+    } finally {
+      if (originalDocument === undefined) delete globalWithDocument.document;
+      else globalWithDocument.document = originalDocument;
+    }
+  });
+
+  it('wires fullscreen state to a toggle, a fixed overlay, an exit label and fullscreenchange sync', () => {
+    const sceneSource =
+      Object.entries(RAW_SOURCE).find(([path]) => path.endsWith('scene/LabTableScene.tsx'))?.[1] ??
+      '';
+    expect(sceneSource).toContain("addEventListener('fullscreenchange'");
+    expect(sceneSource).toContain('setIsFullscreen');
+    expect(sceneSource).toContain('requestFullscreen');
+    expect(sceneSource).toContain('exitFullscreen');
+    expect(sceneSource).toContain('document.exitFullscreen');
+    expect(sceneSource).toContain('fixed inset-0 z-50 gap-3 overflow-y-auto bg-canvas p-3 sm:p-4');
+    expect(sceneSource).toContain("isFullscreen ? 'Exit' : 'Fullscreen'");
+    expect(sceneSource).toContain('Minimize2');
+    expect(sceneSource).toContain('Exit fullscreen');
+    expect(sceneSource).not.toContain('fullscreenAvailable');
+  });
+
+  it('renders actionable target buttons inside #lt-tray above the stage when carrying', () => {
+    const markup = renderUxScene({ carryId: 'rinse-bottle' });
+    expect(markup).toContain('id="lt-tray"');
+    expect(markup).toContain('id="lt-tray-label"');
+    expect(markup).toContain('In hand: Water');
+    expect(markup).toContain('Use on:');
+    expect(markup).toContain('id="lt-tray-target-tube-1"');
+    expect(markup).toContain('id="lt-tray-target-tube-2"');
+    expect(markup).toContain('aria-label="Use Water on Tube 1"');
+    expect(markup).not.toContain('id="lt-tray-target-bottle-fizz"');
+    expect(markup).not.toContain('id="lt-tray-target-rinse-bottle"');
+    expect(markup).not.toContain('id="lt-tray-target-burner-1"');
+    /* A glass rod can be dipped into a pourable bottle, so it is a valid target too. */
+    expect(markup).toContain('id="lt-tray-target-rod-1"');
+    /* Valid targets carry the dashed rim marker on the tabletop and stay at full opacity. */
+    expect(markup).toContain('stroke="#1DB954"');
+    /* The tray surfaces above the tilted desk stage. */
+    const trayIndex = markup.indexOf('id="lt-tray"');
+    const stageIndex = markup.indexOf('aria-label="Lab table with reagent shelf and bench apparatus"');
+    expect(trayIndex).toBeGreaterThan(0);
+    expect(stageIndex).toBeGreaterThan(trayIndex);
+    const targetButton =
+      markup.match(/<button[^>]*id="lt-tray-target-tube-1"[^>]*>/)?.[0] ?? '';
+    expect(targetButton).toContain('min-h-11');
+    expect(targetButton).toContain('min-w-11');
+
+    /* Holding a tube offers the burner, bottles, rod and sample container; never the other tube. */
+    const holdingTube = renderUxScene({ carryId: 'tube-1' });
+    expect(holdingTube).toContain('id="lt-tray-target-burner-1"');
+    expect(holdingTube).toContain('id="lt-tray-target-rinse-bottle"');
+    expect(holdingTube).toContain('id="lt-tray-target-rod-1"');
+    expect(holdingTube).toContain('id="lt-tray-target-sample-jar"');
+    expect(holdingTube).not.toContain('id="lt-tray-target-tube-2"');
+
+    /* The held object shows the lifted badge; no idle prompt while carrying. */
+    expect(markup).toContain('data-lt-in-hand="true"');
+    expect(markup).not.toContain('id="lt-idle-prompt"');
+  });
+
+  it('keeps the normal-play loupe for graduated instruments and Watch How focus only', () => {
+    expect(renderUxScene({ carryId: 'rinse-bottle' })).not.toContain('id="lt-loupe"');
+    expect(renderUxScene({ carryId: 'tube-1' })).not.toContain('id="lt-loupe"');
+    expect(renderUxScene({ demoMode: true, focusObjectId: 'rinse-bottle' })).toContain(
+      'id="lt-loupe"',
+    );
+
+    const opticalSet = createTableObjectSet([
+      createLabObject({
+        id: 'burette-1',
+        kind: 'burette',
+        label: 'Burette',
+        slotId: 'bench',
+        contents: {
+          kind: 'solution',
+          reagents: ['b'],
+          volumeMl: 30,
+          meniscus: 'lower',
+        },
+      }),
+    ]);
+    const opticalEntries: TableLayoutEntry[] = [{ id: 'burette-1', zone: 'bench' }];
+    const optical = renderUxScene({
+      objectSet: opticalSet,
+      layoutEntries: opticalEntries,
+      carryId: 'burette-1',
+    });
+    expect(optical).toContain('id="lt-loupe"');
+    expect(optical).toContain('data-burette-gauge="true"');
+
+    const examOptical = renderUxScene({
+      objectSet: opticalSet,
+      layoutEntries: opticalEntries,
+      carryId: 'burette-1',
+      examMode: true,
+    });
+    expect(examOptical).toContain('id="lt-loupe"');
+    expect(examOptical).not.toContain('data-gauge-readout');
   });
 });
 

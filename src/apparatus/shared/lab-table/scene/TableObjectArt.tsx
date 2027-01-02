@@ -23,6 +23,26 @@ function clampNumber(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
 }
 
+/**
+ * Shortens a public object label into a legible plate caption. Pure and total:
+ * whitespace is collapsed, the text never exceeds `maxLength`, and an over-long
+ * label is cut at a word boundary when that keeps most of the line, then ends
+ * with an ellipsis. No object names or domain words are baked in here.
+ */
+export function formatPlateLabel(label: string, maxLength: number = 13): string {
+  const clean = String(label ?? '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  const rawLimit = Number.isFinite(maxLength) ? Math.floor(maxLength) : 13;
+  const limit = Math.max(3, rawLimit);
+  if (clean.length <= limit) return clean;
+  const cut = clean.slice(0, limit - 1);
+  const lastSpace = cut.lastIndexOf(' ');
+  const keepWholeWord = lastSpace >= Math.ceil((limit - 1) * 0.6);
+  const base = keepWholeWord ? cut.slice(0, lastSpace) : cut;
+  return base.replace(/[\s.,;:-]+$/, '') + '…';
+}
+
 /** Burette reading in integer hundredths derived from the liquid level (0 empty .. 0.00 full reading). */
 export function buretteReadingHundredths(object: LabObject): number {
   const contents = object.contents;
@@ -40,6 +60,10 @@ export interface TableObjectArtProps {
   artScale: number;
   /** True when the object is in hand or keyboard-focused. */
   highlight?: boolean;
+  /** True when the object is the one currently in hand (shows the lifted badge). */
+  held?: boolean;
+  /** True while carrying when the held object can act on this target. */
+  isValidTarget?: boolean;
   /** True while something else is in hand (the rest of the bench recedes). */
   demoted?: boolean;
 }
@@ -95,7 +119,7 @@ function GlassTube(props: { object: LabObject }) {
 
 function ReagentBottle(props: { object: LabObject }) {
   const { object } = props;
-  void object;
+  const plateLabel = formatPlateLabel(object.label, 11);
   return (
     <g>
       <rect x="19" y="28" width="64" height="62" rx="10" fill={INK} />
@@ -108,20 +132,47 @@ function ReagentBottle(props: { object: LabObject }) {
       {/* neck + cap */}
       <rect x="34" y="6" width="20" height="16" fill={T.metalChampagne} stroke={INK} strokeWidth={2.6} />
       <rect x="30" y="0" width="28" height="9" rx="4" fill={T.metalShade} stroke={INK} strokeWidth={2.6} />
-      {/* label plate */}
+      {/* label plate with the real public label */}
       <rect x="24" y="38" width="40" height="18" rx="4" fill={T.card} stroke={INK} strokeWidth={2.2} />
-      <path d="M29 45 L59 45 M29 50 L52 50" stroke={INK} strokeWidth={2} strokeLinecap="round" opacity={0.5} />
+      <text
+        x="44"
+        y="48.9"
+        textAnchor="middle"
+        fill={INK}
+        fontSize="5.3"
+        fontWeight="700"
+        pointerEvents="bounding-box"
+        style={{ fontFamily: T.displayFont }}
+      >
+        {plateLabel}
+      </text>
     </g>
   );
 }
 
-function WashBottleArt() {
+function WashBottleArt(props: { object: LabObject }) {
+  const { object } = props;
+  const plateLabel = formatPlateLabel(object.label, 11);
   return (
     <g>
       <rect x="19" y="34" width="58" height="56" rx="12" fill={INK} />
       <rect x="12" y="26" width="58" height="56" rx="12" fill={T.elevated} stroke={INK} strokeWidth={OUTLINE} />
       <ellipse cx="41" cy="28" rx="29" ry="7" fill={T.card} stroke={INK} strokeWidth={OUTLINE} />
       <path d="M18 58 L64 58 L64 74 Q64 80 58 80 L24 80 Q18 80 18 74 Z" fill={T.liquidPale} stroke={INK} strokeWidth={2.2} />
+      {/* label plate with the real public label */}
+      <rect x="22" y="39" width="38" height="16" rx="4" fill={T.card} stroke={INK} strokeWidth={2.2} />
+      <text
+        x="41"
+        y="49.8"
+        textAnchor="middle"
+        fill={INK}
+        fontSize="5"
+        fontWeight="700"
+        pointerEvents="bounding-box"
+        style={{ fontFamily: T.displayFont }}
+      >
+        {plateLabel}
+      </text>
       {/* spout */}
       <path
         d="M56 30 Q86 22 88 4"
@@ -142,7 +193,9 @@ function WashBottleArt() {
   );
 }
 
-function SaltContainer() {
+function SaltContainer(props: { object: LabObject }) {
+  const { object } = props;
+  const plateLabel = formatPlateLabel(object.label, 10);
   return (
     <g>
       <rect x="17" y="34" width="68" height="56" rx="12" fill={INK} />
@@ -151,7 +204,18 @@ function SaltContainer() {
       {/* the sample: a neutral white solid, never a species colour */}
       <path d="M16 60 Q44 50 72 60 L72 74 Q72 78 68 78 L20 78 Q16 78 16 74 Z" fill={T.card} stroke={INK} strokeWidth={2.2} />
       <rect x="24" y="40" width="36" height="16" rx="4" fill={T.card} stroke={INK} strokeWidth={2.2} />
-      <path d="M29 47 L55 47" stroke={INK} strokeWidth={2} strokeLinecap="round" opacity={0.5} />
+      <text
+        x="42"
+        y="50.2"
+        textAnchor="middle"
+        fill={INK}
+        fontSize="5"
+        fontWeight="700"
+        pointerEvents="bounding-box"
+        style={{ fontFamily: T.displayFont }}
+      >
+        {plateLabel}
+      </text>
       <rect x="30" y="14" width="28" height="14" rx="5" fill={T.metalShade} stroke={INK} strokeWidth={2.6} />
     </g>
   );
@@ -560,11 +624,12 @@ function StopclockArt(props: { object: LabObject }) {
  * frame that only moves the carry chip never re-renders the whole bench.
  */
 export const TableObjectArt = memo(function TableObjectArt(props: TableObjectArtProps) {
-  const { object, x, y, size, artScale, highlight, demoted } = props;
+  const { object, x, y, size, artScale, highlight, held, isValidTarget, demoted } = props;
   const draw = size * artScale;
   const scale = draw / 100;
   const originX = x + (size - draw) / 2;
   const originY = y + (size - draw) / 2;
+  const plateLabel = formatPlateLabel(object.label, 13);
 
   let art: React.ReactNode = null;
   switch (object.kind) {
@@ -572,10 +637,10 @@ export const TableObjectArt = memo(function TableObjectArt(props: TableObjectArt
       art = <ReagentBottle object={object} />;
       break;
     case 'wash-bottle':
-      art = <WashBottleArt />;
+      art = <WashBottleArt object={object} />;
       break;
     case 'salt-container':
-      art = <SaltContainer />;
+      art = <SaltContainer object={object} />;
       break;
     case 'test-tube':
     case 'beaker':
@@ -623,10 +688,40 @@ export const TableObjectArt = memo(function TableObjectArt(props: TableObjectArt
   return (
     <g
       transform={`translate(${originX} ${originY}) scale(${scale})`}
-      opacity={demoted && !highlight ? 0.72 : 1}
+      opacity={demoted && !highlight && !isValidTarget ? 0.72 : 1}
       data-lt-object-art={object.kind}
     >
       {art}
+      {/* Compact opaque name plate under the object, legible in light and dark themes */}
+      <g data-lt-name-plate="true">
+        <rect x="2" y="85" width="96" height="14" rx="5" fill={T.cream} stroke={INK} strokeWidth={1.6} />
+        <text
+          x="50"
+          y="95.4"
+          textAnchor="middle"
+          fill={INK}
+          fontSize="10.4"
+          fontWeight="700"
+          pointerEvents="bounding-box"
+          style={{ fontFamily: T.displayFont }}
+        >
+          {plateLabel}
+        </text>
+      </g>
+      {isValidTarget && !highlight ? (
+        <rect
+          x="1.5"
+          y="1.5"
+          width="97"
+          height="97"
+          rx="14"
+          fill="none"
+          stroke={T.palm}
+          strokeWidth={4}
+          strokeDasharray="8 6"
+          strokeLinecap="round"
+        />
+      ) : null}
       {highlight ? (
         <rect
           x="2"
@@ -638,6 +733,23 @@ export const TableObjectArt = memo(function TableObjectArt(props: TableObjectArt
           stroke={T.mango}
           strokeWidth={5}
         />
+      ) : null}
+      {held ? (
+        <g data-lt-in-hand="true">
+          <rect x="22" y="-3" width="56" height="15" rx="7.5" fill={T.mango} stroke={INK} strokeWidth={2.2} />
+          <text
+            x="50"
+            y="7.8"
+            textAnchor="middle"
+            fill={INK}
+            fontSize="8.6"
+            fontWeight="700"
+            pointerEvents="bounding-box"
+            style={{ fontFamily: T.displayFont }}
+          >
+            In hand
+          </text>
+        </g>
       ) : null}
     </g>
   );

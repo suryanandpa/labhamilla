@@ -16,3 +16,7 @@ export * from './coolingTableLab';
 export * from './coolingTableCoachSteps';
 export { default as CoolingLabTable } from './CoolingLabTable';
 export { CoolingTablePanel, type CoolingTablePanelProps } from './CoolingTablePanel';
+export * from './zooTableLab';
+export * from './zooTableCoachSteps';
+export { default as ZooLabTable } from './ZooLabTable';
+export { ZooTablePanel, type ZooTablePanelProps } from './ZooTablePanel';

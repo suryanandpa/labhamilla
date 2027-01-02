@@ -2701,7 +2701,7 @@ describe('24. Catalog, index and relabel parity', () => {
     expect(lab.status).toBe('live');
     expect(lab.marks).toBeNull();
     expect(lab.section).toBe('biochemistry');
-    expect(lab.apparatusId).toBe('app-test-tube-rack');
+    expect(lab.apparatusId).toBe('app-lab-table');
     expect(lab.imperfectionsSupported).toEqual(['reactionDelay']);
     expect(Object.keys(lab)).toHaveLength(17);
     expect(lab.vivaBank?.map((item) => item.id)).toEqual([
@@ -2726,7 +2726,7 @@ describe('24. Catalog, index and relabel parity', () => {
     expect(lab.status).toBe('live');
     expect(lab.marks).toBeNull();
     expect(lab.section).toBe('biochemistry');
-    expect(lab.apparatusId).toBe('app-test-tube-rack');
+    expect(lab.apparatusId).toBe('app-lab-table');
     expect(lab.imperfectionsSupported).toEqual(['reactionDelay']);
     expect(Object.keys(lab)).toHaveLength(17);
     expect(lab.vivaBank?.map((item) => item.id)).toEqual([

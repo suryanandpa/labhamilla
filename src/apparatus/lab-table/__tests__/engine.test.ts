@@ -975,7 +975,7 @@ describe('12. Catalog, index and the che-04 migration flip', () => {
     expect(chemistryCatalog.rubric.internalSplitStatus).toBe('pending_official_circular_verification');
   });
 
-  it('keeps chemistry at five live labs and leaves the siblings on the rack', () => {
+  it('keeps chemistry at five live labs, leaves che-05 on the rack and pins the zoo pair on the Lab Table', () => {
     expect(syllabusIndex.subjects.find((entry) => entry.subject === 'chemistry')?.labCount).toBe(5);
     expect(
       syllabusIndex.labs.filter((entry) => entry.subject === 'chemistry' && entry.status === 'live'),
@@ -983,16 +983,17 @@ describe('12. Catalog, index and the che-04 migration flip', () => {
     const row = syllabusIndex.labs.find((entry) => entry.id === 'che-04-salt-analysis');
     expect(row?.status).toBe('live');
     expect(row?.apparatusId).toBe('app-lab-table');
-    for (const id of ['che-05-organic-functional-groups', 'zoo-01-biomolecule-tests', 'zoo-02-urine-analysis']) {
-      const sibling = syllabusIndex.labs.find((entry) => entry.id === id);
-      expect(sibling?.status, id).toBe('live');
-      expect(sibling?.apparatusId, id).toBe('app-test-tube-rack');
-    }
+    const che05Row = syllabusIndex.labs.find((entry) => entry.id === 'che-05-organic-functional-groups');
+    expect(che05Row?.status).toBe('live');
+    expect(che05Row?.apparatusId).toBe('app-test-tube-rack');
     expect(catalogLab('che-05-organic-functional-groups').apparatusId).toBe('app-test-tube-rack');
-    for (const orgId of ['zoo-01-biomolecule-tests', 'zoo-02-urine-analysis']) {
-      const zooLab = zoologyCatalog.labs.find((entry) => entry.id === orgId);
-      expect(zooLab?.apparatusId, orgId).toBe('app-test-tube-rack');
-      expect(zooLab?.status, orgId).toBe('live');
+    for (const zooId of ['zoo-01-biomolecule-tests', 'zoo-02-urine-analysis']) {
+      const zooRow = syllabusIndex.labs.find((entry) => entry.id === zooId);
+      expect(zooRow?.status, zooId).toBe('live');
+      expect(zooRow?.apparatusId, zooId).toBe('app-lab-table');
+      const zooLab = zoologyCatalog.labs.find((entry) => entry.id === zooId);
+      expect(zooLab?.apparatusId, zooId).toBe('app-lab-table');
+      expect(zooLab?.status, zooId).toBe('live');
     }
     expect(chemistryCatalog.labs).toHaveLength(5);
   });
@@ -1047,12 +1048,21 @@ describe('13. Zero-blue and raw-source audit across both new subtrees', () => {
     const rackImporters = Object.entries(RIG_SOURCE).filter(([, content]) =>
       /from\s+['"][^'"]*test-tube-rack/.test(content),
     );
-    expect(rackImporters.map(([path]) => path)).toEqual(['../saltTableLab.ts']);
+    expect(rackImporters.map(([path]) => path).sort()).toEqual([
+      '../saltTableLab.ts',
+      '../zooTableLab.ts',
+    ]);
     const bridge = RIG_SOURCE['../saltTableLab.ts'] ?? '';
     expect(bridge.includes("'../test-tube-rack/engine'")).toBe(true);
     expect(bridge.includes("'../test-tube-rack/analysisStage'")).toBe(true);
     expect(bridge.includes("'../test-tube-rack/saltAnalysisPresets'")).toBe(true);
     expect(bridge.includes("'../test-tube-rack/index'")).toBe(false);
+    const zooBridge = RIG_SOURCE['../zooTableLab.ts'] ?? '';
+    expect(zooBridge.includes("'../test-tube-rack/engine'")).toBe(true);
+    expect(zooBridge.includes("'../test-tube-rack/index'")).toBe(false);
+    expect(zooBridge.includes('rackLabWiring')).toBe(false);
+    expect(zooBridge.includes('saltAnalysisPresets')).toBe(false);
+    expect(zooBridge).not.toMatch(/from\s+'\.\.\/test-tube-rack\/engine'.*[^;]*\bas\b/);
   });
 
   it('leaves the rack engine untouched by the bridge (call-only)', () => {

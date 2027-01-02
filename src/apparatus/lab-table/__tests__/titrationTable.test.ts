@@ -1601,10 +1601,13 @@ describe('11. Catalog and index migration (narrowed)', () => {
       'app-titration-rig',
     );
     expect(index.labs.find((entry) => entry.id === 'che-04-salt-analysis')?.apparatusId).toBe('app-lab-table');
-    for (const id of ['che-05-organic-functional-groups', 'zoo-01-biomolecule-tests', 'zoo-02-urine-analysis']) {
+    const che05Row = index.labs.find((entry) => entry.id === 'che-05-organic-functional-groups');
+    expect(che05Row?.status).toBe('live');
+    expect(che05Row?.apparatusId).toBe('app-test-tube-rack');
+    for (const id of ['zoo-01-biomolecule-tests', 'zoo-02-urine-analysis']) {
       const row = index.labs.find((entry) => entry.id === id);
       expect(row?.status, id).toBe('live');
-      expect(row?.apparatusId, id).toBe('app-test-tube-rack');
+      expect(row?.apparatusId, id).toBe('app-lab-table');
     }
     expect(index.subjects.find((entry) => entry.subject === 'chemistry')?.labCount).toBe(5);
     expect(

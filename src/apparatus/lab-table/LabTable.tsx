@@ -32,6 +32,8 @@ import TitrationLabTable from './TitrationLabTable';
 import { isTitrationTableLab } from './titrationTableLab';
 import CoolingLabTable from './CoolingLabTable';
 import { isCoolingTableLab } from './coolingTableLab';
+import ZooLabTable from './ZooLabTable';
+import { isZooTableLab } from './zooTableLab';
 import {
   SALT_TABLE_ANION_MENU_ID,
   SALT_TABLE_CATION_MENU_ID,
@@ -605,6 +607,7 @@ function LabTableInner(props: ApparatusContract) {
 export default function LabTable(props: ApparatusContract) {
   if (isTitrationTableLab(props.labId)) return <TitrationLabTable {...props} />;
   if (isCoolingTableLab(props.labId)) return <CoolingLabTable {...props} />;
+  if (isZooTableLab(props.labId)) return <ZooLabTable {...props} />;
   return (
     <LabTableInner
       key={props.labId + ':' + props.mode + ':' + props.seed + ':' + props.resetSignal}

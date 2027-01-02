@@ -2059,7 +2059,7 @@ describe('13. Barrel and non-regression pins', () => {
       'app-test-tube-rack',
     );
     expect(syllabusIndex.labs.find((row) => row.id === 'zoo-01-biomolecule-tests')?.apparatusId).toBe(
-      'app-test-tube-rack',
+      'app-lab-table',
     );
     const ids = physicsCatalog.labs.map((lab) => lab.id);
     for (const id of [

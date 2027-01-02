@@ -12,35 +12,72 @@ It covers the four Kerala DHSE Higher Secondary science practicals:
 
 | Subject | Practical exam marks | Live interactive labs |
 | --- | --- | --- |
-| **Physics** | 40 (two experiments of 18 marks + 4-mark Record Book) | 4 |
-| **Chemistry** | 40 (volumetric titration with examiner-supplied standard solution, salt analysis, organic functional groups, record book & viva) | 3 |
+| **Physics** | 40 (two experiments of 18 marks + 4-mark Record Book) | 19 |
+| **Chemistry** | 40 (volumetric titration with examiner-supplied standard solution, salt analysis, organic functional groups, record book & viva) | 5 |
 | **Botany** | 20 (microscope slide study, timed spotters, taxonomy, physiology) | 5 |
-| **Zoology** | 20 (biochemical tests, spotters, histology & models) | 2 |
+| **Zoology** | 20 (biochemical tests, spotters, histology & models) | 4 |
+| **Total** | — | **33** |
 
 **Mathematics is explicitly excluded.**
 
 ### Live Labs
 
-These fourteen labs currently ship with a working, interactive apparatus and bench workflow:
+These **33** labs currently ship with a working, interactive apparatus and bench workflow (**19** Physics, **5** Chemistry, **5** Botany, **4** Zoology). Six of them run on the hands-on **Lab Table**: `phy-a-12-rate-of-cooling`, `che-02-acidimetry-titration`, `che-03-alkalimetry-titration`, `che-04-salt-analysis`, `zoo-01-biomolecule-tests`, and `zoo-02-urine-analysis`.
 
-| Lab ID | Subject | Lab |
-| --- | --- | --- |
-| `phy-a-01-vernier-callipers` | Physics | Vernier Callipers — Sphere, Cylinder & Rectangular Block |
-| `phy-a-13-screw-gauge` | Physics | Screw Gauge — Wire Diameter, Plate Thickness & Cross-Section |
-| `phy-a-14-spherometer` | Physics | Spherometer — Plate Thickness & Radius of Curvature |
-| `phy-b-01-ohms-law` | Physics | Ohm's Law — V–I Graph & Resistivity |
-| `che-01-kmno4-oxalic-titration` | Chemistry | Permanganometry: Oxalic Acid vs Standard KMnO₄ |
-| `che-02-acidimetry-titration` | Chemistry | Acidimetry: Strong Acid vs Standard NaOH |
-| `che-03-alkalimetry-titration` | Chemistry | Alkalimetry: Standard HCl vs Given NaOH |
-| `bot-01-mitosis-onion-root` | Botany | Mitosis in Onion Root Tip — Stages & Identification |
-| `bot-02-dicot-monocot-anatomy` | Botany | T.S. Dicot & Monocot Stem and Root — Ground Plan & Enlarged Portion |
-| `bot-03-cs-anther` | Botany | C.S. of Anther — Structure & Microsporangium |
-| `bot-04-plant-spotters` | Botany | Plant Spotters: Algae, Fungi, Bryophytes, Pteridophytes & Gymnosperms |
-| `bot-05-ecology-biotech-spotters` | Botany | Ecology & Biotechnology Spotters |
-| `zoo-03-specimen-spotters` | Zoology | Animal Spotters: Invertebrates & Vertebrates |
-| `zoo-04-histology-models` | Zoology | Histology & Models |
+#### Physics (19)
 
-Every other practical listed in the subject catalog is an honest **preview**: its syllabus notes, procedure and record blueprint are readable, but it does not yet have a live apparatus. Nothing in the catalog claims to be interactive when it is not.
+| Lab ID | Lab |
+| --- | --- |
+| `phy-a-01-vernier-callipers` | Vernier Callipers — Sphere, Cylinder & Rectangular Block |
+| `phy-a-02-common-balance` | Common Balance |
+| `phy-a-03-parallelogram-law` | Parallelogram Law of Forces |
+| `phy-a-04-moment-bar` | Moment Bar |
+| `phy-a-05-helical-spring` | Helical Spring — Load–Extension & Oscillation |
+| `phy-a-06-simple-pendulum` | Simple Pendulum — L–T² Graph for g |
+| `phy-a-12-rate-of-cooling` | Rate of Cooling — Newton's Law of Cooling |
+| `phy-a-13-screw-gauge` | Screw Gauge — Wire Diameter, Plate Thickness & Cross-Section |
+| `phy-a-14-spherometer` | Spherometer — Plate Thickness & Radius of Curvature |
+| `phy-b-01-ohms-law` | Ohm's Law — V–I Graph & Resistivity |
+| `phy-b-02-metre-bridge` | Metre Bridge I & II — Resistance & Resistivity |
+| `phy-b-03-potentiometer` | Potentiometer — Internal Resistance of a Cell |
+| `phy-b-04-galvanometer` | Galvanometer — Half-Deflection & Ammeter Conversion |
+| `phy-b-05-convex-lens` | Convex Lens — u–v Method for Focal Length |
+| `phy-b-06-concave-mirror` | Concave Mirror — Focal Length by u–v Method |
+| `phy-b-07-concave-lens` | Concave Lens — Contact & Out-of-Contact Method |
+| `phy-b-08-prism` | Prism — i–d Curve & Refractive Index |
+| `phy-b-10-liquid-lens` | Liquid Lens — Focal Length & Refractive Index |
+| `phy-b-11-diode-zener` | Diode & Zener Diode Characteristics |
+
+#### Chemistry (5)
+
+| Lab ID | Lab |
+| --- | --- |
+| `che-01-kmno4-oxalic-titration` | Permanganometry: Oxalic Acid vs Standard KMnO₄ |
+| `che-02-acidimetry-titration` | Acidimetry: Strong Acid vs Standard NaOH |
+| `che-03-alkalimetry-titration` | Alkalimetry: Standard HCl vs Given NaOH |
+| `che-04-salt-analysis` | Systematic Salt Analysis: Water-Soluble Anion & Cation |
+| `che-05-organic-functional-groups` | Organic Functional Groups: Carboxylic Acid, Phenol, Aniline, Aldehyde & Ketone |
+
+#### Botany (5)
+
+| Lab ID | Lab |
+| --- | --- |
+| `bot-01-mitosis-onion-root` | Mitosis in Onion Root Tip — Stages & Identification |
+| `bot-02-dicot-monocot-anatomy` | T.S. Dicot & Monocot Stem and Root — Ground Plan & Enlarged Portion |
+| `bot-03-cs-anther` | C.S. of Anther — Structure & Microsporangium |
+| `bot-04-plant-spotters` | Plant Spotters: Algae, Fungi, Bryophytes, Pteridophytes & Gymnosperms |
+| `bot-05-ecology-biotech-spotters` | Ecology & Biotechnology Spotters: Lichen, Epiphytes, Parasites, Bt Cotton, Bioreactor & Cloning Vector |
+
+#### Zoology (4)
+
+| Lab ID | Lab |
+| --- | --- |
+| `zoo-01-biomolecule-tests` | Biomolecule Tests: Starch, Reducing Sugar & Protein |
+| `zoo-02-urine-analysis` | Urine Analysis: Albumin & Abnormal Constituents |
+| `zoo-03-specimen-spotters` | Animal Spotters: Invertebrates & Vertebrates — Identification, Adaptations & Economic Importance |
+| `zoo-04-histology-models` | Histology & Models: Stained Tissue Slides, Interactive Labeling & Anatomy Models |
+
+Physics lists a curated subset of the DHSE practical scheme (the remaining experiments are left out of this build), and the 5 remaining Botany rows are honest catalog previews without a live apparatus yet.
 
 ## Modes and Tools
 

@@ -21,7 +21,7 @@ export interface AppConfig {
 
 export const APP_CONFIG: AppConfig = {
   name: 'Labhamilla',
-  version: '1.1.0',
+  version: '1.2.0',
   githubRepoUrl: 'https://github.com/suryanandpa/labhamilla',
   githubRepoIsPlaceholder: false,
   storageKeys: {

@@ -3,7 +3,7 @@
  *
  * Renders inside the workspace Bench tab: a tilted cartoon desktop (shelf band at the far
  * edge, bench surface dominating the frame, dock strip at the near edge) with one shared,
- * swappable clinical backdrop (`lt-backdrop`). Tap-to-pick is the primary path at 360 px;
+ * swappable shared room backdrop (`lt-backdrop`). Tap-to-pick is the primary path at 360 px;
  * pointer drag and the keyboard resolve through the SAME verb function.
  *
  * Exam Test: the scene consults the exam-guard seams for every conditional render, so no
@@ -25,6 +25,11 @@ import {
 } from '../verbs';
 import { hintSurfaceVisible, opticalLoupeKind, outcomeVisible } from '../examGuard';
 import {
+  POUR_STREAM_DRAW_MS,
+  POUR_STREAM_DROPLETS,
+  POUR_STREAM_HIGHLIGHT,
+  POUR_STREAM_STROKE,
+  POUR_STREAM_TOTAL_MS,
   TABLE_VIEWBOX,
   ZOOM_LEVELS,
   breakpointForWidth,
@@ -37,12 +42,14 @@ import {
   composeCloseUpTransform,
   isCloseUpVerb,
   placementById,
+  pourStreamGeometry,
   stepZoom,
   type CloseUpFocus,
   type TableBreakpoint,
   type TableLayoutEntry,
 } from './geometry';
 import { BuretteGauge, OutcomeGlyph, TableObjectArt, ThermometerGauge } from './TableObjectArt';
+import { TableBackdrop, deriveBackdropAnchors, type BackdropAnchors } from './TableBackdrop';
 
 export interface LabTableSceneProps {
   objectSet: TableObjectSet;
@@ -70,63 +77,6 @@ export interface LabTableSceneProps {
   locked?: boolean;
   onActivate: (objectId: string) => void;
   onVerb: (verb: TableVerbId, actorId: string, targetId: string | null) => void;
-}
-
-const FRAME_OUTLINE = 3;
-
-/** One shared, rig-independent backdrop layer: a calm, orderly lab setting. */
-function Backdrop(props: {
-  farY: number;
-  nearY: number;
-  farHalfWidth: number;
-  nearHalfWidth: number;
-  viewBoxHeight: number;
-}) {
-  const { farY, nearY, farHalfWidth, nearHalfWidth, viewBoxHeight } = props;
-  const cx = TABLE_VIEWBOX.width / 2;
-  const farL = cx - farHalfWidth;
-  const farR = cx + farHalfWidth;
-  const nearL = cx - nearHalfWidth;
-  const nearR = cx + nearHalfWidth;
-  return (
-    <g className="lt-backdrop">
-      {/* wall */}
-      <rect x="0" y="0" width="1200" height={viewBoxHeight} fill={T.cream} />
-      <rect x="0" y="0" width="1200" height={Math.max(300, farY + 24)} fill={T.elevated} />
-      {/* tiled splash-back: quiet, disciplined, never busy */}
-      <g stroke={T.metalChampagne} strokeWidth={2} opacity={0.8}>
-        <path d="M0 246 H1200" />
-        <path d="M150 0 V246 M450 0 V246 M750 0 V246 M1050 0 V246" />
-        <path d="M0 124 H1200" />
-      </g>
-      {/* raised far shelf plank */}
-      <rect x="24" y="8" width="1152" height={Math.max(232, farY - 16)} rx="18" fill={T.sand} opacity={0.55} />
-      <rect x="24" y="8" width="1152" height={Math.max(232, farY - 16)} rx="18" fill="none" stroke={T.ink} strokeWidth={FRAME_OUTLINE} />
-      {/* the desk slab, tilted: far edge narrower than the near edge */}
-      <path
-        d={`M${farL} ${farY} L${farR} ${farY} L${nearR} ${nearY} L${nearL} ${nearY} Z`}
-        fill={T.card}
-        stroke={T.ink}
-        strokeWidth={FRAME_OUTLINE}
-      />
-      {/* desk shading bands (hard-edged, zero blur) */}
-      <path
-        d={`M${farL} ${farY} L${farR} ${farY} L${farR - 26} ${farY + 26} L${farL + 26} ${farY + 26} Z`}
-        fill={T.sand}
-        opacity={0.7}
-      />
-      <path
-        d={`M${nearL} ${nearY} L${nearR} ${nearY} L${nearR} ${nearY + 18} L${nearL} ${nearY + 18} Z`}
-        fill={T.ink}
-        opacity={0.85}
-      />
-      {/* bench lane seams */}
-      <g stroke={T.metalChampagne} strokeWidth={2} opacity={0.75}>
-        <path d={`M${farL + 60} ${farY + 90} L${nearR - 60} ${farY + 90}`} />
-        <path d={`M${farL + 24} ${nearY - 96} L${nearR - 24} ${nearY - 96}`} />
-      </g>
-    </g>
-  );
 }
 
 export function LabTableScene(props: LabTableSceneProps) {
@@ -200,6 +150,14 @@ export function LabTableScene(props: LabTableSceneProps) {
 
   const layout = useMemo(() => buildTableLayout(breakpoint, layoutEntries), [breakpoint, layoutEntries]);
   const viewBoxHeight = layout.viewBoxHeight;
+  const anchors = useMemo<BackdropAnchors>(
+    () => ({
+      ...layout.desk,
+      viewBoxHeight: layout.viewBoxHeight,
+      ...deriveBackdropAnchors(layout),
+    }),
+    [layout],
+  );
 
   /* Action close-up: hold the push for the beat's frame length, then release. */
   const closeUpForBeat =
@@ -243,6 +201,15 @@ export function LabTableScene(props: LabTableSceneProps) {
       cameraTransition = closeUpCssTransition(closeUpForBeat.returnMs, closeUpForBeat.returnCurve);
     }
   }
+
+  /* Pour beat juice: a neutral stream from the pouring vessel to the target mouth. */
+  const pourStream = useMemo(
+    () =>
+      lastBeat?.verb === 'pour'
+        ? pourStreamGeometry(layout, lastBeat.actorId, lastBeat.targetId ?? lastBeat.actorId)
+        : null,
+    [layout, lastBeat],
+  );
 
   const carried: LabObject | undefined = carryId ? objectById(objectSet, carryId) : undefined;
   const dockSurface = dockSurfaceFor({ carryId, demoMode, locked });
@@ -565,13 +532,7 @@ export function LabTableScene(props: LabTableSceneProps) {
               role="img"
               aria-label="Lab table with reagent shelf and bench apparatus"
             >
-              <Backdrop
-                farY={layout.desk.farY}
-                nearY={layout.desk.nearY}
-                farHalfWidth={layout.desk.farHalfWidth}
-                nearHalfWidth={layout.desk.nearHalfWidth}
-                viewBoxHeight={viewBoxHeight}
-              />
+              <TableBackdrop anchors={anchors} />
               {layout.placements.map((placement) => {
                 const object = objectById(objectSet, placement.id);
                 if (!object) return null;
@@ -588,6 +549,67 @@ export function LabTableScene(props: LabTableSceneProps) {
                   />
                 );
               })}
+              {lastBeat && lastBeat.verb === 'pour' && pourStream && releasedBeat !== lastBeat ? (
+                <g data-lt-beat-juice="pour" aria-hidden="true" pointerEvents="none">
+                  <path
+                    d={pourStream.path}
+                    fill="none"
+                    stroke={T.accent}
+                    strokeWidth={POUR_STREAM_STROKE}
+                    strokeLinecap="round"
+                    strokeDasharray={reducedMotion ? undefined : pourStream.length}
+                  >
+                    {reducedMotion ? null : (
+                      <animate
+                        attributeName="stroke-dashoffset"
+                        from={pourStream.length}
+                        to="0"
+                        dur={POUR_STREAM_DRAW_MS + 'ms'}
+                        fill="freeze"
+                      />
+                    )}
+                  </path>
+                  <path
+                    d={pourStream.path}
+                    fill="none"
+                    stroke={T.liquidPale}
+                    strokeWidth={POUR_STREAM_HIGHLIGHT}
+                    strokeLinecap="round"
+                    strokeDasharray={reducedMotion ? undefined : pourStream.length}
+                    opacity={0.8}
+                  >
+                    {reducedMotion ? null : (
+                      <animate
+                        attributeName="stroke-dashoffset"
+                        from={pourStream.length}
+                        to="0"
+                        dur={POUR_STREAM_DRAW_MS + 'ms'}
+                        fill="freeze"
+                      />
+                    )}
+                  </path>
+                  {pourStream.droplets.slice(0, POUR_STREAM_DROPLETS).map((drop, index) => (
+                    <circle
+                      key={index}
+                      cx={drop.x}
+                      cy={drop.y}
+                      r={drop.r}
+                      fill={T.liquidGold}
+                      opacity={reducedMotion ? 1 : 0}
+                    >
+                      {reducedMotion ? null : (
+                        <animate
+                          attributeName="opacity"
+                          values="0;1;0"
+                          keyTimes="0;0.6;1"
+                          dur={POUR_STREAM_TOTAL_MS + 'ms'}
+                          fill="freeze"
+                        />
+                      )}
+                    </circle>
+                  ))}
+                </g>
+              ) : null}
             </svg>
 
             {/* DOM hit layer: every object is a real button in tab order */}

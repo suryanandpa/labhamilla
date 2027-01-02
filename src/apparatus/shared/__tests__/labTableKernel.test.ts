@@ -79,6 +79,12 @@ import {
   CLOSE_UP_VERBS,
   FLOATING_TEXT_PLACEMENTS,
   MIN_HIT_PX,
+  POUR_STREAM_ARC_LIFT,
+  POUR_STREAM_DRAW_MS,
+  POUR_STREAM_DROPLETS,
+  POUR_STREAM_HIGHLIGHT,
+  POUR_STREAM_STROKE,
+  POUR_STREAM_TOTAL_MS,
   STAGE_WIDTH,
   TABLE_BREAKPOINTS,
   TEXT_FACES,
@@ -95,12 +101,30 @@ import {
   isCloseUpVerb,
   loupeCropFor,
   placementById,
+  pourStreamGeometry,
   stepZoom,
   type CloseUpComposeInput,
   type CloseUpFocus,
   type TableBreakpoint,
   type TableLayoutEntry,
 } from '../lab-table/scene/geometry';
+import {
+  BACKDROP_DESK_EDGE_MARGIN,
+  BACKDROP_DRESSING_MIN_FREE,
+  BACKDROP_DRESSING_TOP_INSET,
+  BACKDROP_FLOOR_FIRST_SEAM,
+  BACKDROP_FLOOR_SEAM_STEP,
+  BACKDROP_PLANK_HEIGHT,
+  BACKDROP_PLANK_INSET,
+  BACKDROP_PLANK_OVERLAP,
+  BACKDROP_TILE_GAP,
+  BACKDROP_TILE_PITCH,
+  TableBackdrop,
+  deriveBackdropAnchors,
+  planBackdrop,
+  type BackdropAnchors,
+  type BackdropRect,
+} from '../lab-table/scene/TableBackdrop';
 import { SFX_NAMES } from '@/utils/sfx';
 import { mulberry32 } from '@/utils/seededRandom';
 
@@ -1216,6 +1240,7 @@ describe('8. Glassware kinds, gauge and optical loupe seam', () => {
       'examGuard.ts',
       'index.ts',
       'scene/TableObjectArt.tsx',
+      'scene/TableBackdrop.tsx',
       'scene/LabTableScene.tsx',
     ];
     const files = Object.entries(RAW_SOURCE);
@@ -1434,6 +1459,7 @@ describe('9. Calorimeter instruments, optional reading and thermometer gauge', (
       'examGuard.ts',
       'index.ts',
       'scene/TableObjectArt.tsx',
+      'scene/TableBackdrop.tsx',
       'scene/LabTableScene.tsx',
     ];
     const files = Object.entries(RAW_SOURCE);
@@ -1452,6 +1478,599 @@ describe('9. Calorimeter instruments, optional reading and thermometer gauge', (
       const excessHits = (content.match(/excess/gi) ?? []).length;
       expect(excessHits, suffix).toBe(suffix === 'objectModel.ts' ? 1 : 0);
     }
+  });
+});
+
+/* ================================ group 10 ================================ */
+
+function anchorsFor(breakpoint: TableBreakpoint, entries: readonly TableLayoutEntry[]): BackdropAnchors {
+  const layout = buildTableLayout(breakpoint, entries);
+  return {
+    ...layout.desk,
+    viewBoxHeight: layout.viewBoxHeight,
+    ...deriveBackdropAnchors(layout),
+  };
+}
+
+const DESKTOP_SHELF_ENTRIES: TableLayoutEntry[] = [
+  ...Array.from({ length: 16 }, (_, index) => ({ id: 'bottle-' + index, zone: 'shelf' as const })),
+  ...Array.from({ length: 14 }, (_, index) => ({ id: 'bench-' + index, zone: 'bench' as const })),
+];
+
+const SMALL_360_ENTRIES: TableLayoutEntry[] = [
+  ...Array.from({ length: 2 }, (_, index) => ({ id: 'bottle-' + index, zone: 'shelf' as const })),
+  ...Array.from({ length: 4 }, (_, index) => ({ id: 'bench-' + index, zone: 'bench' as const })),
+];
+
+const ZOO02_360_ENTRIES: TableLayoutEntry[] = [
+  ...Array.from({ length: 8 }, (_, index) => ({ id: 'bottle-' + index, zone: 'shelf' as const })),
+  ...Array.from({ length: 2 }, (_, index) => ({ id: 'bench-' + index, zone: 'bench' as const })),
+];
+
+function backdropLayer(markup: string, layer: string, next?: string): string {
+  const start = markup.indexOf('data-lt-backdrop-layer="' + layer + '"');
+  expect(start).toBeGreaterThanOrEqual(0);
+  if (!next) return markup.slice(start);
+  const end = markup.indexOf('data-lt-backdrop-layer="' + next + '"', start);
+  expect(end).toBeGreaterThan(start);
+  return markup.slice(start, end);
+}
+
+function rectsOverlap(a: BackdropRect, b: BackdropRect): boolean {
+  const overlapX = Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x);
+  const overlapY = Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y);
+  return overlapX > 0 && overlapY > 0;
+}
+
+describe('10. Shared room backdrop art', () => {
+  it('pins the room constants and keeps the plan pure and total', () => {
+    expect(BACKDROP_TILE_PITCH).toBe(120);
+    expect(BACKDROP_DRESSING_MIN_FREE).toBe(180);
+    expect(BACKDROP_FLOOR_SEAM_STEP).toBe(96);
+    const anchors = anchorsFor(1280, DESKTOP_SHELF_ENTRIES);
+    const first = planBackdrop(anchors);
+    const second = planBackdrop(anchors);
+    expect(second).toEqual(first);
+    expect(second).not.toBe(first);
+    const broken: BackdropAnchors = {
+      farY: Number.NaN,
+      nearY: Number.POSITIVE_INFINITY,
+      farHalfWidth: Number.NaN,
+      nearHalfWidth: Number.NEGATIVE_INFINITY,
+      viewBoxHeight: Number.NaN,
+      shelfRowBaselines: [Number.NaN, 96],
+      benchBottom: Number.NaN,
+    };
+    const sane = planBackdrop(broken);
+    const numbers: number[] = [
+      sane.wallBandHeight,
+      sane.tileColumns,
+      sane.tileRows,
+      sane.floorTop,
+      sane.freeTop,
+      sane.freeHeight,
+    ];
+    for (const seam of sane.deskSeams) numbers.push(seam.y, seam.x1, seam.x2);
+    numbers.push(...sane.floorSeams);
+    for (const plank of sane.shelfPlanks) numbers.push(plank.x, plank.y, plank.width, plank.height);
+    for (const piece of sane.dressing) numbers.push(piece.x, piece.y, piece.width, piece.height);
+    for (const value of numbers) expect(Number.isFinite(value)).toBe(true);
+    expect(sane.deskPath.includes('NaN')).toBe(false);
+    expect(sane.deskPath.includes('Infinity')).toBe(false);
+    expect(() => planBackdrop(undefined as unknown as BackdropAnchors)).not.toThrow();
+  });
+
+  it('derives shelf baselines and the bench bottom from a layout', () => {
+    const desktop = buildTableLayout(1280, DESKTOP_SHELF_ENTRIES);
+    expect(deriveBackdropAnchors(desktop)).toEqual({ shelfRowBaselines: [96], benchBottom: 208 });
+    const che04 = buildTableLayout(360, faceEntries);
+    expect(deriveBackdropAnchors(che04)).toEqual({ shelfRowBaselines: [224, 424, 624], benchBottom: 1264 });
+    const small = buildTableLayout(360, SMALL_360_ENTRIES);
+    expect(deriveBackdropAnchors(small)).toEqual({ shelfRowBaselines: [224], benchBottom: 464 });
+    const empty = buildTableLayout(1280, []);
+    const derived = deriveBackdropAnchors(empty);
+    expect(derived.shelfRowBaselines).toEqual([]);
+    expect(derived.benchBottom).toBe(empty.desk.farY + 20);
+    const nothing = deriveBackdropAnchors(null as unknown as Parameters<typeof deriveBackdropAnchors>[0]);
+    expect(nothing.shelfRowBaselines).toEqual([]);
+    expect(Number.isFinite(nothing.benchBottom)).toBe(true);
+  });
+
+  it('tiles the wall up to the desk far edge on every breakpoint', () => {
+    const cases: Array<{ anchors: BackdropAnchors; farY: number; rows: number }> = [
+      { anchors: anchorsFor(1280, faceEntries), farY: 116, rows: 1 },
+      { anchors: anchorsFor(768, faceEntries), farY: 124, rows: 1 },
+      { anchors: anchorsFor(360, SMALL_360_ENTRIES), farY: 244, rows: 2 },
+      { anchors: anchorsFor(360, ZOO02_360_ENTRIES), farY: 444, rows: 4 },
+      { anchors: anchorsFor(360, faceEntries), farY: 644, rows: 6 },
+    ];
+    for (const entry of cases) {
+      expect(entry.anchors.farY).toBe(entry.farY);
+      const plan = planBackdrop(entry.anchors);
+      expect(plan.wallBandHeight).toBe(entry.farY);
+      expect(plan.tileColumns).toBe(10);
+      expect(plan.tileRows).toBe(
+        Math.max(1, Math.ceil((entry.farY - BACKDROP_TILE_GAP) / BACKDROP_TILE_PITCH)),
+      );
+      expect(plan.tileRows).toBe(entry.rows);
+      const markup = renderToStaticMarkup(createElement(TableBackdrop, { anchors: entry.anchors }));
+      const wall = backdropLayer(markup, 'wall', 'floor');
+      const tiles = [
+        ...wall.matchAll(
+          /<rect x="(\d+)" y="([\d.]+)" width="(\d+)" height="([\d.]+)" rx="10" fill="(#[0-9a-fA-F]{6})"/g,
+        ),
+      ];
+      expect(tiles.length).toBe(entry.rows * 10);
+      for (const tile of tiles) {
+        const y = Number(tile[2]);
+        const height = Number(tile[4]);
+        expect(height).toBeGreaterThanOrEqual(8);
+        expect(y + height).toBeLessThanOrEqual(entry.farY);
+        expect(Number(tile[1])).toBeGreaterThanOrEqual(0);
+        expect(Number(tile[1]) + Number(tile[3])).toBeLessThanOrEqual(1200);
+      }
+    }
+  });
+
+  it('lays one wooden plank under every shelf row', () => {
+    const anchors = anchorsFor(360, faceEntries);
+    const plan = planBackdrop(anchors);
+    expect(plan.shelfPlanks).toHaveLength(anchors.shelfRowBaselines.length);
+    expect(plan.shelfPlanks).toHaveLength(3);
+    expect(BACKDROP_PLANK_INSET).toBe(40);
+    expect(BACKDROP_PLANK_OVERLAP).toBe(12);
+    expect(BACKDROP_PLANK_HEIGHT).toBe(26);
+    plan.shelfPlanks.forEach((plank, index) => {
+      const baseline = anchors.shelfRowBaselines[index];
+      expect(plank.x).toBe(BACKDROP_PLANK_INSET);
+      expect(plank.width).toBe(1200 - BACKDROP_PLANK_INSET * 2);
+      expect(plank.y).toBe(baseline - BACKDROP_PLANK_OVERLAP);
+      expect(plank.height).toBe(BACKDROP_PLANK_HEIGHT);
+      if (index > 0) expect(plank.y).toBeGreaterThan(plan.shelfPlanks[index - 1].y);
+    });
+    const last = plan.shelfPlanks[plan.shelfPlanks.length - 1];
+    expect(last.y + last.height).toBe(anchors.farY - 6);
+    const desktop = planBackdrop(anchorsFor(1280, DESKTOP_SHELF_ENTRIES));
+    expect(desktop.shelfPlanks).toHaveLength(1);
+    expect(desktop.shelfPlanks[0].y).toBe(96 - BACKDROP_PLANK_OVERLAP);
+    expect(desktop.shelfPlanks[0].y + desktop.shelfPlanks[0].height).toBe(116 - 6);
+  });
+
+  it('keeps the exact shipped desk trapezoid with three grain seams', () => {
+    const cases: Array<{
+      breakpoint: TableBreakpoint;
+      entries: readonly TableLayoutEntry[];
+      farY: number;
+      nearY: number;
+    }> = [
+      { breakpoint: 1280, entries: faceEntries, farY: 116, nearY: 712 },
+      { breakpoint: 768, entries: faceEntries, farY: 124, nearY: 712 },
+      { breakpoint: 360, entries: faceEntries, farY: 644, nearY: 1272 },
+    ];
+    for (const entry of cases) {
+      const anchors = anchorsFor(entry.breakpoint, entry.entries);
+      expect(anchors.farY).toBe(entry.farY);
+      expect(anchors.nearY).toBe(entry.nearY);
+      const plan = planBackdrop(anchors);
+      expect(plan.deskPath).toBe(
+        'M130 ' +
+          entry.farY +
+          ' L1070 ' +
+          entry.farY +
+          ' L1200 ' +
+          entry.nearY +
+          ' L0 ' +
+          entry.nearY +
+          ' Z',
+      );
+      expect(plan.floorTop).toBe(entry.nearY);
+      expect(plan.deskSeams).toHaveLength(3);
+      const span = entry.nearY - entry.farY;
+      for (const seam of plan.deskSeams) {
+        expect(seam.x1).toBeLessThan(seam.x2);
+        const halfWidth = 470 + ((600 - 470) * (seam.y - entry.farY)) / span;
+        expect(seam.x1).toBeGreaterThan(600 - halfWidth);
+        expect(seam.x2).toBeLessThan(600 + halfWidth);
+      }
+    }
+  });
+
+  it('paints the floor band with seams stepping away from the desk near edge', () => {
+    const cooling = planBackdrop(anchorsFor(360, SMALL_360_ENTRIES));
+    expect(cooling.floorSeams).toEqual([760, 856, 952, 1048, 1144, 1240]);
+    expect(cooling.floorSeams).toHaveLength(6);
+    cooling.floorSeams.forEach((seam, index) => {
+      expect(seam).toBe(712 + BACKDROP_FLOOR_FIRST_SEAM + index * BACKDROP_FLOOR_SEAM_STEP);
+      expect(seam).toBeGreaterThan(712);
+      expect(seam).toBeLessThan(1320 - 10);
+    });
+    const desktop = planBackdrop(anchorsFor(1280, DESKTOP_SHELF_ENTRIES));
+    expect(desktop.floorTop).toBe(712);
+    expect(desktop.floorSeams).toEqual([]);
+    const che04 = planBackdrop(anchorsFor(360, faceEntries));
+    expect(che04.floorTop).toBe(1272);
+    expect(che04.floorSeams).toEqual([]);
+  });
+
+  it('dresses the bench only when the free foreground is at least 180 units', () => {
+    const order = ['mat', 'towel-roll', 'pen-cup', 'record-book'];
+    const che04 = planBackdrop(anchorsFor(360, faceEntries));
+    expect(che04.freeHeight).toBe(-28);
+    expect(che04.dressing).toEqual([]);
+    const zoo02 = planBackdrop(anchorsFor(360, ZOO02_360_ENTRIES));
+    expect(zoo02.freeHeight).toBe(12);
+    expect(zoo02.dressing).toEqual([]);
+    const dressed: Array<[TableBreakpoint, readonly TableLayoutEntry[], number]> = [
+      [1280, faceEntries, 468],
+      [768, faceEntries, 452],
+      [360, SMALL_360_ENTRIES, 212],
+    ];
+    for (const [breakpoint, entries, free] of dressed) {
+      const plan = planBackdrop(anchorsFor(breakpoint, entries));
+      expect(plan.freeHeight, breakpoint + '').toBe(free);
+      expect(plan.dressing.map((piece) => piece.id)).toEqual(order);
+    }
+    const zeroFree: BackdropAnchors = {
+      farY: 116,
+      nearY: 712,
+      farHalfWidth: 470,
+      nearHalfWidth: 600,
+      viewBoxHeight: 760,
+      shelfRowBaselines: [96],
+      benchBottom: 712 - BACKDROP_DESK_EDGE_MARGIN - BACKDROP_DRESSING_TOP_INSET,
+    };
+    expect(planBackdrop(zeroFree).freeHeight).toBe(0);
+    expect(planBackdrop(zeroFree).dressing).toEqual([]);
+    const atMinimum: BackdropAnchors = {
+      ...zeroFree,
+      benchBottom: zeroFree.benchBottom - BACKDROP_DRESSING_MIN_FREE,
+    };
+    expect(planBackdrop(atMinimum).freeHeight).toBe(BACKDROP_DRESSING_MIN_FREE);
+    expect(planBackdrop(atMinimum).dressing).toHaveLength(4);
+  });
+
+  it('keeps every dressing piece inside the desk, above the near edge and clear of objects', () => {
+    for (const breakpoint of TABLE_BREAKPOINTS) {
+      const columns = Math.floor(1200 / buildTableLayout(breakpoint, []).cell);
+      for (let shelfRows = 1; shelfRows <= 3; shelfRows += 1) {
+        for (let benchRows = 1; benchRows <= 3; benchRows += 1) {
+          const entries: TableLayoutEntry[] = [
+            ...Array.from({ length: shelfRows * columns }, (_, index) => ({
+              id: 'sh-' + index,
+              zone: 'shelf' as const,
+            })),
+            ...Array.from({ length: benchRows * columns }, (_, index) => ({
+              id: 'be-' + index,
+              zone: 'bench' as const,
+            })),
+          ];
+          const layout = buildTableLayout(breakpoint, entries);
+          const anchors = anchorsFor(breakpoint, entries);
+          const plan = planBackdrop(anchors);
+          const label = breakpoint + ' / ' + shelfRows + ' / ' + benchRows;
+          const freeTop = anchors.benchBottom + BACKDROP_DRESSING_TOP_INSET;
+          expect(plan.freeTop, label).toBe(freeTop);
+          const freeBottom = anchors.nearY - BACKDROP_DESK_EDGE_MARGIN;
+          expect(plan.freeHeight, label).toBe(freeBottom - freeTop);
+          if (plan.freeHeight < BACKDROP_DRESSING_MIN_FREE) {
+            expect(plan.dressing, label).toEqual([]);
+            continue;
+          }
+          expect(plan.dressing, label).toHaveLength(4);
+          const span = anchors.nearY - anchors.farY;
+          const halfWidthAt = (y: number) =>
+            anchors.farHalfWidth + ((anchors.nearHalfWidth - anchors.farHalfWidth) * (y - anchors.farY)) / span;
+          for (const piece of plan.dressing) {
+            const name = label + ' ' + piece.id;
+            expect(piece.y, name).toBeGreaterThanOrEqual(freeTop);
+            expect(piece.y + piece.height, name).toBeLessThanOrEqual(freeBottom);
+            expect(piece.x, name).toBeGreaterThanOrEqual(600 - halfWidthAt(piece.y) + 16);
+            expect(piece.x + piece.width, name).toBeLessThanOrEqual(600 + halfWidthAt(piece.y) - 16);
+            expect(piece.x, name).toBeGreaterThanOrEqual(600 - halfWidthAt(piece.y + piece.height) + 16);
+            expect(piece.x + piece.width, name).toBeLessThanOrEqual(
+              600 + halfWidthAt(piece.y + piece.height) - 16,
+            );
+            for (const placement of layout.placements) {
+              const cell: BackdropRect = {
+                x: placement.x,
+                y: placement.y,
+                width: placement.size,
+                height: placement.size,
+              };
+              expect(rectsOverlap(piece, cell), name + ' vs ' + placement.id).toBe(false);
+            }
+          }
+          for (let i = 0; i < plan.dressing.length; i += 1) {
+            for (let j = i + 1; j < plan.dressing.length; j += 1) {
+              expect(
+                rectsOverlap(plan.dressing[i], plan.dressing[j]),
+                label + ' ' + plan.dressing[i].id + ' vs ' + plan.dressing[j].id,
+              ).toBe(false);
+            }
+          }
+        }
+      }
+    }
+  });
+
+  it('renders the dressed desktop room as static token-only markup', () => {
+    const anchors = anchorsFor(1280, DESKTOP_SHELF_ENTRIES);
+    expect(anchors).toEqual({
+      farY: 116,
+      nearY: 712,
+      farHalfWidth: 470,
+      nearHalfWidth: 600,
+      viewBoxHeight: 760,
+      shelfRowBaselines: [96],
+      benchBottom: 208,
+    });
+    const markup = renderToStaticMarkup(createElement(TableBackdrop, { anchors }));
+    expect(markup).toContain('class="lt-backdrop"');
+    expect(markup).toContain('data-lt-backdrop="true"');
+    expect(markup).toContain('aria-hidden="true"');
+    expect(markup).toContain('pointer-events="none"');
+    for (const layer of ['wall', 'floor', 'shelf', 'desk', 'dressing']) {
+      expect(markup).toContain('data-lt-backdrop-layer="' + layer + '"');
+    }
+    for (const piece of ['mat', 'towel-roll', 'pen-cup', 'record-book']) {
+      expect(markup).toContain('data-lt-backdrop-piece="' + piece + '"');
+    }
+    for (const banned of ['<text', '<animate', ' id="', 'href', 'url(', 'var(--', 'class="animate']) {
+      expect(markup.includes(banned), banned).toBe(false);
+    }
+    const hexes = markup.match(/#[0-9a-fA-F]{6}\b/g) ?? [];
+    expect(hexes.length).toBeGreaterThan(0);
+    for (const hex of hexes) expect(isBlueDominantHex(hex), hex).toBe(false);
+    expect(renderToStaticMarkup(createElement(TableBackdrop, { anchors }))).toBe(markup);
+  });
+
+  it('renders the 360 fixtures with their plank counts, floor band and dressing gate', () => {
+    const che04 = renderToStaticMarkup(
+      createElement(TableBackdrop, { anchors: anchorsFor(360, faceEntries) }),
+    );
+    expect(che04.includes('data-lt-backdrop-layer="dressing"')).toBe(false);
+    expect(backdropLayer(che04, 'shelf', 'desk').match(/<rect /g) ?? []).toHaveLength(3);
+    expect(backdropLayer(che04, 'floor', 'shelf')).toMatch(/y="1272"[^>]*height="48"/);
+    expect(che04).toContain('y="0" width="1200" height="1320"');
+
+    const zoo02 = renderToStaticMarkup(
+      createElement(TableBackdrop, { anchors: anchorsFor(360, ZOO02_360_ENTRIES) }),
+    );
+    expect(zoo02.includes('data-lt-backdrop-layer="dressing"')).toBe(false);
+    expect(backdropLayer(zoo02, 'shelf', 'desk').match(/<rect /g) ?? []).toHaveLength(2);
+
+    const cooling = renderToStaticMarkup(
+      createElement(TableBackdrop, { anchors: anchorsFor(360, SMALL_360_ENTRIES) }),
+    );
+    expect(cooling).toContain('data-lt-backdrop-layer="dressing"');
+    for (const piece of ['mat', 'towel-roll', 'pen-cup', 'record-book']) {
+      expect(cooling).toContain('data-lt-backdrop-piece="' + piece + '"');
+    }
+    expect(backdropLayer(cooling, 'shelf', 'desk').match(/<rect /g) ?? []).toHaveLength(1);
+    const coolingFloor = backdropLayer(cooling, 'floor', 'shelf');
+    for (const seam of [760, 856, 952, 1048, 1144, 1240]) {
+      expect(coolingFloor).toContain('M0 ' + seam + ' H1200');
+    }
+  });
+
+  it('keeps the backdrop module token-only, word-free and wired into the scene', () => {
+    const files = Object.entries(RAW_SOURCE);
+    const backdropEntry = files.find(([path]) => path.endsWith('scene/TableBackdrop.tsx'));
+    expect(backdropEntry).toBeDefined();
+    if (!backdropEntry) return;
+    const source = backdropEntry[1];
+    expect(source.length).toBeGreaterThan(200);
+    expect(source.match(/#[0-9a-fA-F]{6}/)).toBeNull();
+    expect(source.includes('#')).toBe(false);
+    expect(source).toContain('APPARATUS_TOKENS');
+    expect(source).toContain("import { memo } from 'react'");
+    expect(source).toContain("from '../../tokens'");
+    expect(source).toContain("from './geometry'");
+    const importPaths = [...source.matchAll(/from\s+'([^']+)'/g)].map((match) => match[1]).sort();
+    expect(importPaths).toEqual(['../../tokens', './geometry', 'react']);
+    expect(source.includes(UNSEEDED_RANDOM)).toBe(false);
+    expect(CHEMISTRY_WORDS.test(source)).toBe(false);
+    expect(/Newton|rate of cooling|\u03b8|experiment/i.test(source)).toBe(false);
+    expect(source.includes('animate')).toBe(false);
+    expect(source.includes('<text')).toBe(false);
+    expect(source.includes(' id="')).toBe(false);
+    expect(source.includes('var(--')).toBe(false);
+    expect(MALAYALAM_RE.test(source)).toBe(false);
+    expect(source).toContain('lt-backdrop');
+
+    const sceneEntry = files.find(([path]) => path.endsWith('scene/LabTableScene.tsx'));
+    expect(sceneEntry).toBeDefined();
+    if (!sceneEntry) return;
+    const scene = sceneEntry[1];
+    expect(scene).toContain('import { TableBackdrop');
+    expect(scene).toContain('deriveBackdropAnchors');
+    expect(scene).toContain('<TableBackdrop anchors={anchors} />');
+    expect(scene).toContain('const anchors = useMemo');
+    expect(scene.includes('function Backdrop(')).toBe(false);
+    expect(scene.includes('className="lt-backdrop"')).toBe(false);
+    const svgStart = scene.indexOf('<svg');
+    expect(svgStart).toBeGreaterThan(0);
+    expect(scene.indexOf('<TableBackdrop', svgStart)).toBeGreaterThan(svgStart);
+    expect(scene.indexOf('<TableBackdrop', svgStart)).toBeLessThan(
+      scene.indexOf('layout.placements.map(', svgStart),
+    );
+  });
+});
+
+/* ================================ group 11 ================================ */
+
+describe('11. Pour-stream beat juice', () => {
+  it('is total: unknown, equal or broken placements resolve to null', () => {
+    const layout = buildTableLayout(1280, faceEntries);
+    expect(pourStreamGeometry(layout, 'nope', 'bench-0')).toBeNull();
+    expect(pourStreamGeometry(layout, 'bottle-0', 'nope')).toBeNull();
+    expect(pourStreamGeometry(layout, 'bottle-0', 'bottle-0')).toBeNull();
+    const brokenX = {
+      ...layout,
+      placements: layout.placements.map((placement) => ({ ...placement, x: Number.NaN })),
+    };
+    expect(pourStreamGeometry(brokenX, 'bottle-0', 'bench-0')).toBeNull();
+    const brokenY = {
+      ...layout,
+      placements: layout.placements.map((placement) => ({ ...placement, y: Number.POSITIVE_INFINITY })),
+    };
+    expect(pourStreamGeometry(brokenY, 'bottle-0', 'bench-0')).toBeNull();
+    expect(pourStreamGeometry(null as never, 'bottle-0', 'bench-0')).toBeNull();
+  });
+
+  it('draws a lifted arc from the actor spout anchor to the target mouth with three droplets', () => {
+    const layout = buildTableLayout(1280, faceEntries);
+    const actorPlacement = placementById(layout, 'bottle-0');
+    const targetPlacement = placementById(layout, 'bench-0');
+    expect(actorPlacement).toBeDefined();
+    expect(targetPlacement).toBeDefined();
+    if (!actorPlacement || !targetPlacement) return;
+    const stream = pourStreamGeometry(layout, 'bottle-0', 'bench-0');
+    expect(stream).not.toBeNull();
+    if (!stream) return;
+    expect(stream.actor.x).toBe(actorPlacement.x + actorPlacement.size / 2);
+    expect(stream.actor.y).toBe(actorPlacement.y + actorPlacement.size * 0.86);
+    expect(stream.target.x).toBe(targetPlacement.x + targetPlacement.size / 2);
+    expect(stream.target.y).toBe(targetPlacement.y + targetPlacement.size * 0.24);
+    /* Screen space: y grows downward, so the shelf actor anchor sits above the bench mouth. */
+    expect(stream.actor.y).toBeLessThan(stream.target.y);
+    expect(stream.control.x).toBe((stream.actor.x + stream.target.x) / 2);
+    expect(stream.control.y).toBeLessThan(Math.min(stream.actor.y, stream.target.y));
+    expect(stream.control.y).toBe(
+      Math.min(stream.actor.y, stream.target.y) -
+        Math.max(24, POUR_STREAM_ARC_LIFT * Math.abs(stream.actor.y - stream.target.y)),
+    );
+    expect(stream.path).toBe(
+      'M' +
+        stream.actor.x +
+        ' ' +
+        stream.actor.y +
+        ' Q' +
+        stream.control.x +
+        ' ' +
+        stream.control.y +
+        ' ' +
+        stream.target.x +
+        ' ' +
+        stream.target.y,
+    );
+    expect(stream.length).toBeGreaterThan(
+      Math.hypot(stream.target.x - stream.actor.x, stream.target.y - stream.actor.y),
+    );
+    expect(stream.droplets).toHaveLength(POUR_STREAM_DROPLETS);
+    expect(POUR_STREAM_DROPLETS).toBe(3);
+    expect(stream.droplets.map((drop) => drop.r)).toEqual([5.5, 4.5, 3.5]);
+    const minX = Math.min(stream.actor.x, stream.target.x, stream.control.x);
+    const maxX = Math.max(stream.actor.x, stream.target.x, stream.control.x);
+    const minY = Math.min(stream.actor.y, stream.target.y, stream.control.y);
+    const maxY = Math.max(stream.actor.y, stream.target.y, stream.control.y);
+    const stops = [0.62, 0.78, 0.92];
+    stream.droplets.forEach((drop, index) => {
+      const t = stops[index];
+      const u = 1 - t;
+      const curveX = u * u * stream.actor.x + 2 * u * t * stream.control.x + t * t * stream.target.x;
+      const curveY = u * u * stream.actor.y + 2 * u * t * stream.control.y + t * t * stream.target.y;
+      expect(drop.x).toBeCloseTo(curveX, 9);
+      expect(drop.y).toBeCloseTo(curveY, 9);
+      expect(drop.x).toBeGreaterThanOrEqual(minX);
+      expect(drop.x).toBeLessThanOrEqual(maxX);
+      expect(drop.y).toBeGreaterThanOrEqual(minY);
+      expect(drop.y).toBeLessThanOrEqual(maxY);
+    });
+    const benchToBench = pourStreamGeometry(layout, 'bench-0', 'bench-1');
+    expect(benchToBench).not.toBeNull();
+    if (!benchToBench) return;
+    expect(benchToBench.actor.y).toBeGreaterThan(benchToBench.target.y);
+    expect(benchToBench.control.y).toBeLessThan(
+      Math.min(benchToBench.actor.y, benchToBench.target.y),
+    );
+    expect(benchToBench.length).toBeGreaterThan(
+      Math.hypot(
+        benchToBench.target.x - benchToBench.actor.x,
+        benchToBench.target.y - benchToBench.actor.y,
+      ),
+    );
+  });
+
+  it('is deterministic, order-independent and colour-free', () => {
+    const layout = buildTableLayout(768, faceEntries);
+    const first = pourStreamGeometry(layout, 'bottle-3', 'bench-5');
+    const second = pourStreamGeometry(layout, 'bottle-3', 'bench-5');
+    expect(first).not.toBeNull();
+    expect(second).toEqual(first);
+    expect(second).not.toBe(first);
+    const reversed = pourStreamGeometry(layout, 'bench-5', 'bottle-3');
+    expect(reversed).not.toBeNull();
+    expect(pourStreamGeometry(layout, 'bottle-3', 'bench-5')).toEqual(first);
+    expect(reversed).not.toEqual(first);
+    const serialised = JSON.stringify(first);
+    expect(serialised.includes('#')).toBe(false);
+    expect(serialised.includes('tint')).toBe(false);
+  });
+
+  it('keeps the stream timeline inside the camera hold and leaves the close-up math untouched', () => {
+    expect(POUR_STREAM_STROKE).toBeGreaterThanOrEqual(5);
+    expect(POUR_STREAM_STROKE).toBeLessThanOrEqual(9);
+    expect(POUR_STREAM_HIGHLIGHT).toBeGreaterThan(0);
+    expect(POUR_STREAM_HIGHLIGHT).toBeLessThan(POUR_STREAM_STROKE);
+    expect(POUR_STREAM_ARC_LIFT).toBe(0.18);
+    expect(POUR_STREAM_DRAW_MS).toBe(240);
+    expect(POUR_STREAM_TOTAL_MS).toBe(560);
+    expect(CLOSE_UP_EASE_MS + beatFor('pour').frames * BEAT_FRAME_MS).toBe(560);
+    expect(POUR_STREAM_TOTAL_MS).toBeLessThanOrEqual(
+      CLOSE_UP_EASE_MS + beatFor('pour').frames * BEAT_FRAME_MS,
+    );
+    expect(CLOSE_UP_MAGNIFICATION).toBe(1.35);
+    expect([...CLOSE_UP_VERBS]).toEqual(['pour', 'scoop', 'heat']);
+  });
+
+  it('wires the overlay to the pour hold window with neutral tokens only', () => {
+    const files = Object.entries(RAW_SOURCE);
+    const sceneEntry = files.find(([path]) => path.endsWith('scene/LabTableScene.tsx'));
+    expect(sceneEntry).toBeDefined();
+    if (!sceneEntry) return;
+    const scene = sceneEntry[1];
+    expect(scene).toContain('data-lt-beat-juice="pour"');
+    expect(scene).toContain("lastBeat?.verb === 'pour'");
+    expect(scene).toContain('releasedBeat !== lastBeat');
+    expect(scene).toContain('POUR_STREAM_STROKE');
+    expect(scene).toContain('POUR_STREAM_HIGHLIGHT');
+    expect(scene).toContain('POUR_STREAM_DRAW_MS');
+    expect(scene).toContain('POUR_STREAM_TOTAL_MS');
+    expect(scene).toContain('POUR_STREAM_DROPLETS');
+    expect(scene).toContain('stroke={T.accent}');
+    expect(scene).toContain('T.liquidPale');
+    expect(scene).toContain('T.liquidGold');
+    const juiceStart = scene.indexOf('data-lt-beat-juice="pour"');
+    const juiceEnd = scene.indexOf('</svg>', juiceStart);
+    expect(juiceEnd).toBeGreaterThan(juiceStart);
+    const block = scene.slice(juiceStart, juiceEnd);
+    expect(block).toContain('reducedMotion');
+    expect(block.includes('setState')).toBe(false);
+    expect(block.includes('setReleasedBeat')).toBe(false);
+    expect(block.includes('tintHex')).toBe(false);
+    expect(block.includes('contents')).toBe(false);
+    const svgStart = scene.indexOf('<svg');
+    expect(juiceStart).toBeGreaterThan(scene.indexOf('layout.placements.map(', svgStart));
+    expect(scene.indexOf('<TableBackdrop', svgStart)).toBeLessThan(
+      scene.indexOf('layout.placements.map(', svgStart),
+    );
+  });
+
+  it('adds the pour helper to geometry with zero hex literals and no object tint', () => {
+    const files = Object.entries(RAW_SOURCE);
+    const geometryEntry = files.find(([path]) => path.endsWith('scene/geometry.ts'));
+    expect(geometryEntry).toBeDefined();
+    if (!geometryEntry) return;
+    const source = geometryEntry[1];
+    expect(source).toContain('pourStreamGeometry');
+    const blockStart = source.indexOf('const POUR_STREAM_STROKE');
+    expect(blockStart).toBeGreaterThan(0);
+    const block = source.slice(blockStart);
+    expect(block.match(/#[0-9a-fA-F]{6}/)).toBeNull();
+    expect(block.includes('#')).toBe(false);
+    expect(block.includes('tintHex')).toBe(false);
+    expect(block.includes('contents')).toBe(false);
   });
 });
 

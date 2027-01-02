@@ -474,3 +474,100 @@ export const FLOATING_TEXT_PLACEMENTS: readonly FloatingTextPlacement[] = [
 export function floatingTextPlacements(): readonly FloatingTextPlacement[] {
   return FLOATING_TEXT_PLACEMENTS;
 }
+
+/* --------------------------- Pour-stream beat juice ---------------------- */
+
+/** World-unit width of the poured stream. */
+export const POUR_STREAM_STROKE = 7;
+/** Inner highlight width of the poured stream. */
+export const POUR_STREAM_HIGHLIGHT = 3;
+/** Control-point lift as a fraction of the anchor drop. */
+export const POUR_STREAM_ARC_LIFT = 0.18;
+/** Dash-draw duration of the stream (ms). */
+export const POUR_STREAM_DRAW_MS = 240;
+/** Overlay lifetime (ms): fits inside the close-up ease plus the pour hold. */
+export const POUR_STREAM_TOTAL_MS = 560;
+/** Number of droplets riding the stream. */
+export const POUR_STREAM_DROPLETS = 3;
+
+export interface PourStreamGeometry {
+  actor: { x: number; y: number };
+  target: { x: number; y: number };
+  control: { x: number; y: number };
+  /** `M{ax} {ay} Q{cx} {cy} {tx} {ty}` */
+  path: string;
+  /** 24-sample polyline length of the curve (longer than the straight chord). */
+  length: number;
+  droplets: readonly { x: number; y: number; r: number }[];
+}
+
+const POUR_STREAM_SAMPLES = 24;
+const POUR_STREAM_DROPLET_STOPS: readonly number[] = [0.62, 0.78, 0.92];
+const POUR_STREAM_DROPLET_RADII: readonly number[] = [5.5, 4.5, 3.5];
+const POUR_STREAM_MIN_LIFT = 24;
+
+function pourStreamPoint(
+  actor: { x: number; y: number },
+  control: { x: number; y: number },
+  target: { x: number; y: number },
+  t: number,
+): { x: number; y: number } {
+  const u = 1 - t;
+  return {
+    x: u * u * actor.x + 2 * u * t * control.x + t * t * target.x,
+    y: u * u * actor.y + 2 * u * t * control.y + t * t * target.y,
+  };
+}
+
+/**
+ * Neutral pour-stream arc for one pour beat: from the actor's spout anchor to the target's
+ * mouth, control lifted above both. Unknown or equal ids, missing placements or any
+ * non-finite number resolve to null; identical inputs give deep-equal output.
+ */
+export function pourStreamGeometry(
+  layout: TableLayout,
+  actorId: string,
+  targetId: string,
+): PourStreamGeometry | null {
+  if (actorId === targetId) return null;
+  const placements = layout && Array.isArray(layout.placements) ? layout.placements : [];
+  const actorPlacement = placements.find((placement) => placement.id === actorId);
+  const targetPlacement = placements.find((placement) => placement.id === targetId);
+  if (!actorPlacement || !targetPlacement) return null;
+  const actor = {
+    x: actorPlacement.x + actorPlacement.size / 2,
+    y: actorPlacement.y + actorPlacement.size * 0.86,
+  };
+  const target = {
+    x: targetPlacement.x + targetPlacement.size / 2,
+    y: targetPlacement.y + targetPlacement.size * 0.24,
+  };
+  const control = {
+    x: (actor.x + target.x) / 2,
+    y: Math.min(actor.y, target.y) - Math.max(POUR_STREAM_MIN_LIFT, POUR_STREAM_ARC_LIFT * Math.abs(actor.y - target.y)),
+  };
+  const finite = [actor.x, actor.y, target.x, target.y, control.x, control.y].every((value) =>
+    Number.isFinite(value),
+  );
+  if (!finite) return null;
+  let length = 0;
+  let previous = actor;
+  for (let sample = 1; sample <= POUR_STREAM_SAMPLES; sample += 1) {
+    const point = pourStreamPoint(actor, control, target, sample / POUR_STREAM_SAMPLES);
+    length += Math.hypot(point.x - previous.x, point.y - previous.y);
+    previous = point;
+  }
+  if (!Number.isFinite(length)) return null;
+  const droplets = POUR_STREAM_DROPLET_STOPS.map((stop, index) => ({
+    ...pourStreamPoint(actor, control, target, stop),
+    r: POUR_STREAM_DROPLET_RADII[index],
+  }));
+  return {
+    actor,
+    target,
+    control,
+    path: `M${actor.x} ${actor.y} Q${control.x} ${control.y} ${target.x} ${target.y}`,
+    length,
+    droplets,
+  };
+}

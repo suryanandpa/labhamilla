@@ -133,13 +133,13 @@ function ReagentBottle(props: { object: LabObject }) {
       <rect x="34" y="6" width="20" height="16" fill={T.metalChampagne} stroke={INK} strokeWidth={2.6} />
       <rect x="30" y="0" width="28" height="9" rx="4" fill={T.metalShade} stroke={INK} strokeWidth={2.6} />
       {/* label plate with the real public label */}
-      <rect x="24" y="38" width="40" height="18" rx="4" fill={T.card} stroke={INK} strokeWidth={2.2} />
+      <rect x="15" y="36" width="58" height="21" rx="5" fill={T.card} stroke={INK} strokeWidth={2.2} />
       <text
         x="44"
-        y="48.9"
+        y="49.6"
         textAnchor="middle"
         fill={INK}
-        fontSize="5.3"
+        fontSize="7.2"
         fontWeight="700"
         pointerEvents="bounding-box"
         style={{ fontFamily: T.displayFont }}
@@ -160,13 +160,13 @@ function WashBottleArt(props: { object: LabObject }) {
       <ellipse cx="41" cy="28" rx="29" ry="7" fill={T.card} stroke={INK} strokeWidth={OUTLINE} />
       <path d="M18 58 L64 58 L64 74 Q64 80 58 80 L24 80 Q18 80 18 74 Z" fill={T.liquidPale} stroke={INK} strokeWidth={2.2} />
       {/* label plate with the real public label */}
-      <rect x="22" y="39" width="38" height="16" rx="4" fill={T.card} stroke={INK} strokeWidth={2.2} />
+      <rect x="14" y="37" width="54" height="19" rx="5" fill={T.card} stroke={INK} strokeWidth={2.2} />
       <text
         x="41"
-        y="49.8"
+        y="50.2"
         textAnchor="middle"
         fill={INK}
-        fontSize="5"
+        fontSize="7.1"
         fontWeight="700"
         pointerEvents="bounding-box"
         style={{ fontFamily: T.displayFont }}
@@ -203,13 +203,13 @@ function SaltContainer(props: { object: LabObject }) {
       <ellipse cx="44" cy="28" rx="34" ry="9" fill={T.elevated} stroke={INK} strokeWidth={OUTLINE} />
       {/* the sample: a neutral white solid, never a species colour */}
       <path d="M16 60 Q44 50 72 60 L72 74 Q72 78 68 78 L20 78 Q16 78 16 74 Z" fill={T.card} stroke={INK} strokeWidth={2.2} />
-      <rect x="24" y="40" width="36" height="16" rx="4" fill={T.card} stroke={INK} strokeWidth={2.2} />
+      <rect x="15" y="38" width="58" height="20" rx="5" fill={T.card} stroke={INK} strokeWidth={2.2} />
       <text
-        x="42"
-        y="50.2"
+        x="44"
+        y="51.6"
         textAnchor="middle"
         fill={INK}
-        fontSize="5"
+        fontSize="7.2"
         fontWeight="700"
         pointerEvents="bounding-box"
         style={{ fontFamily: T.displayFont }}
@@ -694,13 +694,13 @@ export const TableObjectArt = memo(function TableObjectArt(props: TableObjectArt
       {art}
       {/* Compact opaque name plate under the object, legible in light and dark themes */}
       <g data-lt-name-plate="true">
-        <rect x="2" y="85" width="96" height="14" rx="5" fill={T.cream} stroke={INK} strokeWidth={1.6} />
+        <rect x="-3" y="79" width="106" height="20" rx="6" fill={T.cream} stroke={INK} strokeWidth={1.8} />
         <text
           x="50"
-          y="95.4"
+          y="93.6"
           textAnchor="middle"
           fill={INK}
-          fontSize="10.4"
+          fontSize="12.4"
           fontWeight="700"
           pointerEvents="bounding-box"
           style={{ fontFamily: T.displayFont }}
@@ -736,13 +736,13 @@ export const TableObjectArt = memo(function TableObjectArt(props: TableObjectArt
       ) : null}
       {held ? (
         <g data-lt-in-hand="true">
-          <rect x="22" y="-3" width="56" height="15" rx="7.5" fill={T.mango} stroke={INK} strokeWidth={2.2} />
+          <rect x="14" y="-6" width="72" height="19" rx="9.5" fill={T.mango} stroke={INK} strokeWidth={2.4} />
           <text
             x="50"
-            y="7.8"
+            y="8.4"
             textAnchor="middle"
             fill={INK}
-            fontSize="8.6"
+            fontSize="11.5"
             fontWeight="700"
             pointerEvents="bounding-box"
             style={{ fontFamily: T.displayFont }}
@@ -812,7 +812,7 @@ export const BuretteGauge = memo(function BuretteGauge({
           key={'gauge-tick-' + tick.hundredths}
           x1={colX + colW}
           y1={tick.y}
-          x2={colX + colW + (tick.major ? 12 : 6)}
+          x2={colX + colW + (tick.major ? 11 : 6)}
           y2={tick.y}
           stroke={INK}
           strokeWidth={tick.major ? 1.6 : 1}
@@ -823,11 +823,11 @@ export const BuretteGauge = memo(function BuretteGauge({
         tick.label !== null ? (
           <text
             key={'gauge-label-' + tick.hundredths}
-            x={colX + colW + 14}
-            y={tick.y + 1.6}
+            x={colX + colW + 13}
+            y={tick.y + 3}
             textAnchor="start"
             fill={INK}
-            fontSize="4.6"
+            fontSize="9.2"
             fontWeight="700"
             style={{ fontFamily: T.tickFont, fontVariantNumeric: 'tabular-nums' }}
           >
@@ -855,13 +855,13 @@ export const BuretteGauge = memo(function BuretteGauge({
       />
       {showReadout ? (
         <g data-gauge-readout="true">
-          <rect x="17" y="1.5" width="66" height="13" rx="5" fill={T.cream} stroke={INK} strokeWidth="1.6" />
+          <rect x="10" y="1.5" width="80" height="17" rx="6" fill={T.cream} stroke={INK} strokeWidth="1.8" />
           <text
             x="50"
-            y="10.6"
+            y="13.4"
             textAnchor="middle"
             fill={INK}
-            fontSize="6.6"
+            fontSize="9.4"
             fontWeight="700"
             style={{ fontFamily: T.tickFont, fontVariantNumeric: 'tabular-nums' }}
           >
@@ -949,7 +949,7 @@ export const ThermometerGauge = memo(function ThermometerGauge({
           key={'thermo-gauge-tick-' + tick.tenths}
           x1={colX + colW}
           y1={tick.y}
-          x2={colX + colW + (tick.major ? 12 : 6)}
+          x2={colX + colW + (tick.major ? 11 : 6)}
           y2={tick.y}
           stroke={INK}
           strokeWidth={tick.major ? 1.6 : 1}
@@ -960,11 +960,11 @@ export const ThermometerGauge = memo(function ThermometerGauge({
         tick.label !== null ? (
           <text
             key={'thermo-gauge-label-' + tick.tenths}
-            x={colX + colW + 14}
-            y={tick.y + 1.6}
+            x={colX + colW + 13}
+            y={tick.y + 3}
             textAnchor="start"
             fill={INK}
-            fontSize="4.6"
+            fontSize="9.2"
             fontWeight="700"
             style={{ fontFamily: T.tickFont, fontVariantNumeric: 'tabular-nums' }}
           >
@@ -992,13 +992,13 @@ export const ThermometerGauge = memo(function ThermometerGauge({
       />
       {showReadout ? (
         <g data-gauge-readout="true">
-          <rect x="17" y="1.5" width="66" height="13" rx="5" fill={T.cream} stroke={INK} strokeWidth="1.6" />
+          <rect x="10" y="1.5" width="80" height="17" rx="6" fill={T.cream} stroke={INK} strokeWidth="1.8" />
           <text
             x="50"
-            y="10.6"
+            y="13.4"
             textAnchor="middle"
             fill={INK}
-            fontSize="6.6"
+            fontSize="9.4"
             fontWeight="700"
             style={{ fontFamily: T.tickFont, fontVariantNumeric: 'tabular-nums' }}
           >

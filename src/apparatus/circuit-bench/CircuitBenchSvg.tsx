@@ -128,18 +128,18 @@ function BadgePill({
   y: number;
   text: string;
 }) {
-  const width = Math.max(56, Math.round(text.length * 6.4 + 22));
+  const width = Math.max(60, Math.round(text.length * 7.2 + 24));
   const left = x - width / 2;
-  const top = y - 11;
+  const top = y - 12;
   return (
     <g aria-hidden="true">
-      <rect x={left + 2} y={top + 2} width={width} height={22} rx={11} fill={T.ink} />
+      <rect x={left + 2} y={top + 2} width={width} height={24} rx={12} fill={T.ink} />
       <rect
         x={left}
         y={top}
         width={width}
-        height={22}
-        rx={11}
+        height={24}
+        rx={12}
         fill={T.mango}
         stroke={T.ink}
         strokeWidth={2}
@@ -150,7 +150,7 @@ function BadgePill({
         textAnchor="middle"
         dominantBaseline="central"
         fill={T.ink}
-        fontSize="11"
+        fontSize="12.5"
         fontWeight="700"
         style={{ fontFamily: T.tickFont, fontVariantNumeric: 'tabular-nums' }}
       >
@@ -405,10 +405,10 @@ function InlineMeter({
       </text>
       <text
         x={cx}
-        y={cy - 34}
+        y={cy - 36}
         textAnchor="middle"
         fill={T.ink}
-        fontSize="11"
+        fontSize="12.5"
         fontWeight="700"
         style={{ fontFamily: T.displayFont }}
       >
@@ -929,10 +929,10 @@ function GalvanometerSvg({
         <rect x={242} y={306} width={276} height={7} rx={3.5} fill={T.metalLight} opacity="0.9" />
         <text
           x={380}
-          y={353}
+          y={355}
           textAnchor="middle"
           fill={T.ink}
-          fontSize="10"
+          fontSize="12.5"
           fontWeight="700"
           style={{ fontFamily: T.displayFont }}
         >
@@ -972,10 +972,10 @@ function GalvanometerSvg({
         <rect x={556} y={62} width={152} height={4} rx={2} fill={T.glassShine} opacity="0.9" />
         <text
           x={632}
-          y={81}
+          y={80}
           textAnchor="middle"
           fill={T.ink}
-          fontSize="11"
+          fontSize="12.5"
           fontWeight="700"
           style={{ fontFamily: T.displayFont }}
         >
@@ -1027,10 +1027,10 @@ function GalvanometerSvg({
         <BadgePill x={622} y={254} text={'S = ' + shuntOhms.toFixed(1) + ' Ω'} />
         <text
           x={622}
-          y={342}
+          y={344}
           textAnchor="middle"
           fill={T.ink}
-          fontSize="10"
+          fontSize="12.5"
           fontWeight="700"
           style={{ fontFamily: T.displayFont }}
         >
@@ -1082,10 +1082,10 @@ function GalvanometerSvg({
         </g>
         <text
           x={684}
-          y={338}
+          y={340}
           textAnchor="middle"
           fill={T.ink}
-          fontSize="10"
+          fontSize="12.5"
           fontWeight="700"
           style={{ fontFamily: T.displayFont }}
         >
@@ -1266,10 +1266,10 @@ function DiodeSvg({
         </g>
         <text
           x={632}
-          y={163}
+          y={165}
           textAnchor="middle"
           fill={T.ink}
-          fontSize="11"
+          fontSize="12.5"
           fontWeight="700"
           style={{ fontFamily: T.displayFont }}
         >

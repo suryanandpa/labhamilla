@@ -237,7 +237,7 @@ function PanChips({ chips, cx, rimY }: { chips: readonly BalanceWeightChip[]; cx
               textAnchor="middle"
               dominantBaseline="central"
               fill={T.ink}
-              fontSize="9.5"
+              fontSize="11"
               fontWeight="700"
               style={{ fontFamily: T.tickFont, fontVariantNumeric: 'tabular-nums' }}
             >
@@ -252,7 +252,7 @@ function PanChips({ chips, cx, rimY }: { chips: readonly BalanceWeightChip[]; cx
           y={rimY - 14 - shown.length * 16 + 6}
           textAnchor="middle"
           fill={T.ink}
-          fontSize="10.5"
+          fontSize="12"
           fontWeight="700"
           style={{ fontFamily: T.tickFont }}
         >
@@ -509,11 +509,11 @@ function CommonBalanceScene({
           );
         })}
         <text
-          x={482}
-          y={378}
+          x={486}
+          y={379}
           textAnchor="end"
           fill={T.ink}
-          fontSize="10.5"
+          fontSize="12.5"
           fontWeight="700"
           style={{ fontFamily: T.displayFont }}
         >
@@ -1008,29 +1008,29 @@ function ForceBoardSceneSvg({
           y={PL_RING_Y - 98}
           textAnchor="middle"
           fill={T.ink}
-          fontSize="11"
+          fontSize="13"
           fontWeight="700"
           style={{ fontFamily: T.tickFont }}
         >
           0°
         </text>
         <text
-          x={PL_RING_X - 104}
+          x={PL_RING_X - 106}
           y={PL_RING_Y + 6}
           textAnchor="middle"
           fill={T.ink}
-          fontSize="11"
+          fontSize="13"
           fontWeight="700"
           style={{ fontFamily: T.tickFont }}
         >
           90°
         </text>
         <text
-          x={PL_RING_X + 104}
+          x={PL_RING_X + 106}
           y={PL_RING_Y + 6}
           textAnchor="middle"
           fill={T.ink}
-          fontSize="11"
+          fontSize="13"
           fontWeight="700"
           style={{ fontFamily: T.tickFont }}
         >
@@ -1445,10 +1445,10 @@ function MomentBarSceneSvg({
           <text
             key={'mb-num-' + tick.cm}
             x={mbXOf(tick.cm)}
-            y={MB_SCALE_Y + MB_BAR_H / 2 + 16}
+            y={MB_SCALE_Y + MB_BAR_H / 2 + 18}
             textAnchor="middle"
             fill={T.ink}
-            fontSize="10.5"
+            fontSize="13"
             fontWeight="700"
             style={{ fontFamily: T.tickFont, fontVariantNumeric: 'tabular-nums' }}
           >
@@ -1490,10 +1490,10 @@ function MomentBarSceneSvg({
         />
         <text
           x={pivotX}
-          y={MB_SCALE_Y - MB_BAR_H / 2 - 20}
+          y={MB_SCALE_Y - MB_BAR_H / 2 - 22}
           textAnchor="middle"
           fill={T.ink}
-          fontSize="11"
+          fontSize="13"
           fontWeight="700"
           style={{ fontFamily: T.displayFont }}
         >

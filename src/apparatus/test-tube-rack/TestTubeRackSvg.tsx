@@ -149,9 +149,33 @@ function outcomeFlags(observation: string): OutcomeFlags {
   };
 }
 
+/** Fits a bottle label inside its plate: scales the font down, then shortens at a word boundary. */
+export function fitRackLabel(
+  label: string,
+  maxWidth: number,
+  maxFont: number,
+  minFont: number,
+): { text: string; fontSize: number } {
+  const clean = String(label ?? '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (clean.length === 0) return { text: '', fontSize: maxFont };
+  const raw = maxWidth / (clean.length * 0.6);
+  if (raw >= minFont) {
+    return { text: clean, fontSize: Math.min(maxFont, Math.floor(raw * 10) / 10) };
+  }
+  const maxChars = Math.max(3, Math.floor(maxWidth / (minFont * 0.6)));
+  const cut = clean.slice(0, maxChars - 1);
+  const lastSpace = cut.lastIndexOf(' ');
+  const keepWholeWord = lastSpace >= Math.ceil((maxChars - 1) * 0.6);
+  const base = keepWholeWord ? cut.slice(0, lastSpace) : cut;
+  return { text: base.replace(/[\s.,;:-]+$/, '') + '…', fontSize: minFont };
+}
+
 function ReagentBottle({ x, top, label }: { x: number; top: number; label: string }) {
   const bodyW = 62;
   const bodyH = 64;
+  const fitted = fitRackLabel(label, 52, 10.5, 7.6);
   return (
     <g data-ttr-reagent-label="true">
       <rect x={x - bodyW / 2 + 2} y={top + 3} width={bodyW} height={bodyH} rx={8} fill={P.ink} />
@@ -181,12 +205,12 @@ function ReagentBottle({ x, top, label }: { x: number; top: number; label: strin
         x={x}
         y={top + 35}
         textAnchor="middle"
-        fontSize={label.length > 10 ? 8.5 : 10}
+        fontSize={fitted.fontSize}
         fontWeight={700}
         fill={P.ink}
         style={{ fontFamily: T.tickFont }}
       >
-        {label}
+        {fitted.text}
       </text>
     </g>
   );
@@ -298,7 +322,7 @@ export function TestTubeRackSvg({
                         ? P.liquidAmber
                         : P.liquidClear;
   const cloudFill = flags?.benzidineBlue ? P.deepSlate : P.gelatinousPpt;
-  const givenLabelLong = givenBottleLabel.length > 10;
+  const givenFitted = fitRackLabel(givenBottleLabel, 74, 11, 8);
 
   const workX = 185;
   const limeX = 275;
@@ -545,9 +569,9 @@ export function TestTubeRackSvg({
           strokeWidth={1.5}
         />
         <rect
-          x={givenLabelLong ? 490 : 504}
+          x={490}
           y={372}
-          width={givenLabelLong ? 80 : 52}
+          width={80}
           height={22}
           rx={5}
           fill={P.card}
@@ -558,12 +582,12 @@ export function TestTubeRackSvg({
           x={530}
           y={387}
           textAnchor="middle"
-          fontSize={givenLabelLong ? 9 : 11}
+          fontSize={givenFitted.fontSize}
           fontWeight={700}
           fill={P.ink}
           style={{ fontFamily: T.displayFont }}
         >
-          {givenBottleLabel}
+          {givenFitted.text}
         </text>
       </g>
 

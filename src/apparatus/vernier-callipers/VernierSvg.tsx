@@ -303,7 +303,7 @@ export function VernierSvg({
         side="up"
         majorTickLength={19}
         minorTickLength={10}
-        labelSize={12}
+        labelSize={14}
         labelGap={3}
         color={T.ink}
       />
@@ -314,7 +314,7 @@ export function VernierSvg({
         y={BEAM_Y + BEAM_H - 8}
         textAnchor="end"
         fill={T.ink}
-        fontSize="11"
+        fontSize="13"
         fontWeight="700"
         style={{ fontFamily: T.tickFont }}
       >
@@ -412,7 +412,7 @@ export function VernierSvg({
           x={vernierZeroX - 8}
           y={BEAM_Y + BEAM_H - 1}
           width={VSD_COUNT * VERNIER_PITCH_CM * PX_PER_CM + 18}
-          height="29"
+          height="34"
           rx="4"
           fill={T.cream}
           stroke={T.ink}
@@ -446,10 +446,10 @@ export function VernierSvg({
               {k === 0 || k === 5 || k === 10 ? (
                 <text
                   x={tickX}
-                  y={BEAM_Y + BEAM_H + 24}
+                  y={BEAM_Y + BEAM_H + 27.5}
                   textAnchor="middle"
                   fill={T.ink}
-                  fontSize="8.5"
+                  fontSize="11.5"
                   fontWeight="700"
                   style={{ fontFamily: T.tickFont, fontVariantNumeric: 'tabular-nums' }}
                 >
@@ -463,7 +463,7 @@ export function VernierSvg({
         {/* Chunky orange drag nub right on the sliding jaw */}
         <rect
           x={slidingJawX + 46}
-          y={BEAM_Y + BEAM_H + 34}
+          y={BEAM_Y + BEAM_H + 40}
           width="36"
           height="16"
           rx="8"

@@ -92,15 +92,15 @@ export function SpherometerLoupe({ scaleReading, examMode, size = 228, className
           const x = CENTER_X + j * TICK_SPACING_X;
           const value = (((csr - j) % CSD_COUNT) + CSD_COUNT) % CSD_COUNT;
           if (value % 10 !== 0) return null;
-          if (!insideLens(x, INDEX_Y + 50)) return null;
+          if (!insideLens(x, INDEX_Y + 52)) return null;
           return (
             <text
               key={'sp-csd-label-' + j}
               x={x}
-              y={INDEX_Y + 54}
+              y={INDEX_Y + 57}
               textAnchor="middle"
               fill={T.ink}
-              fontSize="8"
+              fontSize="10.5"
               fontWeight="700"
               style={{ fontFamily: T.tickFont, fontVariantNumeric: 'tabular-nums' }}
             >

@@ -227,16 +227,16 @@ function DistantScreen({
             viewBox="0 0 132 68"
             role="img"
             aria-label="Distant object focused to a sharp image on the screen"
-            className="h-16 w-32 shrink-0"
+            className="h-[76px] w-[150px] shrink-0"
           >
             <rect x={3} y={3} width={126} height={62} rx={10} fill="#FFF8F0" stroke="#1A1412" strokeWidth={3} />
             <path d="M 10 34 L 36 34" fill="none" stroke="#1A1412" strokeWidth={2.6} strokeLinecap="round" />
             <path d="M 36 34 L 30 28 M 36 34 L 30 40" fill="none" stroke="#1A1412" strokeWidth={2.4} strokeLinecap="round" />
             <text
-              x={16}
-              y={24}
+              x={10}
+              y={16}
               fill="#1A1412"
-              fontSize="9"
+              fontSize="11.5"
               fontWeight="700"
               style={{ fontFamily: "'Fredoka', 'Nunito', sans-serif" }}
             >
@@ -256,11 +256,11 @@ function DistantScreen({
             <line x1={100} y1={16} x2={100} y2={52} stroke="#1A1412" strokeWidth={2.6} strokeLinecap="round" />
             <circle cx={104} cy={34} r={4.2} fill="#FFD83B" stroke="#1A1412" strokeWidth={2} />
             <text
-              x={112}
-              y={62}
+              x={106}
+              y={63}
               textAnchor="middle"
               fill="#1A1412"
-              fontSize="8.5"
+              fontSize="11"
               fontWeight="700"
               style={{ fontFamily: "'Fredoka', 'Nunito', sans-serif" }}
             >
@@ -1292,6 +1292,14 @@ function OpticalBenchSession({
           <ul className="mt-2.5 flex flex-wrap gap-2">
             {submittedResult.result.rowResults.map((verdict, index) => {
               const entry = activeLoggedEntries[index];
+              const truthParkShownCm = entry
+                ? Math.round((standCm + imgSide * entry.truth.vCm) * 10) / 10
+                : 0;
+              const truthVShownCm = entry ? imgSide * (truthParkShownCm - standCm) : 0;
+              const parkShownCm = entry
+                ? Math.round((standCm + imgSide * entry.truth.imageParkCm) * 10) / 10
+                : 0;
+              const parkVShownCm = entry ? imgSide * (parkShownCm - standCm) : 0;
               return (
                 <li
                   key={'verdict-' + index}
@@ -1303,9 +1311,9 @@ function OpticalBenchSession({
                     ? ' · truth u = ' +
                       entry.truth.uCm.toFixed(1) +
                       ' cm, v = ' +
-                      entry.truth.vCm.toFixed(1) +
+                      truthVShownCm.toFixed(1) +
                       ' cm, needle parked at v = ' +
-                      entry.truth.imageParkCm.toFixed(1) +
+                      parkVShownCm.toFixed(1) +
                       ' cm'
                     : ''}
                 </li>

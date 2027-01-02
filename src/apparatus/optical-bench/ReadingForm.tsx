@@ -211,7 +211,7 @@ function MiniPin({ x, y, fill }: { x: number; y: number; fill: string }) {
 /** Deliberately miswired (or correct) mini arrangement glyphs for the verify tap. */
 function MiniArrangement({ variant }: { variant: string }) {
   return (
-    <svg viewBox="0 0 160 84" aria-hidden="true" className="h-auto w-16 shrink-0 sm:w-full">
+    <svg viewBox="0 0 160 84" aria-hidden="true" className="h-auto w-24 shrink-0 sm:w-full">
       {variant === 'cl-correct' ? (
         <>
           <MiniRail />
@@ -547,7 +547,7 @@ export function ReadingForm({
                     }
                   >
                     <MiniArrangement variant={optionId} />
-                    <span className="micro-label min-w-0 flex-1 break-words text-ink-2 sm:flex-none sm:text-center">
+                    <span className="text-xs font-bold min-w-0 flex-1 break-words leading-snug text-ink-2 sm:flex-none sm:text-center">
                       {captions[index] ?? 'Arrangement'}
                     </span>
                   </button>

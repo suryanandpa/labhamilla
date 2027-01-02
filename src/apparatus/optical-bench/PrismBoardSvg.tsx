@@ -162,9 +162,9 @@ function ProtractorArc({
       y2: cy + unit.y * (radius - tLen),
       major: grad % 10 === 0,
     });
-    if (grad % 10 === 0) {
-      const lx = cx + unit.x * (radius - 22);
-      const ly = cy + unit.y * (radius - 22);
+    if (grad % 20 === 0) {
+      const lx = cx + unit.x * (radius - 24);
+      const ly = cy + unit.y * (radius - 24);
       labels.push({ x: lx, y: ly, text: String(grad) });
     }
   }
@@ -191,7 +191,7 @@ function ProtractorArc({
           textAnchor="middle"
           dominantBaseline="central"
           fill={T.ink}
-          fontSize="7.5"
+          fontSize="10"
           fontWeight="700"
           style={{ fontFamily: T.tickFont, fontVariantNumeric: 'tabular-nums' }}
         >
@@ -433,10 +433,10 @@ export function PrismBoardSvg({
       />
       <text
         x={f1(normalOuter.x)}
-        y={f1(normalOuter.y - 8)}
+        y={f1(normalOuter.y - 10)}
         textAnchor="middle"
         fill={T.ink}
-        fontSize="10"
+        fontSize="12"
         fontWeight="700"
         style={{ fontFamily: T.tickFont }}
       >
@@ -601,11 +601,11 @@ export function PrismBoardSvg({
       {!examMode ? (
         <g aria-hidden="true" opacity="0.9">
           <text
-            x={660}
-            y={410}
+            x={662}
+            y={408}
             textAnchor="end"
             fill={T.ink}
-            fontSize="10.5"
+            fontSize="12.5"
             fontWeight="700"
             style={{ fontFamily: T.tickFont }}
           >

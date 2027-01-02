@@ -478,7 +478,7 @@ export function SpherometerSvg({
         minorStrokeWidth={1.4}
         showBaseLine={false}
         color={T.ink}
-        labelSize={8.5}
+        labelSize={11}
         labelGap={2}
       />
       {/* Orange PSR pointer on the pitch scale */}
@@ -536,7 +536,7 @@ export function SpherometerSvg({
               textAnchor="middle"
               dominantBaseline="central"
               fill={T.ink}
-              fontSize="9"
+              fontSize="11.5"
               fontWeight="700"
               style={{ fontFamily: T.tickFont, fontVariantNumeric: 'tabular-nums' }}
             >
@@ -555,7 +555,7 @@ export function SpherometerSvg({
               textAnchor="middle"
               dominantBaseline="central"
               fill={T.ink}
-              fontSize="7"
+              fontSize="9.5"
               fontWeight="700"
               style={{ fontFamily: T.tickFont, fontVariantNumeric: 'tabular-nums' }}
             >

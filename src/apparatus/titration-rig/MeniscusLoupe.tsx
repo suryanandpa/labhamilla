@@ -37,13 +37,13 @@ const LENS_CX = 80;
 const LENS_CY = 80;
 const LENS_SAFE_R = 56.5;
 const PX_PER_HUNDREDTH = 2.4;
-const COL_X = 48;
-const COL_W = 44;
+const COL_X = 38;
+const COL_W = 42;
 const LIQUID_X = COL_X + 3;
 const LIQUID_W = COL_W - 6;
-const TICK_START_X = 95;
-const LABEL_X = 110;
-const LABEL_APPROX_W = 17;
+const TICK_START_X = 84;
+const LABEL_X = 97;
+const LABEL_APPROX_W = 25;
 
 function pointInLens(x: number, y: number): boolean {
   return Math.hypot(x - LENS_CX, y - LENS_CY) <= LENS_SAFE_R;
@@ -52,7 +52,7 @@ function pointInLens(x: number, y: number): boolean {
 /** Conservative corner check for a 4-character graduation label ("16.4"). */
 function labelFitsInLens(y: number): boolean {
   return (
-    Math.hypot(LABEL_X + LABEL_APPROX_W - LENS_CX, Math.abs(y - LENS_CY) + 4.5) <= LENS_SAFE_R
+    Math.hypot(LABEL_X + LABEL_APPROX_W - LENS_CX, Math.abs(y - LENS_CY) + 5.5) <= LENS_SAFE_R
   );
 }
 
@@ -176,10 +176,10 @@ export function MeniscusLoupe({
             <text
               key={'loupe-label-' + tick.hundredths}
               x={LABEL_X}
-              y={y + 3}
+              y={y + 3.7}
               textAnchor="start"
               fill={T.ink}
-              fontSize="8.5"
+              fontSize="10.5"
               fontWeight="700"
               style={{ fontFamily: T.tickFont, fontVariantNumeric: 'tabular-nums' }}
             >

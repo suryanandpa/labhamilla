@@ -216,10 +216,10 @@ function StopwatchFace({
       </text>
       <text
         x={cx}
-        y={270}
+        y={272}
         textAnchor="middle"
         fill={T.ink}
-        fontSize="11"
+        fontSize="13"
         fontWeight="700"
         style={{ fontFamily: T.displayFont }}
       >
@@ -257,10 +257,10 @@ function EyeLevelInset({ eyeDeg }: { eyeDeg: number }) {
       <circle cx={cx + 38} cy={cy + dy} r={6} fill={T.ink} />
       <text
         x={cx}
-        y={cy + 58}
+        y={cy + 60}
         textAnchor="middle"
         fill={T.ink}
-        fontSize="11"
+        fontSize="13"
         fontWeight="700"
         style={{ fontFamily: T.displayFont }}
       >
@@ -396,11 +396,11 @@ function SpringScene({
         {[14, 16, 18, 20, 22, 24, 26, 28, 30, 32].map((cm) => (
           <text
             key={'sp-label-' + cm}
-            x={SP_SCALE_X + SP_SCALE_W - 6}
-            y={springScaleY(cm) + 3.5}
+            x={SP_SCALE_X + SP_SCALE_W - 5}
+            y={springScaleY(cm) + 4.2}
             textAnchor="end"
             fill={T.ink}
-            fontSize="10"
+            fontSize="12.5"
             fontWeight="700"
             style={{ fontFamily: T.tickFont, fontVariantNumeric: 'tabular-nums' }}
           >
@@ -432,10 +432,10 @@ function SpringScene({
         />
         <text
           x={SP_SCALE_X - 20}
-          y={restY + 4}
+          y={restY + 4.5}
           textAnchor="end"
           fill={T.ink}
-          fontSize="10"
+          fontSize="12"
           fontWeight="700"
           style={{ fontFamily: T.tickFont }}
         >
@@ -568,7 +568,7 @@ function PendulumScene({
               y={at.y + 4}
               textAnchor="middle"
               fill={T.ink}
-              fontSize="9"
+              fontSize="11"
               fontWeight="700"
               style={{ fontFamily: T.tickFont }}
             >
@@ -635,11 +635,11 @@ function PendulumScene({
         {[10, 30, 50, 70, 90, 110, 130].map((cm) => (
           <text
             key={'pd-label-' + cm}
-            x={PD_SCALE_X + PD_SCALE_W - 6}
-            y={PD_SUSP_Y + cm * PD_PX_PER_CM + 3.5}
+            x={PD_SCALE_X + PD_SCALE_W - 5}
+            y={PD_SUSP_Y + cm * PD_PX_PER_CM + 4.2}
             textAnchor="end"
             fill={T.ink}
-            fontSize="10"
+            fontSize="12.5"
             fontWeight="700"
             style={{ fontFamily: T.tickFont, fontVariantNumeric: 'tabular-nums' }}
           >

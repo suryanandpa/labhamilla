@@ -53,7 +53,7 @@ function clampBadgeCenter(centerX: number, width: number): number {
 }
 
 function badgeWidth(text: string): number {
-  return Math.max(52, Math.round(text.length * 6.4 + 22));
+  return Math.max(56, Math.round(text.length * 7.2 + 24));
 }
 
 /** Mango pill badge with hard comic shadow (zero-blue warm palette). */
@@ -71,16 +71,16 @@ function SvgBadge({
   const width = badgeWidth(text);
   const cx = clampBadgeCenter(x, width);
   const left = cx - width / 2;
-  const top = y - 11;
+  const top = y - 12;
   return (
     <g aria-hidden="true">
-      <rect x={left + 2} y={top + 2} width={width} height={22} rx={11} fill={T.ink} />
+      <rect x={left + 2} y={top + 2} width={width} height={24} rx={12} fill={T.ink} />
       <rect
         x={left}
         y={top}
         width={width}
-        height={22}
-        rx={11}
+        height={24}
+        rx={12}
         fill={fill}
         stroke={T.ink}
         strokeWidth={2}
@@ -91,7 +91,7 @@ function SvgBadge({
         textAnchor="middle"
         dominantBaseline="central"
         fill={T.ink}
-        fontSize="11"
+        fontSize="12.5"
         fontWeight="700"
         style={{ fontFamily: T.tickFont, fontVariantNumeric: 'tabular-nums' }}
       >
@@ -103,19 +103,19 @@ function SvgBadge({
 
 /** Small warm readout pill (cream face, ink text) used for position readouts. */
 function ReadoutPill({ x, y, text }: { x: number; y: number; text: string }) {
-  const width = Math.max(50, Math.round(text.length * 6.2 + 18));
+  const width = Math.max(58, Math.round(text.length * 7.4 + 20));
   const cx = clampBadgeCenter(x, width);
   const left = cx - width / 2;
-  const top = y - 10;
+  const top = y - 12;
   return (
     <g aria-hidden="true">
-      <rect x={left} y={top + 2} width={width} height={20} rx={10} fill={T.ink} opacity="0.9" />
+      <rect x={left} y={top + 2} width={width} height={24} rx={12} fill={T.ink} opacity="0.9" />
       <rect
         x={left}
         y={top}
         width={width}
-        height={20}
-        rx={10}
+        height={24}
+        rx={12}
         fill={T.cream}
         stroke={T.ink}
         strokeWidth={2}
@@ -126,7 +126,7 @@ function ReadoutPill({ x, y, text }: { x: number; y: number; text: string }) {
         textAnchor="middle"
         dominantBaseline="central"
         fill={T.ink}
-        fontSize="10.5"
+        fontSize="12.5"
         fontWeight="700"
         style={{ fontFamily: T.tickFont, fontVariantNumeric: 'tabular-nums' }}
       >
@@ -215,8 +215,8 @@ function RailChrome() {
           side="down"
           majorTickLength={10}
           minorTickLength={5}
-          labelSize={10}
-          labelGap={2}
+          labelSize={12}
+          labelGap={3}
           color={T.ink}
           minorStrokeWidth={1.3}
           majorStrokeWidth={2.3}
@@ -226,7 +226,7 @@ function RailChrome() {
           y={RAIL_TOP + 38}
           textAnchor="start"
           fill={T.ink}
-          fontSize="11"
+          fontSize="13"
           fontWeight="700"
           style={{ fontFamily: T.displayFont }}
         >
@@ -253,11 +253,11 @@ function OpticalAxis() {
         opacity="0.55"
       />
       <text
-        x={RAIL_X0 - 8}
-        y={AXIS_Y - 10}
+        x={RAIL_X0 - 6}
+        y={AXIS_Y - 14}
         textAnchor="end"
         fill={T.ink}
-        fontSize="10"
+        fontSize="12"
         fontWeight="700"
         style={{ fontFamily: T.displayFont }}
       >
@@ -798,15 +798,17 @@ export function OpticalBenchSvg({
         tone="cream"
         examMode={examMode}
       />
-      <CalloutTag
-        x={xStand}
-        y={40}
-        label={standCallout}
-        targetX={xStand}
-        targetY={AXIS_Y - 56}
-        tone="mango"
-        examMode={examMode}
-      />
+      {standLabel.length === 0 ? (
+        <CalloutTag
+          x={xStand}
+          y={40}
+          label={standCallout}
+          targetX={xStand}
+          targetY={AXIS_Y - 56}
+          tone="mango"
+          examMode={examMode}
+        />
+      ) : null}
       <CalloutTag
         x={652}
         y={40}

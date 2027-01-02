@@ -141,9 +141,9 @@ function SightingInset({
       <circle cx={pinX} cy={92} r={7} fill="#FFD83B" stroke="#1A1412" strokeWidth={2.2} />
       <text
         x={pinX + 12}
-        y={45}
+        y={46}
         fill="#1A1412"
-        fontSize="9.5"
+        fontSize="11.5"
         fontWeight="700"
         style={{ fontFamily: "'Fredoka', 'Nunito', sans-serif" }}
       >
@@ -151,9 +151,9 @@ function SightingInset({
       </text>
       <text
         x={pinX + 12}
-        y={95}
+        y={96}
         fill="#1A1412"
-        fontSize="9.5"
+        fontSize="11.5"
         fontWeight="700"
         style={{ fontFamily: "'Fredoka', 'Nunito', sans-serif" }}
       >
@@ -196,10 +196,10 @@ function SightingInset({
       {showNumber ? (
         <text
           x={W / 2 - 5}
-          y={H - 24}
+          y={H - 26}
           textAnchor="middle"
           fill="#1A1412"
-          fontSize="10"
+          fontSize="11.5"
           fontWeight="700"
           style={{ fontFamily: "'JetBrains Mono', ui-monospace, monospace", fontVariantNumeric: 'tabular-nums' }}
         >

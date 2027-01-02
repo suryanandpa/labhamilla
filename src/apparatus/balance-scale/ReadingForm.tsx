@@ -17,7 +17,7 @@ export interface ReadingFormProps {
   onSaveZero: () => void;
   /** Force-board setup status: the marked-directions action (no zero entry on that lab). */
   directionsMarked?: boolean;
-  setupFeedback: { tone: 'ok' | 'bad'; text: string } | null;
+  setupFeedback: { tone: 'ok' | 'bad' | 'info'; text: string } | null;
   arrangementOrder: readonly string[];
   arrangementChoice: string | null;
   onSelectArrangement: (optionId: string) => void;
@@ -28,7 +28,7 @@ export interface ReadingFormProps {
   fieldValues: Readonly<Record<string, string>>;
   onFieldChange: (key: string, next: string) => void;
   onLogReading: () => void;
-  readingFeedback: { tone: 'ok' | 'bad'; text: string } | null;
+  readingFeedback: { tone: 'ok' | 'bad' | 'info'; text: string } | null;
   /** Guided-only parsed preview pills from the student's own typed cells. */
   previewPills: readonly string[];
   resultValues: Readonly<Record<string, string>>;
@@ -96,7 +96,7 @@ function PresetMiniArrangement({ variant }: { variant: string }) {
   if (variant.startsWith('bs-pl-')) {
     const ring = { x: 80, y: 48 };
     return (
-      <svg viewBox="0 0 160 90" aria-hidden="true" className="h-auto w-16 shrink-0 sm:w-full">
+      <svg viewBox="0 0 160 90" aria-hidden="true" className="h-auto w-24 shrink-0 sm:w-full">
         {board}
         {rail}
         {variant === 'bs-pl-arr-single-pulley' ? (
@@ -159,7 +159,7 @@ function PresetMiniArrangement({ variant }: { variant: string }) {
     </g>
   );
   return (
-    <svg viewBox="0 0 160 90" aria-hidden="true" className="h-auto w-16 shrink-0 sm:w-full">
+    <svg viewBox="0 0 160 90" aria-hidden="true" className="h-auto w-24 shrink-0 sm:w-full">
       {board}
       {bar}
       {variant === 'bs-mb-arr-edge-at-end' ? (
@@ -238,7 +238,7 @@ function MiniArrangement({ variant }: { variant: string }) {
         y={79}
         textAnchor="middle"
         fill={T.ink}
-        fontSize="10"
+        fontSize="12"
         fontWeight="700"
         style={{ fontFamily: T.displayFont }}
       >
@@ -279,7 +279,7 @@ function MiniArrangement({ variant }: { variant: string }) {
   );
 
   return (
-    <svg viewBox="0 0 160 90" aria-hidden="true" className="h-auto w-16 shrink-0 sm:w-full">
+    <svg viewBox="0 0 160 90" aria-hidden="true" className="h-auto w-24 shrink-0 sm:w-full">
       <rect x={2} y={2} width={156} height={86} rx={10} fill={T.cream} stroke={T.ink} strokeWidth={3} />
       {/* Beam, centre pointer and foot */}
       <line x1={34} y1={38} x2={126} y2={38} {...line} strokeWidth={4.5} />
@@ -462,17 +462,19 @@ export function ReadingForm({
                 role="status"
                 aria-live="polite"
                 className={
-                  'flex items-center gap-2 rounded-btn border-2 border-rim px-3 py-2 text-xs font-bold ' +
+                  'flex items-center gap-2 rounded-btn border-2 px-3 py-2 text-xs font-bold ' +
                   (setupFeedback.tone === 'ok'
-                    ? 'bg-palm text-[#1A1412]'
-                    : 'bg-accent-soft text-accent-text')
+                    ? 'border-rim bg-palm text-[#1A1412]'
+                    : setupFeedback.tone === 'info'
+                      ? 'border-line bg-elevated text-ink-2'
+                      : 'border-rim bg-accent-soft text-accent-text')
                 }
               >
                 {setupFeedback.tone === 'ok' ? (
                   <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-                ) : (
+                ) : setupFeedback.tone === 'bad' ? (
                   <CircleAlert className="h-4 w-4 shrink-0" aria-hidden="true" />
-                )}
+                ) : null}
                 <span>{setupFeedback.text}</span>
               </p>
             ) : null}
@@ -512,7 +514,7 @@ export function ReadingForm({
                     }
                   >
                     <MiniArrangement variant={optionId} />
-                    <span className="micro-label min-w-0 flex-1 break-words text-ink-2 sm:flex-none sm:text-center">
+                    <span className="text-xs font-bold min-w-0 flex-1 break-words leading-snug text-ink-2 sm:flex-none sm:text-center">
                       {optionCaptions[index] ?? 'Arrangement'}
                     </span>
                   </button>
@@ -639,17 +641,19 @@ export function ReadingForm({
             role="status"
             aria-live="polite"
             className={
-              'flex items-center gap-2 rounded-btn border-2 border-rim px-3 py-2 text-xs font-bold ' +
+              'flex items-center gap-2 rounded-btn border-2 px-3 py-2 text-xs font-bold ' +
               (readingFeedback.tone === 'ok'
-                ? 'bg-palm text-[#1A1412]'
-                : 'bg-accent-soft text-accent-text')
+                ? 'border-rim bg-palm text-[#1A1412]'
+                : readingFeedback.tone === 'info'
+                  ? 'border-line bg-elevated text-ink-2'
+                  : 'border-rim bg-accent-soft text-accent-text')
             }
           >
             {readingFeedback.tone === 'ok' ? (
               <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-            ) : (
+            ) : readingFeedback.tone === 'bad' ? (
               <CircleAlert className="h-4 w-4 shrink-0" aria-hidden="true" />
-            )}
+            ) : null}
             <span>{readingFeedback.text}</span>
           </p>
         ) : null}

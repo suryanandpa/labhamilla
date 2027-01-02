@@ -31,14 +31,14 @@ function insideLens(x: number, y: number): boolean {
   return Math.hypot(x - CENTER_X, y - LENS_CENTER_Y) <= LENS_SAFE_R;
 }
 
-/** Conservative corner check for a single-digit main-scale numeral (font 9.5, half-width 3.4). */
+/** Conservative corner check for a single-digit main-scale numeral (font 11.5, half-width 4.2). */
 function mainLabelFits(x: number): boolean {
-  return Math.hypot(Math.abs(x - CENTER_X) + 3.4, LENS_CENTER_Y - (MAIN_LABEL_Y - 7.4)) <= 55;
+  return Math.hypot(Math.abs(x - CENTER_X) + 4.2, LENS_CENTER_Y - (MAIN_LABEL_Y - 8.6)) <= 55;
 }
 
-/** Conservative corner check for a vernier 0 / 5 / 10 numeral (font 9, half-width 3.2). */
+/** Conservative corner check for a vernier 0 / 5 / 10 numeral (font 10.5, half-width 6.5). */
 function vernierLabelFits(x: number): boolean {
-  return Math.hypot(Math.abs(x - CENTER_X) + 3.2, VERNIER_LABEL_Y + 0.5 - LENS_CENTER_Y) <= LENS_SAFE_R;
+  return Math.hypot(Math.abs(x - CENTER_X) + 6.5, VERNIER_LABEL_Y + 0.8 - LENS_CENTER_Y) <= LENS_SAFE_R;
 }
 
 /**
@@ -130,7 +130,7 @@ export function LoupeInset({
                   y={MAIN_LABEL_Y}
                   textAnchor="middle"
                   fill={T.ink}
-                  fontSize="9.5"
+                  fontSize="11.5"
                   fontWeight="700"
                   style={{ fontFamily: T.tickFont, fontVariantNumeric: 'tabular-nums' }}
                 >
@@ -165,7 +165,7 @@ export function LoupeInset({
                   y={VERNIER_LABEL_Y}
                   textAnchor="middle"
                   fill={T.ink}
-                  fontSize="9"
+                  fontSize="10.5"
                   fontWeight="700"
                   style={{ fontFamily: T.tickFont, fontVariantNumeric: 'tabular-nums' }}
                 >

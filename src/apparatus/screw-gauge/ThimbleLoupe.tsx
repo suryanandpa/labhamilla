@@ -25,9 +25,9 @@ function insideLens(x: number, y: number): boolean {
   return Math.hypot(x - CENTER_X, y - CENTER_Y) <= SAFE_R;
 }
 
-/** Conservative corner check for a 1–2 character sleeve numeral (font 9). */
+/** Conservative corner check for a 1–2 character sleeve numeral (font 11). */
 function sleeveLabelFits(x: number): boolean {
-  return Math.hypot(Math.abs(x - CENTER_X) + 6, MM_LABEL_Y - 4 - CENTER_Y) <= SAFE_R;
+  return Math.hypot(Math.abs(x - CENTER_X) + 7, MM_LABEL_Y - 5.5 - CENTER_Y) <= SAFE_R;
 }
 
 /**
@@ -119,7 +119,7 @@ export function ThimbleLoupe({ scaleReading, examMode, size = 228, className }: 
                   y={MM_LABEL_Y}
                   textAnchor="middle"
                   fill={T.ink}
-                  fontSize="9"
+                  fontSize="11"
                   fontWeight="700"
                   style={{ fontFamily: T.tickFont, fontVariantNumeric: 'tabular-nums' }}
                 >

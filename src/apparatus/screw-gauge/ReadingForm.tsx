@@ -163,7 +163,7 @@ export function ReadingForm({
                 autoComplete="off"
                 value={enteredLcMm}
                 onChange={(e) => onEnteredLcChange(e.target.value)}
-                placeholder="e.g. 0.01…"
+                placeholder={examMode ? 'value in mm' : 'e.g. 0.01…'}
                 className="mono-num min-h-11 rounded-btn border-2 border-rim bg-card px-3 text-sm font-bold text-ink"
               />
             </label>
@@ -175,7 +175,7 @@ export function ReadingForm({
                 autoComplete="off"
                 value={enteredZeroErrorMm}
                 onChange={(e) => onEnteredZeroErrorChange(e.target.value)}
-                placeholder="e.g. 0.00 or +0.03…"
+                placeholder={examMode ? 'signed value in mm' : 'e.g. 0.00 or +0.03…'}
                 className="mono-num min-h-11 rounded-btn border-2 border-rim bg-card px-3 text-sm font-bold text-ink"
               />
             </label>
@@ -203,7 +203,7 @@ export function ReadingForm({
             {FORMULA_OPTIONS.map((item) => (
               <label
                 key={item.key}
-                className="flex min-h-10 cursor-pointer items-center gap-2.5 rounded-btn px-2 py-1 text-xs font-semibold text-ink hover:bg-card"
+                className="flex min-h-11 cursor-pointer items-center gap-2.5 rounded-btn px-2 py-1 text-xs font-semibold text-ink hover:bg-card"
               >
                 <input
                   type="checkbox"
@@ -241,7 +241,7 @@ export function ReadingForm({
               autoComplete="off"
               value={psrInput}
               onChange={(e) => onPsrInputChange(e.target.value)}
-              placeholder="e.g. 0.5…"
+              placeholder={examMode ? 'value in mm' : 'e.g. 0.5…'}
               className="mono-num min-h-11 rounded-btn border-2 border-rim bg-card px-3 text-sm font-bold text-ink"
             />
           </label>
@@ -255,7 +255,7 @@ export function ReadingForm({
               inputMode="numeric"
               value={csrInput}
               onChange={(e) => onCsrInputChange(e.target.value)}
-              placeholder="0–49…"
+              placeholder={examMode ? '0 to 49' : '0–49…'}
               className="mono-num min-h-11 rounded-btn border-2 border-rim bg-card px-3 text-sm font-bold text-ink"
             />
           </label>
@@ -323,7 +323,7 @@ export function ReadingForm({
                 aria-label="Mean wire diameter value"
                 value={meanDiameterRaw}
                 onChange={(e) => onMeanDiameterChange(e.target.value)}
-                placeholder="e.g. 0.82 mm…"
+                placeholder={examMode ? 'value with unit' : 'e.g. 0.82 mm…'}
                 className="mono-num min-h-11 min-w-0 flex-1 basis-28 rounded-btn border-2 border-rim bg-card px-3 text-sm font-bold text-ink"
               />
               {!examMode ? (
@@ -354,7 +354,7 @@ export function ReadingForm({
                 aria-label="Area of cross-section value in mm²"
                 value={areaRaw}
                 onChange={(e) => onAreaChange(e.target.value)}
-                placeholder="e.g. 0.53…"
+                placeholder={examMode ? 'value in mm²' : 'e.g. 0.53…'}
                 className="mono-num min-h-11 min-w-0 flex-1 basis-28 rounded-btn border-2 border-rim bg-card px-3 text-sm font-bold text-ink"
               />
               <span className="mono-num inline-flex min-h-11 items-center rounded-btn border-2 border-rim bg-elevated px-3 text-sm font-bold text-ink">
@@ -388,7 +388,7 @@ export function ReadingForm({
                 aria-label="Mean plate thickness value"
                 value={meanPlateRaw}
                 onChange={(e) => onMeanPlateChange(e.target.value)}
-                placeholder="e.g. 3.43 mm…"
+                placeholder={examMode ? 'value with unit' : 'e.g. 3.43 mm…'}
                 className="mono-num min-h-11 min-w-0 flex-1 basis-28 rounded-btn border-2 border-rim bg-card px-3 text-sm font-bold text-ink"
               />
               {!examMode ? (
@@ -422,7 +422,7 @@ export function ReadingForm({
               {vivaPrompt.options.map((option, index) => (
                 <label
                   key={option}
-                  className="flex min-h-10 cursor-pointer items-center gap-2 rounded-btn border-2 border-line bg-card px-2.5 py-1.5 text-xs font-semibold text-ink hover:border-rim"
+                  className="flex min-h-11 cursor-pointer items-center gap-2 rounded-btn border-2 border-line bg-card px-2.5 py-1.5 text-xs font-semibold text-ink hover:border-rim"
                 >
                   <input
                     type="radio"

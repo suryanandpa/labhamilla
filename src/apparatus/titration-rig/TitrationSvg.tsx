@@ -228,10 +228,10 @@ export function TitrationSvg({
                 {/* Cream backing chip for numerals that cross the orange clamp jaws (y ~170 / ~268) */}
                 {CLAMP_JAW_NUMERALS.has(tick.label) ? (
                   <rect
-                    x={BURETTE_X - 22}
-                    y={tick.y - 7}
-                    width={18}
-                    height={13}
+                    x={BURETTE_X - 24}
+                    y={tick.y - 8.5}
+                    width={20}
+                    height={17}
                     rx={5}
                     fill={T.elevated}
                     stroke={T.ink}
@@ -241,10 +241,10 @@ export function TitrationSvg({
                 ) : null}
                 <text
                   x={BURETTE_X - 6}
-                  y={tick.y + 3}
+                  y={tick.y + 4.2}
                   textAnchor="end"
                   fill={CLAMP_JAW_NUMERALS.has(tick.label) ? T.ink : 'var(--text-primary)'}
-                  fontSize="9.5"
+                  fontSize="12"
                   fontWeight="700"
                   style={{ fontFamily: T.tickFont, fontVariantNumeric: 'tabular-nums' }}
                 >
@@ -259,13 +259,13 @@ export function TitrationSvg({
       {/* Burette reading pill (guided/demo only; exam shows no numeric hint overlay) */}
       {!examMode ? (
         <g data-burette-readout="true">
-          <rect x="276" y="62" width="128" height="34" rx="12" fill={T.elevated} stroke={T.ink} strokeWidth={T.innerStroke + 0.5} />
+          <rect x="270" y="58" width="140" height="40" rx="12" fill={T.elevated} stroke={T.ink} strokeWidth={T.innerStroke + 0.5} />
           <text
             x="340"
-            y="75"
+            y="74"
             textAnchor="middle"
             fill={T.ink}
-            fontSize="9"
+            fontSize="11.5"
             fontWeight="700"
             style={{ fontFamily: T.displayFont }}
           >
@@ -273,10 +273,10 @@ export function TitrationSvg({
           </text>
           <text
             x="340"
-            y="89"
+            y="91"
             textAnchor="middle"
             fill={T.ink}
-            fontSize="13"
+            fontSize="15"
             fontWeight="700"
             style={{ fontFamily: T.tickFont, fontVariantNumeric: 'tabular-nums' }}
           >
@@ -446,14 +446,14 @@ export function TitrationSvg({
 
       {/* Temperature readout pill: physical thermometer reading, safe in every mode */}
       <g data-thermo-readout="true">
-        <rect x={THERMO_X - 16} y="322" width="48" height="22" rx="11" fill={T.elevated} stroke={T.ink} strokeWidth={T.innerStroke} />
+        <rect x={THERMO_X - 24} y="320" width="64" height="24" rx="12" fill={T.elevated} stroke={T.ink} strokeWidth={T.innerStroke} />
         <text
           x={THERMO_X + 8}
-          y="333"
+          y="332"
           textAnchor="middle"
           dominantBaseline="central"
           fill={T.ink}
-          fontSize="10"
+          fontSize="12.5"
           fontWeight="700"
           style={{ fontFamily: T.tickFont, fontVariantNumeric: 'tabular-nums' }}
         >
@@ -479,7 +479,7 @@ export function TitrationSvg({
             y={(idealTopY + idealBottomY) / 2}
             dominantBaseline="central"
             fill="var(--text-primary)"
-            fontSize="10"
+            fontSize="12"
             fontWeight="700"
             style={{ fontFamily: T.tickFont }}
           >
@@ -493,14 +493,14 @@ export function TitrationSvg({
           flask-hint pill (x 20..224), white tile, thermometer bulb or the burette highlight halo. */}
       {!examMode && preset.requiresWarmth && acidAdded && temperatureC < COLD_MAX_C ? (
         <g data-temp-warning="true">
-          <rect x="290" y="280" width="146" height="24" rx="12" fill={T.elevated} stroke={T.ink} strokeWidth={T.innerStroke} />
+          <rect x="244" y="278" width="190" height="26" rx="13" fill={T.elevated} stroke={T.ink} strokeWidth={T.innerStroke} />
           <text
-            x="363"
-            y="292"
+            x="339"
+            y="291"
             textAnchor="middle"
             dominantBaseline="central"
             fill={T.ink}
-            fontSize="10"
+            fontSize="11.5"
             fontWeight="700"
             style={{ fontFamily: T.displayFont }}
           >
@@ -542,14 +542,14 @@ export function TitrationSvg({
       {/* Guided flask state pill at the bottom-left (never in Exam Test) */}
       {!examMode ? (
         <g data-flask-hint="true">
-          <rect x="20" y="494" width="204" height="22" rx="11" fill={T.elevated} stroke={T.ink} strokeWidth={T.innerStroke} />
+          <rect x="14" y="490" width="412" height="26" rx="13" fill={T.elevated} stroke={T.ink} strokeWidth={T.innerStroke} />
           <text
-            x="122"
-            y="505"
+            x="220"
+            y="503.5"
             textAnchor="middle"
             dominantBaseline="central"
             fill={T.ink}
-            fontSize="10.5"
+            fontSize="11.5"
             fontWeight="700"
             style={{ fontFamily: T.displayFont }}
           >

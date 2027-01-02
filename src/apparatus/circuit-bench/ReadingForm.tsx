@@ -91,7 +91,7 @@ function MiniCircuit({ variant }: { variant: string }) {
         textAnchor="middle"
         dominantBaseline="central"
         fill={T.ink}
-        fontSize="7.5"
+        fontSize="9.5"
         fontWeight="700"
         style={{ fontFamily: T.displayFont }}
       >
@@ -124,7 +124,7 @@ function MiniCircuit({ variant }: { variant: string }) {
       y={y}
       textAnchor="middle"
       fill={T.ink}
-      fontSize="8"
+      fontSize="10.5"
       fontWeight="700"
       style={{ fontFamily: T.displayFont }}
     >
@@ -383,7 +383,7 @@ export function ReadingForm({
               id="circuit-verify-options"
               role="group"
               aria-label="Circuit diagram options"
-              className="grid grid-cols-3 gap-2"
+              className="grid grid-cols-1 gap-2 sm:grid-cols-3"
             >
               {optionOrder.map((optionId, index) => {
                 const selected = circuitChoice === optionId;
@@ -399,14 +399,14 @@ export function ReadingForm({
                       onSelectCircuit(optionId);
                     }}
                     className={
-                      'flex min-h-11 flex-col items-center gap-1 rounded-btn border-2 p-1.5 transition-[transform,box-shadow] duration-100 disabled:cursor-not-allowed disabled:opacity-70 ' +
+                      'flex min-h-11 flex-row items-center gap-2 rounded-btn border-2 p-1.5 transition-[transform,box-shadow] duration-100 disabled:cursor-not-allowed disabled:opacity-70 sm:flex-col sm:gap-1 ' +
                       (selected
                         ? 'border-rim bg-mango shadow-[0_3px_0_var(--shadow-ink)]'
                         : 'border-rim bg-card hover:bg-elevated')
                     }
                   >
                     <MiniCircuit variant={optionId} />
-                    <span className="micro-label text-ink-2">
+                    <span className="text-xs font-bold min-w-0 break-words leading-snug text-ink-2">
                       {optionCaptions[index] ?? 'Circuit'}
                     </span>
                   </button>
@@ -665,7 +665,7 @@ export function ReadingForm({
               {vivaPrompt.options.map((option, index) => (
                 <label
                   key={option}
-                  className="flex min-h-10 cursor-pointer items-center gap-2 rounded-btn border-2 border-line bg-card px-2.5 py-1.5 text-xs font-semibold text-ink hover:border-rim"
+                  className="flex min-h-11 cursor-pointer items-center gap-2 rounded-btn border-2 border-line bg-card px-2.5 py-1.5 text-xs font-semibold text-ink hover:border-rim"
                 >
                   <input
                     type="radio"

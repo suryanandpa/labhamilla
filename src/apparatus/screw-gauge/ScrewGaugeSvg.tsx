@@ -429,24 +429,24 @@ export function ScrewGaugeSvg({
             );
           })}
           <text
-            x={dialCx + Math.cos(((-90 - 16) * Math.PI) / 180) * 17}
-            y={dialCy + Math.sin(((-90 - 16) * Math.PI) / 180) * 17}
+            x={dialCx + Math.cos(((-90 - 24) * Math.PI) / 180) * 18.5}
+            y={dialCy + Math.sin(((-90 - 24) * Math.PI) / 180) * 18.5}
             textAnchor="middle"
             dominantBaseline="central"
             fill={T.ink}
-            fontSize="8"
+            fontSize="11"
             fontWeight="700"
             style={{ fontFamily: T.tickFont, fontVariantNumeric: 'tabular-nums' }}
           >
             0
           </text>
           <text
-            x={dialCx + Math.cos(((-90 + 16) * Math.PI) / 180) * 17}
-            y={dialCy + Math.sin(((-90 + 16) * Math.PI) / 180) * 17}
+            x={dialCx + Math.cos(((-90 + 24) * Math.PI) / 180) * 18.5}
+            y={dialCy + Math.sin(((-90 + 24) * Math.PI) / 180) * 18.5}
             textAnchor="middle"
             dominantBaseline="central"
             fill={T.ink}
-            fontSize="8"
+            fontSize="11"
             fontWeight="700"
             style={{ fontFamily: T.tickFont, fontVariantNumeric: 'tabular-nums' }}
           >
@@ -458,7 +458,7 @@ export function ScrewGaugeSvg({
             textAnchor="middle"
             dominantBaseline="central"
             fill={T.ink}
-            fontSize="8"
+            fontSize="11"
             fontWeight="700"
             style={{ fontFamily: T.tickFont, fontVariantNumeric: 'tabular-nums' }}
           >

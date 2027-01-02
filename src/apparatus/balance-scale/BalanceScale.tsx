@@ -268,7 +268,7 @@ function BalanceBench({
 
   const [zeroInput, setZeroInput] = useState('');
   const [zeroChecked, setZeroChecked] = useState(false);
-  const [setupFeedback, setSetupFeedback] = useState<{ tone: 'ok' | 'bad'; text: string } | null>(
+  const [setupFeedback, setSetupFeedback] = useState<{ tone: 'ok' | 'bad' | 'info'; text: string } | null>(
     null,
   );
   const [arrangementChoice, setArrangementChoice] = useState<string | null>(null);
@@ -280,7 +280,7 @@ function BalanceBench({
   const [releases, setReleases] = useState<Record<number, ReleaseEntry[]>>({});
   const [lastRelease, setLastRelease] = useState<ReleaseDisplay | null>(null);
   const [logValues, setLogValues] = useState<Record<string, string>>({});
-  const [readingFeedback, setReadingFeedback] = useState<{ tone: 'ok' | 'bad'; text: string } | null>(
+  const [readingFeedback, setReadingFeedback] = useState<{ tone: 'ok' | 'bad' | 'info'; text: string } | null>(
     null,
   );
   const [loggedEntries, setLoggedEntries] = useState<TrackedBalanceRow[]>([]);
@@ -406,6 +406,13 @@ function BalanceBench({
       setZeroChecked(true);
       playSfx('tactile-clack');
       setSetupFeedback({ tone: 'ok', text: 'Zero saved for this attempt.' });
+      return;
+    }
+    if (zeroInput.trim() === '') {
+      setSetupFeedback({
+        tone: 'info',
+        text: 'Type the resting position in divisions first — release the unloaded beam and read its two turning points.',
+      });
       return;
     }
     if (entered === null) {
@@ -1062,12 +1069,12 @@ function ForceBoardBench({
   const [steady, setSteady] = useState<PlgCapture | null>(null);
   const [directionsMarked, setDirectionsMarked] = useState(false);
   const [markedOnce, setMarkedOnce] = useState(false);
-  const [steadyStatus, setSteadyStatus] = useState<{ tone: 'ok' | 'bad'; text: string } | null>(
+  const [steadyStatus, setSteadyStatus] = useState<{ tone: 'ok' | 'bad' | 'info'; text: string } | null>(
     null,
   );
   const [arrangementChoice, setArrangementChoice] = useState<string | null>(null);
   const [arrangementVerified, setArrangementVerified] = useState(false);
-  const [setupFeedback, setSetupFeedback] = useState<{ tone: 'ok' | 'bad'; text: string } | null>(
+  const [setupFeedback, setSetupFeedback] = useState<{ tone: 'ok' | 'bad' | 'info'; text: string } | null>(
     null,
   );
   const [formulaChecks, setFormulaChecks] = useState<ParallelogramFormulaChecks>(EMPTY_PL_FORMULAS);
@@ -1281,7 +1288,7 @@ function ForceBoardBench({
     if (isExam) return;
     if (correct) {
       playSfx('ding-sparkle');
-      signalSetupIfReady(markedOnce, true);
+      signalSetupIfReady(true, true);
     } else {
       playSfx('coconut-bonk');
       coach.reportMistake('wrong_arrangement');
@@ -1856,14 +1863,14 @@ function MomentBarBench({
   const [w1Ids, setW1Ids] = useState<readonly string[]>([]);
   const [w2Ids, setW2Ids] = useState<readonly string[]>([]);
   const [steady, setSteady] = useState<MomentCapture | null>(null);
-  const [steadyStatus, setSteadyStatus] = useState<{ tone: 'ok' | 'bad'; text: string } | null>(
+  const [steadyStatus, setSteadyStatus] = useState<{ tone: 'ok' | 'bad' | 'info'; text: string } | null>(
     null,
   );
   const [zeroInput, setZeroInput] = useState('');
   const [zeroChecked, setZeroChecked] = useState(false);
   const [arrangementChoice, setArrangementChoice] = useState<string | null>(null);
   const [arrangementVerified, setArrangementVerified] = useState(false);
-  const [setupFeedback, setSetupFeedback] = useState<{ tone: 'ok' | 'bad'; text: string } | null>(
+  const [setupFeedback, setSetupFeedback] = useState<{ tone: 'ok' | 'bad' | 'info'; text: string } | null>(
     null,
   );
   const [formulaChecks, setFormulaChecks] = useState<MomentFormulaChecks>(EMPTY_MOM_FORMULAS);
@@ -1894,7 +1901,7 @@ function MomentBarBench({
     const chip = spec.chips[trial - 1];
     const hasTrial = demoFrame.trialChip > 0;
     if (!chip) {
-      return { trial, w1Ids: [], w2Ids: [], capture: null, zeroChecked: true };
+      return { trial, w1Ids: [], w2Ids: [], capture: null, zeroChecked: demoFrame.frameKind !== 'zero' };
     }
     const steadyKind =
       demoFrame.frameKind === 'hang' ||
@@ -1919,7 +1926,7 @@ function MomentBarBench({
       w1Ids: hasTrial ? mbComposeIds(chip.w1G) : [],
       w2Ids: hasTrial ? mbComposeIds(chip.w2G) : [],
       capture,
-      zeroChecked: true,
+      zeroChecked: demoFrame.frameKind !== 'zero',
     };
   }, [isDemo, demoFrame, spec]);
 
@@ -2082,6 +2089,13 @@ function MomentBarBench({
       setZeroChecked(true);
       playSfx('tactile-clack');
       setSetupFeedback({ tone: 'ok', text: 'Balance point saved for this attempt.' });
+      return;
+    }
+    if (zeroInput.trim() === '') {
+      setSetupFeedback({
+        tone: 'info',
+        text: 'Type the balance point in centimetres first — slide the knife-edge until the unloaded scale sits horizontal.',
+      });
       return;
     }
     if (entered === null) {

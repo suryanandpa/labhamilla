@@ -14,6 +14,7 @@ Every external library, font, icon pack, SVG, micrograph, or 3D model bundled in
 | `react-dom` | 19.3.1 | MIT | npm | DOM renderer | 2026-12-29 |
 | `react-router-dom` | 7.18.8 | MIT | npm | Client-side HashRouter | 2026-12-29 |
 | `lucide-react` | 1.96.0 | ISC | npm | Stroke UI icon set | 2026-12-29 |
+| `@vercel/analytics` | 2.0.1 | MIT | npm | First-party Vercel Web Analytics pageview tracking | 2027-01-02 |
 
 *(Earlier foundation builds removed `i18next`, `react-i18next`, `@fontsource/inter`, `@fontsource/noto-sans-malayalam` and `@fontsource/ibm-plex-sans`; the app ships English + Latin-script Manglish only.)*
 

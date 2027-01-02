@@ -6,7 +6,7 @@
 
 ## What It Is
 
-Labhamilla is an installable Progressive Web App (PWA) that runs entirely in the browser and works offline after the first load. It is built for budget Android smartphones and low-bandwidth classrooms: no account, no backend, no analytics, no paywall, and no network requests after install.
+Labhamilla is an installable Progressive Web App (PWA) that runs entirely in the browser and works offline after the first load. It is built for budget Android smartphones and low-bandwidth classrooms: no account, no backend, no paywall, and no required network requests after install (only first-party Vercel Web Analytics pageview beacons when online on Vercel deployments).
 
 It covers the four Kerala DHSE Higher Secondary science practicals:
 

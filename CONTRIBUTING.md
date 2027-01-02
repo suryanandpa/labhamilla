@@ -54,7 +54,7 @@ Never invent DHSE sub-mark splits. If an official circular or manual does not ve
 
 - Precache the production bundle, fonts, icons and bundled micrographs via the Workbox config in `vite.config.ts`. Every precached URL must appear exactly once.
 - Keep the main `index-*.js` chunk under 500 kB and avoid chunk-size build warnings (lazy-load apparatus modules and micrographs).
-- No runtime network fetches: no CDNs, analytics, external fonts or remote images. Self-host fonts via Fontsource.
+- No runtime network fetches for app features: no CDNs, external fonts or remote images. Self-host fonts via Fontsource. (Only first-party `@vercel/analytics` pageviews run when online on Vercel deploys, failing silently offline.)
 
 ## Dual Licensing & Asset Firewall
 
